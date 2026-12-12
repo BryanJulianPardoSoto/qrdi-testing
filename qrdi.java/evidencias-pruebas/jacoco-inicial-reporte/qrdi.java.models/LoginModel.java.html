@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.models</a> &gt; <span class="el_source">LoginModel.java</span></div><h1>LoginModel.java</h1><pre class="source lang-java linenums">package qrdi.java.models;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+
+
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+
+<span class="nc" id="L15">public class LoginModel {</span>
+
+    // Atributos Privados
+
+    private String correo;
+    private String contrasena;
+    private String url;
+    private String usuarioBd;
+    private String claveBd;
+
+    // BCrypt cost 12: verifica los hashes $2y$ que genera Laravel con Hash::make()
+
+<span class="nc" id="L27">    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);</span>
+
+    // &quot;Constructor&quot; para asignación de correo y contraseña del usuario.
+
+    public void inicializarLogin(String correo, String contrasena) {
+
+<span class="nc" id="L33">        this.correo = correo;</span>
+<span class="nc" id="L34">        this.contrasena = contrasena;</span>
+
+<span class="nc" id="L36">    }</span>
+
+    // Creación de conexión a la base de datos.
+
+    public void configurarConexion(String url, String usuarioBd, String claveBd) {
+
+<span class="nc" id="L42">        this.url = url;</span>
+<span class="nc" id="L43">        this.usuarioBd = usuarioBd;</span>
+<span class="nc" id="L44">        this.claveBd = claveBd;</span>
+
+<span class="nc" id="L46">    }</span>
+
+    // Abre una conexión nueva a la base de datos.
+
+    private Connection conectar() throws SQLException {
+
+<span class="nc" id="L52">        return DriverManager.getConnection(url, usuarioBd, claveBd);</span>
+
+    }
+
+    // Los errores de base de datos se lanzan como SQLException para que el controlador los
+    // registre en /logerrores; al usuario solo le llegan los mensajes de validación (String).
+
+    public Object iniciarSesion() throws SQLException {
+
+<span class="nc" id="L61">        try (Connection conexion = conectar()) {</span>
+
+            // Validación inicial: si la tabla de usuarios está vacía, se crea un usuario predeterminado.
+
+<span class="nc bnc" id="L65" title="All 2 branches missed.">            if (tablaUsuariosVacia(conexion)) {</span>
+
+<span class="nc" id="L67">                crearUsuarioPredeterminado(conexion);</span>
+
+<span class="nc" id="L69">                return null; </span>
+            }
+            
+            // En caso de que la tabla no esté vacía, se procede a validar las credenciales.
+
+<span class="nc" id="L74">            return validarCredenciales(conexion);</span>
+        }
+    }
+
+    private Object validarCredenciales(Connection conexion) throws SQLException {
+
+<span class="nc" id="L80">        PreparedStatement buscar = conexion.prepareStatement( // Consulta para obtener el usuario por correo electrónico.</span>
+
+<span class="nc" id="L82">                &quot;CALL VALIDACION_USUARIOS(?)&quot;);</span>
+
+<span class="nc" id="L84">        buscar.setString(1, correo);</span>
+
+        // Se crea variable con la cantidad de registros obtenidos
+
+<span class="nc" id="L88">        ResultSet datos = buscar.executeQuery();</span>
+
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        if (!datos.next()) { // Si no se obtiene ningún registro, el correo no existe en la base de datos.</span>
+
+<span class="nc" id="L92">            buscar.close();</span>
+<span class="nc" id="L93">            return &quot;Contraseña o Correo incorrectos&quot;;</span>
+        }
+        
+        // Se obtiene el ID del usuario, la contraseña encriptada y el estado de la cuenta desde base de datos.
+
+<span class="nc" id="L98">        int userId = datos.getInt(&quot;User_ID&quot;);</span>
+<span class="nc" id="L99">        String passwordHash = datos.getString(&quot;User_Password&quot;);</span>
+<span class="nc" id="L100">        boolean activo = datos.getBoolean(&quot;User_Estate&quot;);</span>
+
+<span class="nc" id="L102">        buscar.close();</span>
+
+        // Verificación de contraseña ingresada y obtenida desde base de datos.
+
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (!verificarContrasena(contrasena, passwordHash)) {</span>
+
+<span class="nc" id="L108">            return &quot;Contraseña o Correo incorrectos&quot;;</span>
+        }
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        if (!activo) {</span>
+
+<span class="nc" id="L112">            return &quot;Su cuenta se encuentra inactiva. Contacte al administrador.&quot;;</span>
+        }
+
+<span class="nc" id="L115">        ArrayList&lt;Rol&gt; roles = consultarRoles(conexion, userId);</span>
+
+<span class="nc bnc" id="L117" title="All 2 branches missed.">        if (roles.isEmpty()) {</span>
+
+<span class="nc" id="L119">            return &quot;El usuario no tiene roles asignados. Contacte al administrador.&quot;;</span>
+
+        }
+
+<span class="nc" id="L123">        ArrayList&lt;Object&gt; resultado = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L125">        resultado.add(userId);</span>
+<span class="nc" id="L126">        resultado.add(roles);</span>
+
+        // Se agrega la lista de roles al resultado. [userId, roles]
+
+<span class="nc" id="L130">        return resultado;</span>
+    }
+
+    // Método para seleccionar un rol específico de un usuario. Retorna el rol si existe, de lo contrario un mensaje de error.
+    // Se muestra cuando el inicio es exitoso y se requiere seleccionar un rol específico.(lista des)
+
+    public Object seleccionarRol(int userId, int rolId) throws SQLException {
+
+<span class="nc" id="L138">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L139">                PreparedStatement sentencia = conexion.prepareStatement(&quot;CALL SELECCION_ROL(?, ?)&quot;)) {</span>
+
+<span class="nc" id="L141">            sentencia.setInt(1, userId);</span>
+<span class="nc" id="L142">            sentencia.setInt(2, rolId);</span>
+
+<span class="nc" id="L144">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="nc bnc" id="L146" title="All 2 branches missed.">                if (datos.next()) {</span>
+
+<span class="nc" id="L148">                    return new Rol(datos.getInt(&quot;Rol_ID&quot;), datos.getString(&quot;Rol_name&quot;));</span>
+                }
+            }
+
+<span class="nc" id="L152">            return &quot;El rol seleccionado no está asignado a este usuario.&quot;;</span>
+<span class="nc bnc" id="L153" title="All 2 branches missed.">        }</span>
+    }
+
+    // Método privado para consultar los roles de un usuario. Retorna una lista de roles.
+
+    private ArrayList&lt;Rol&gt; consultarRoles(Connection conexion, int userId) throws SQLException {
+
+<span class="nc" id="L160">        ArrayList&lt;Rol&gt; roles = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L162">        PreparedStatement sentencia = conexion.prepareStatement(</span>
+
+<span class="nc" id="L164">                &quot;CALL CONSULTAR_ROL(?)&quot;);</span>
+
+<span class="nc" id="L166">        sentencia.setInt(1, userId);</span>
+<span class="nc" id="L167">        ResultSet datos = sentencia.executeQuery();</span>
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        while (datos.next()) {</span>
+<span class="nc" id="L169">            roles.add(new Rol(datos.getInt(&quot;Rol_ID&quot;), datos.getString(&quot;Rol_name&quot;)));</span>
+        }
+<span class="nc" id="L171">        sentencia.close();</span>
+<span class="nc" id="L172">        return roles;</span>
+    }
+
+    private boolean verificarContrasena(String contrasena, String hashAlmacenado) {
+
+<span class="nc bnc" id="L177" title="All 2 branches missed.">        if (hashAlmacenado == null) {</span>
+
+<span class="nc" id="L179">            return false;</span>
+        }
+        try {
+
+<span class="nc bnc" id="L183" title="All 2 branches missed.">            return passwordEncoder.matches(contrasena == null ? &quot;&quot; : contrasena, hashAlmacenado);</span>
+
+
+<span class="nc" id="L186">        } catch (IllegalArgumentException e) {</span>
+            
+<span class="nc" id="L188">            return false;</span>
+        }
+    }
+
+
+    private boolean tablaUsuariosVacia(Connection conexion) throws SQLException {
+
+<span class="nc" id="L195">        PreparedStatement contar = conexion.prepareStatement(&quot;CALL REVISION_USUARIOS&quot;);</span>
+<span class="nc" id="L196">        ResultSet total = contar.executeQuery();</span>
+        
+<span class="nc" id="L198">        total.next();</span>
+
+<span class="nc" id="L200">        int cantidad = total.getInt(1);</span>
+<span class="nc" id="L201">        contar.close();</span>
+
+        // Expresion booleana para retornar si la tabla es vacia.
+
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        return cantidad == 0;</span>
+    }
+
+    private void crearUsuarioPredeterminado(Connection conexion) throws SQLException {
+
+        // 1. Insertar el usuario y pedir el ID generado
+
+<span class="nc" id="L212">        PreparedStatement insertar = conexion.prepareStatement(</span>
+
+<span class="nc" id="L214">                &quot;CALL AGREGAR_ADMIN(?, ?)&quot;, Statement.RETURN_GENERATED_KEYS);</span>
+
+<span class="nc" id="L216">        insertar.setString(1, passwordEncoder.encode(&quot;@Bryan2076&quot;)); // Encriptación de la contraseña predeterminada</span>
+<span class="nc" id="L217">        insertar.setInt(2, 1); // User_Estate = activo</span>
+<span class="nc" id="L218">        insertar.executeUpdate();</span>
+
+<span class="nc" id="L220">        insertar.close();</span>
+<span class="nc" id="L221">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductosModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.models</a> &gt; <span class="el_source">ProductosModel.java</span></div><h1>ProductosModel.java</h1><pre class="source lang-java linenums">package qrdi.java.models;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+// Gestiona el catálogo de productos (tabla PRODUCTS) con los procedimientos PRODUCTS_*.
+// Hereda de InventarioModel (extends) la conexión, ejecutar() y textoONull(), así no se repiten.
+// ProductosController solo llama a los 3 métodos de esta clase, no a los de inventario.
+
+<span class="nc" id="L13">public class ProductosModel extends InventarioModel {</span>
+
+    // Catálogo completo ordenado por tipo y nombre, para agruparlo en la vista.
+    // executeQuery porque PRODUCTS_CONSULTAR devuelve filas.
+
+    public ArrayList&lt;Object[]&gt; consultarProductos() throws SQLException {
+
+<span class="nc" id="L20">        ArrayList&lt;Object[]&gt; productos = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L22">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L23">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL PRODUCTS_CONSULTAR()}&quot;);</span>
+<span class="nc" id="L24">                ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="nc bnc" id="L26" title="All 2 branches missed.">            while (datos.next()) {</span>
+
+<span class="nc" id="L28">                productos.add(new Object[] {</span>
+<span class="nc" id="L29">                        datos.getLong(&quot;Product_ID&quot;),</span>
+<span class="nc" id="L30">                        datos.getString(&quot;Product_Name&quot;),</span>
+<span class="nc" id="L31">                        datos.getString(&quot;Product_Type&quot;),</span>
+<span class="nc" id="L32">                        datos.getString(&quot;Product_Description&quot;),</span>
+<span class="nc" id="L33">                        datos.getString(&quot;Pair_Group&quot;)</span>
+                });
+            }
+        }
+
+<span class="nc" id="L38">        return productos;</span>
+    }
+
+    // Agrega un producto al catálogo. Lanza SQLSTATE 45000 si el nombre ya existe.
+
+    public void registrarProducto(String productName, String productType, String productDescription)
+            throws SQLException {
+
+<span class="nc" id="L46">        ejecutar(&quot;{CALL PRODUCTS_REGISTRAR(?,?,?)}&quot;,</span>
+<span class="nc" id="L47">                productName, productType, textoONull(productDescription));</span>
+<span class="nc" id="L48">    }</span>
+
+    // Modifica nombre, tipo y descripción. Lanza SQLSTATE 45000 si el nombre ya lo usa otro producto.
+
+    public void modificarProducto(long productId, String productName, String productType,
+            String productDescription) throws SQLException {
+
+<span class="nc" id="L55">        ejecutar(&quot;{CALL PRODUCTS_ACTUALIZAR(?,?,?,?)}&quot;,</span>
+<span class="nc" id="L56">                productId, productName, productType, textoONull(productDescription));</span>
+<span class="nc" id="L57">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

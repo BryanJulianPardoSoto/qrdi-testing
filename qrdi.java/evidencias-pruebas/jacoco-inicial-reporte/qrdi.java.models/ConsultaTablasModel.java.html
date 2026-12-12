@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsultaTablasModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.models</a> &gt; <span class="el_source">ConsultaTablasModel.java</span></div><h1>ConsultaTablasModel.java</h1><pre class="source lang-java linenums">package qrdi.java.models;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+// Selección de tablas permitidas a consultar:
+
+<span class="fc" id="L16">public class ConsultaTablasModel {</span>
+
+<span class="fc" id="L18">    private static final List&lt;String&gt; TABLAS_PERMITIDAS = List.of(</span>
+<span class="fc" id="L19">            &quot;ROLES&quot;,</span>
+<span class="fc" id="L20">            &quot;USERS&quot;,</span>
+<span class="fc" id="L21">            &quot;CLASSROOMS&quot;,</span>
+<span class="fc" id="L22">            &quot;PRODUCTS&quot;,</span>
+<span class="fc" id="L23">            &quot;INVENTORIES&quot;,</span>
+<span class="fc" id="L24">            &quot;SUPPORT&quot;);</span>
+
+<span class="fc" id="L26">    private static final Set&lt;String&gt; COLUMNAS_PRIVADAS = Set.of(</span>
+<span class="fc" id="L27">            &quot;User_Password&quot;,</span>
+<span class="fc" id="L28">            &quot;Recover_Code&quot;,</span>
+<span class="fc" id="L29">            &quot;Authorization_Token&quot;);</span>
+
+    private String url;
+    private String usuarioBd;
+    private String claveBd;
+
+    // Asignación de parametros desde controlador(Inyección de dependencias.)
+
+    public void configurarConexion(String url, String usuarioBd, String claveBd) {
+
+<span class="fc" id="L39">        this.url = url;</span>
+<span class="fc" id="L40">        this.usuarioBd = usuarioBd;</span>
+<span class="fc" id="L41">        this.claveBd = claveBd;</span>
+<span class="fc" id="L42">    }</span>
+
+    // Conexión a base de datos.
+
+    private Connection conectar() throws SQLException {
+
+<span class="fc" id="L48">        return DriverManager.getConnection(url, usuarioBd, claveBd);</span>
+    }
+
+    // Retorna el resultado del metodo consultarTablasDisponibles()
+
+    public List&lt;String&gt; consultarTablasDisponibles() throws SQLException {
+
+<span class="fc" id="L55">        try (Connection conexion = conectar()) {</span>
+
+<span class="fc" id="L57">            return consultarTablasDisponibles(conexion);</span>
+
+        }
+    }
+
+    private List&lt;String&gt; consultarTablasDisponibles(Connection conexion) throws SQLException {
+
+<span class="fc" id="L64">        List&lt;String&gt; tablasEncontradas = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L66">        try (Statement sentencia = conexion.createStatement();</span>
+
+<span class="fc" id="L68">                ResultSet resultado = sentencia.executeQuery(&quot;SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'&quot;)) {</span>
+
+<span class="fc bfc" id="L70" title="All 2 branches covered.">            while (resultado.next()) {</span>
+
+<span class="fc" id="L72">                tablasEncontradas.add(resultado.getString(1));</span>
+            }
+        }
+
+        // Filtrado entre tablas devueltas desde la base de datos y las permitidas
+
+<span class="fc" id="L78">        List&lt;String&gt; tablasDisponibles = new ArrayList&lt;&gt;();</span>
+
+        // Ciclo anidados: 
+
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (String tabla : TABLAS_PERMITIDAS) {</span>
+
+            // Primer ciclo: USUARIOS
+
+<span class="fc bfc" id="L86" title="All 2 branches covered.">            for (String tablaEncontrada : tablasEncontradas) {</span>
+
+                // Primer ciclo : ROLES
+                // Segundo ciclo : CLASSROOMS
+
+<span class="fc bfc" id="L91" title="All 2 branches covered.">                if (tabla.equalsIgnoreCase(tablaEncontrada)) {</span>
+
+                    // Tercer ciclo : USURIOS
+                    // Se agrega la tabla a la lista y se detiene el segundo ciclo.
+
+<span class="fc" id="L96">                    tablasDisponibles.add(tabla);</span>
+<span class="fc" id="L97">                    break;</span>
+                }
+            }
+        }
+
+<span class="fc" id="L102">        return tablasDisponibles;</span>
+    }
+
+    public List&lt;String&gt; consultarColumnasDinamica(String tabla) throws SQLException {
+
+        // Validación de tabla vacia.
+
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (!TABLAS_PERMITIDAS.contains(tabla)) {</span>
+
+<span class="fc" id="L111">            return null;</span>
+        }
+
+<span class="fc" id="L114">        ArrayList&lt;String&gt; columnas = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L116">        try (Connection conexion = conectar()) {</span>
+
+            // Comparación en tabla ingresada y permitidas.
+
+<span class="pc bpc" id="L120" title="1 of 2 branches missed.">            if (!consultarTablasDisponibles(conexion).contains(tabla)) {</span>
+
+<span class="nc" id="L122">                return null;</span>
+
+            }
+
+<span class="fc" id="L126">            try (Statement sentencia = conexion.createStatement();</span>
+
+<span class="fc" id="L128">                    ResultSet resultadoColumnas = sentencia.executeQuery(&quot;SHOW COLUMNS FROM `&quot; + tabla + &quot;`&quot;)) {</span>
+
+<span class="fc bfc" id="L130" title="All 2 branches covered.">                while (resultadoColumnas.next()) {</span>
+
+<span class="fc" id="L132">                    String columna = resultadoColumnas.getString(&quot;Field&quot;);</span>
+
+                    // Validación para solo agregar las columnas permitidas:
+
+<span class="fc bfc" id="L136" title="All 2 branches covered.">                    if (!COLUMNAS_PRIVADAS.contains(columna)) {</span>
+
+<span class="fc" id="L138">                        columnas.add(columna);</span>
+                    }
+
+                }
+            }
+        }
+
+<span class="fc" id="L145">        return columnas;</span>
+
+    }
+
+    // Consulta final de tabla.
+    // La columna y el valor son opcionales:
+    //   - sin valor              -&gt; toda la tabla (sin WHERE)
+    //   - con columna y valor    -&gt; busca el valor solo en esa columna
+    //   - con valor, sin columna -&gt; busca el valor en cualquiera de las columnas permitidas (OR)
+
+    public List&lt;Map&lt;String, String&gt;&gt; consultarValores(String nombreTabla, String nombreColumna, String valorColumna)
+            throws SQLException {
+
+<span class="fc" id="L158">        List&lt;String&gt; columnas = consultarColumnasDinamica(nombreTabla);</span>
+
+<span class="pc bpc" id="L160" title="1 of 2 branches missed.">        if (columnas == null) {</span>
+
+<span class="nc" id="L162">            throw new IllegalArgumentException(&quot;La tabla no existe.&quot;);</span>
+
+        }
+
+<span class="fc bfc" id="L166" title="All 4 branches covered.">        boolean conColumna = nombreColumna != null &amp;&amp; !nombreColumna.isBlank();</span>
+<span class="pc bpc" id="L167" title="1 of 4 branches missed.">        boolean conValor = valorColumna != null &amp;&amp; !valorColumna.isBlank();</span>
+
+        // La columna, si se envía, debe ser una de las permitidas (evita inyectar nombres de columnas).
+<span class="pc bpc" id="L170" title="1 of 4 branches missed.">        if (conColumna &amp;&amp; !columnas.contains(nombreColumna)) {</span>
+
+<span class="nc" id="L172">            throw new IllegalArgumentException(&quot;La columna no existe en la tabla.&quot;);</span>
+
+        }
+
+<span class="fc" id="L176">        List&lt;String&gt; nombresColumnas = new ArrayList&lt;&gt;();</span>
+
+        // Estructurar las tablas para la consulta dinamica:
+
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        for (String columna : columnas) {</span>
+
+<span class="fc" id="L182">            nombresColumnas.add(&quot;`&quot; + columna.replace(&quot;`&quot;, &quot;``&quot;) + &quot;`&quot;);</span>
+
+        }
+
+        // Columnas en las que se busca el valor (ninguna si no hay valor).
+        
+<span class="fc bfc" id="L188" title="All 2 branches covered.">        List&lt;String&gt; columnasFiltro = !conValor ? List.of()</span>
+
+<span class="fc bfc" id="L190" title="All 2 branches covered.">                : conColumna ? List.of(nombreColumna)</span>
+<span class="fc" id="L191">                : columnas;</span>
+
+        // Una condición LIKE por columna, unidas con OR. Ej.: CAST(`User_Name` AS CHAR) LIKE ?
+
+<span class="fc" id="L195">        List&lt;String&gt; condiciones = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L197" title="All 2 branches covered.">        for (String columna : columnasFiltro) {</span>
+
+<span class="fc" id="L199">            condiciones.add(&quot;CAST(`&quot; + columna.replace(&quot;`&quot;, &quot;``&quot;) + &quot;` AS CHAR) LIKE ?&quot;);</span>
+        }
+
+        // Consulta dinamica.
+        // SELECT + USER_ID,USER_NAME + FROM + USERS [+ WHERE condiciones]
+        // Sin LIMIT: devuelve todas las filas que cumplan el criterio (o toda la tabla).
+
+<span class="fc" id="L206">        String sql = &quot;SELECT &quot; + String.join(&quot;, &quot;, nombresColumnas)</span>
+<span class="fc" id="L207">                + &quot; FROM `&quot; + nombreTabla + &quot;`&quot;</span>
+<span class="fc bfc" id="L208" title="All 2 branches covered.">                + (condiciones.isEmpty() ? &quot;&quot; : &quot; WHERE &quot; + String.join(&quot; OR &quot;, condiciones));</span>
+
+<span class="fc" id="L210">        List&lt;Map&lt;String, String&gt;&gt; resultado = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L212">        try (</span>
+            
+<span class="fc" id="L214">            Connection conexion = conectar();</span>
+<span class="fc" id="L215">            PreparedStatement sentencia = conexion.prepareStatement(sql)) {</span>
+
+            // Cada &quot;?&quot; recibe el mismo valor a buscar.
+
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            for (int i = 1; i &lt;= condiciones.size(); i++) {</span>
+
+<span class="fc" id="L221">                sentencia.setString(i, &quot;%&quot; + valorColumna.trim() + &quot;%&quot;);</span>
+            }
+
+<span class="fc" id="L224">            try (</span>
+                
+<span class="fc" id="L226">                ResultSet resultadoConsulta = sentencia.executeQuery()</span>
+            
+            ) {
+
+<span class="fc bfc" id="L230" title="All 2 branches covered.">                while (resultadoConsulta.next()) {</span>
+                    
+<span class="fc" id="L232">                    Map&lt;String, String&gt; fila = new LinkedHashMap&lt;&gt;();</span>
+
+<span class="fc bfc" id="L234" title="All 2 branches covered.">                    for (String columna : columnas) {</span>
+
+<span class="fc" id="L236">                        fila.put(columna, resultadoConsulta.getString(columna));</span>
+                    }
+<span class="fc" id="L238">                    resultado.add(fila);</span>
+                }
+            }
+        }
+
+<span class="fc" id="L243">        return resultado;</span>
+
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

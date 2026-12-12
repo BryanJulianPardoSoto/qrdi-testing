@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AsignarAmbienteModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.models</a> &gt; <span class="el_source">AsignarAmbienteModel.java</span></div><h1>AsignarAmbienteModel.java</h1><pre class="source lang-java linenums">package qrdi.java.models;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Types;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+// Gestiona el ciclo de vida de la asignación de un ambiente a un instructor.
+// Todas las operaciones usan los procedimientos de sql/02_procedimientos/asignacion_ambientes/.
+//
+// Flujo:
+//   1. registrarAsignacion   -&gt; el instructor escanea el QR y acepta      (estado 'assigned')
+//   2. terminarAsignacion    -&gt; el instructor termina la clase             (estado 'return_pending')
+//   3. aceptarEntrega        -&gt; recepción da el visto bueno                (estado 'completed')
+//   consultarAsignacionActiva -&gt; pestaña &quot;Mi ambiente&quot; del instructor
+//   consultarAsignaciones     -&gt; vista &quot;Ambientes asignados&quot; de recepción
+//   consultarAsignacionesAceptadas -&gt; historial de entregas aceptadas en la misma vista
+
+<span class="fc" id="L25">public class AsignarAmbienteModel {</span>
+
+    private String url;
+    private String usuarioBd;
+    private String claveBd;
+
+    // Recibe desde el controlador los datos necesarios para abrir conexiones a la base de datos.
+
+    public void configurarConexion(String url, String usuarioBd, String claveBd) {
+<span class="fc" id="L34">        this.url = url;</span>
+<span class="fc" id="L35">        this.usuarioBd = usuarioBd;</span>
+<span class="fc" id="L36">        this.claveBd = claveBd;</span>
+<span class="fc" id="L37">    }</span>
+
+    // Abre una conexión nueva con los parámetros configurados.
+
+    private Connection conectar() throws SQLException {
+<span class="fc" id="L42">        return DriverManager.getConnection(url, usuarioBd, claveBd);</span>
+    }
+
+    // Paso 1: registra la asignación a partir del código QR escaneado.
+    // Devuelve el texto de la columna 'resultado' de ASIGNACION_REGISTRAR:
+    // 'asignado', 'usuario_no_encontrado', 'ambiente_no_disponible', 'ya_asignado' o 'ambiente_ocupado'.
+
+    public String registrarAsignacion(int userId, String codigoQr) throws SQLException {
+
+<span class="fc" id="L51">        try (Connection conexion = conectar();</span>
+        
+<span class="fc" id="L53">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_REGISTRAR(?,?)}&quot;)) {</span>
+
+<span class="fc" id="L55">            sentencia.setInt(1, userId);</span>
+<span class="fc" id="L56">            sentencia.setString(2, codigoQr);</span>
+
+            // El procedimiento siempre devuelve una fila con la columna 'resultado'.
+<span class="fc" id="L59">            try (</span>
+                
+<span class="fc" id="L61">                ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">                return datos.next() ? datos.getString(&quot;resultado&quot;) : &quot;error&quot;;</span>
+            }
+        }
+    }
+
+    // Consulta el ambiente que el instructor tiene sin entregar.
+    // Devuelve null si no tiene ninguno; si lo tiene, un mapa listo para enviar como JSON.
+
+    public Map&lt;String, Object&gt; consultarAsignacionActiva(int userId) throws SQLException {
+
+<span class="fc" id="L73">        try (Connection conexion = conectar();</span>
+
+<span class="fc" id="L75">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_CONSULTAR_ACTIVA(?)}&quot;)) {</span>
+
+<span class="fc" id="L77">            sentencia.setInt(1, userId);</span>
+
+<span class="fc" id="L79">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+                // Sin filas significa que el instructor no tiene ambiente asignado.
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">                if (!datos.next()) {</span>
+
+<span class="fc" id="L84">                    return null;</span>
+                }
+
+                // Formación de estructura clave,valor para retornar a controlador.
+
+<span class="nc" id="L89">                Map&lt;String, Object&gt; asignacion = new LinkedHashMap&lt;&gt;();</span>
+
+<span class="nc" id="L91">                asignacion.put(&quot;id&quot;, datos.getInt(&quot;Assignment_ID&quot;));</span>
+<span class="nc" id="L92">                asignacion.put(&quot;estado&quot;, datos.getString(&quot;Assignment_Status&quot;));</span>
+<span class="nc" id="L93">                asignacion.put(&quot;asignado_desde&quot;, datos.getString(&quot;Assigned_At&quot;));</span>
+<span class="nc" id="L94">                asignacion.put(&quot;entregado_en&quot;, datos.getString(&quot;Return_Requested_At&quot;));</span>
+<span class="nc" id="L95">                asignacion.put(&quot;observacion_entrega&quot;, datos.getString(&quot;Return_Observation&quot;));</span>
+<span class="nc" id="L96">                asignacion.put(&quot;ambiente_id&quot;, datos.getInt(&quot;Classroom_ID&quot;));</span>
+<span class="nc" id="L97">                asignacion.put(&quot;numero_ambiente&quot;, datos.getInt(&quot;Classroom_Number&quot;));</span>
+<span class="nc" id="L98">                asignacion.put(&quot;capacidad&quot;, datos.getInt(&quot;Capacity_Number&quot;));</span>
+<span class="nc" id="L99">                asignacion.put(&quot;observaciones&quot;, datos.getString(&quot;Classroom_Obs&quot;));</span>
+
+<span class="nc" id="L101">                return asignacion;</span>
+            }
+<span class="pc bpc" id="L103" title="1 of 2 branches missed.">        }</span>
+    }
+
+    // Paso 2: el instructor termina la clase y deja una observación corta para recepción.
+    // Devuelve true si se registró la entrega; false si no tenía un ambiente en clase.
+
+    public boolean terminarAsignacion(int userId, String observacion) throws SQLException {
+
+        // Una observación vacía se guarda como NULL.
+<span class="pc bpc" id="L112" title="2 of 4 branches missed.">        String observacionFinal = observacion == null || observacion.isBlank() ? null : observacion.trim();</span>
+
+<span class="fc" id="L114">        try (Connection conexion = conectar();</span>
+<span class="fc" id="L115">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_TERMINAR(?,?)}&quot;)) {</span>
+
+<span class="fc" id="L117">            sentencia.setInt(1, userId);</span>
+<span class="fc" id="L118">            sentencia.setString(2, observacionFinal);</span>
+
+            // 'resultado' = 1 cuando el UPDATE cambió la asignación.
+<span class="fc" id="L121">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="pc bpc" id="L123" title="2 of 4 branches missed.">                return datos.next() &amp;&amp; datos.getInt(&quot;resultado&quot;) &gt; 0;</span>
+            }
+        }
+    }
+
+    // Lista para recepción los ambientes sin entregar (en clase y esperando visto bueno).
+    // Cada elemento es un mapa listo para enviar como JSON.
+
+    public List&lt;Map&lt;String, Object&gt;&gt; consultarAsignaciones() throws SQLException {
+
+<span class="nc" id="L133">        List&lt;Map&lt;String, Object&gt;&gt; asignaciones = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L135">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L136">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_LISTAR()}&quot;);</span>
+<span class="nc" id="L137">                ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="nc bnc" id="L139" title="All 2 branches missed.">            while (datos.next()) {</span>
+
+<span class="nc" id="L141">                Map&lt;String, Object&gt; asignacion = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L142">                asignacion.put(&quot;id&quot;, datos.getInt(&quot;Assignment_ID&quot;));</span>
+<span class="nc" id="L143">                asignacion.put(&quot;estado&quot;, datos.getString(&quot;Assignment_Status&quot;));</span>
+<span class="nc" id="L144">                asignacion.put(&quot;asignado_desde&quot;, datos.getString(&quot;Assigned_At&quot;));</span>
+<span class="nc" id="L145">                asignacion.put(&quot;entregado_en&quot;, datos.getString(&quot;Return_Requested_At&quot;));</span>
+<span class="nc" id="L146">                asignacion.put(&quot;observacion_entrega&quot;, datos.getString(&quot;Return_Observation&quot;));</span>
+<span class="nc" id="L147">                asignacion.put(&quot;numero_ambiente&quot;, datos.getInt(&quot;Classroom_Number&quot;));</span>
+<span class="nc" id="L148">                asignacion.put(&quot;instructor&quot;, datos.getString(&quot;User_Name&quot;));</span>
+<span class="nc" id="L149">                asignaciones.add(asignacion);</span>
+            }
+        }
+
+<span class="nc" id="L153">        return asignaciones;</span>
+    }
+
+    // Lista para recepción el historial de asignaciones aceptadas ('completed').
+    // Filtros opcionales (null = sin filtro): número exacto del ambiente y parte del nombre del instructor.
+
+    public List&lt;Map&lt;String, Object&gt;&gt; consultarAsignacionesAceptadas(Integer numeroAmbiente, String instructor) throws SQLException {
+
+<span class="nc" id="L161">        List&lt;Map&lt;String, Object&gt;&gt; asignaciones = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L163">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L164">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_LISTAR_ACEPTADAS(?,?)}&quot;)) {</span>
+
+            // Un filtro vacío se envía como NULL para que el procedimiento lo ignore.
+<span class="nc bnc" id="L167" title="All 2 branches missed.">            if (numeroAmbiente == null) {</span>
+<span class="nc" id="L168">                sentencia.setNull(1, Types.INTEGER);</span>
+<span class="nc" id="L169">            } else {</span>
+<span class="nc" id="L170">                sentencia.setInt(1, numeroAmbiente);</span>
+            }
+
+<span class="nc bnc" id="L173" title="All 4 branches missed.">            if (instructor == null || instructor.isBlank()) {</span>
+<span class="nc" id="L174">                sentencia.setNull(2, Types.VARCHAR);</span>
+<span class="nc" id="L175">            } else {</span>
+<span class="nc" id="L176">                sentencia.setString(2, instructor.trim());</span>
+            }
+
+<span class="nc" id="L179">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="nc bnc" id="L181" title="All 2 branches missed.">                while (datos.next()) {</span>
+
+<span class="nc" id="L183">                    Map&lt;String, Object&gt; asignacion = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L184">                    asignacion.put(&quot;id&quot;, datos.getInt(&quot;Assignment_ID&quot;));</span>
+<span class="nc" id="L185">                    asignacion.put(&quot;numero_ambiente&quot;, datos.getInt(&quot;Classroom_Number&quot;));</span>
+<span class="nc" id="L186">                    asignacion.put(&quot;instructor&quot;, datos.getString(&quot;Instructor_Name&quot;));</span>
+<span class="nc" id="L187">                    asignacion.put(&quot;asignado_desde&quot;, datos.getString(&quot;Assigned_At&quot;));</span>
+<span class="nc" id="L188">                    asignacion.put(&quot;entregado_en&quot;, datos.getString(&quot;Return_Requested_At&quot;));</span>
+<span class="nc" id="L189">                    asignacion.put(&quot;aceptado_en&quot;, datos.getString(&quot;Completed_At&quot;));</span>
+<span class="nc" id="L190">                    asignacion.put(&quot;observacion_entrega&quot;, datos.getString(&quot;Return_Observation&quot;));</span>
+<span class="nc" id="L191">                    asignacion.put(&quot;recibido_por&quot;, datos.getString(&quot;Received_By_Name&quot;));</span>
+<span class="nc" id="L192">                    asignaciones.add(asignacion);</span>
+                }
+            }
+        }
+
+<span class="nc" id="L197">        return asignaciones;</span>
+    }
+
+    // Paso 3: recepción da el visto bueno y el ambiente queda libre.
+    // Devuelve true si se cerró la asignación; false si no existe o el instructor aún no la entregó.
+
+    public boolean aceptarEntrega(int assignmentId, int recepcionUserId) throws SQLException {
+
+<span class="fc" id="L205">        try (Connection conexion = conectar();</span>
+<span class="fc" id="L206">                CallableStatement sentencia = conexion.prepareCall(&quot;{CALL ASIGNACION_ACEPTAR_ENTREGA(?,?)}&quot;)) {</span>
+
+<span class="fc" id="L208">            sentencia.setInt(1, assignmentId);</span>
+<span class="fc" id="L209">            sentencia.setInt(2, recepcionUserId);</span>
+
+<span class="fc" id="L211">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="pc bpc" id="L213" title="2 of 4 branches missed.">                return datos.next() &amp;&amp; datos.getInt(&quot;resultado&quot;) &gt; 0;</span>
+            }
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

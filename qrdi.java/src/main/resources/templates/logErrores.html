@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/jpeg" th:href="@{/img/QRDI.jpg}" href="/img/QRDI.jpg">
+    <title>Log de errores · QRDI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard_styles.css}" href="/css/dashboard_styles.css">
+    <link rel="stylesheet" th:href="@{/css/marca_de_agua.css}" href="/css/marca_de_agua.css">
+    <link rel="stylesheet" th:href="@{/css/logErrores.css}" href="/css/logErrores.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script th:src="@{/js/logErrores.js}" src="/js/logErrores.js" defer></script>
+</head>
+<body class="admin-dashboard log-errores-page">
+
+<nav class="navbar admin-navbar fixed-top">
+    <div class="container-fluid px-3">
+        <span class="navbar-brand d-flex align-items-center gap-2 mb-0">
+            <img th:src="@{/img/QRDI.jpg}" src="/img/QRDI.jpg" alt="Logo QRDI" width="40" height="40" class="rounded-circle">
+            <span class="fw-semibold">QRDI</span>
+        </span>
+        <span class="log-dev-pill"><i class="bi bi-code-slash" aria-hidden="true"></i> Desarrolladores</span>
+    </div>
+</nav>
+
+<main class="log-main px-3 px-md-4 py-4">
+
+    <!-- ENCABEZADO -->
+    <header class="log-hero mb-4">
+        <div>
+            <span class="log-hero-eyebrow">Trazabilidad técnica</span>
+            <h1 class="log-hero-title">Log de errores</h1>
+            <p class="log-hero-sub mb-0">Errores de base de datos y del servidor registrados por Java (Spring) y Laravel.</p>
+        </div>
+        <div class="log-hero-actions">
+            <div class="form-check form-switch log-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="auto-actualizar" checked>
+                <label class="form-check-label" for="auto-actualizar">En vivo</label>
+            </div>
+            <button type="button" class="btn btn-light log-refresh" id="actualizar-boton">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+                <span>Actualizar</span>
+            </button>
+            <span class="log-updated" id="ultima-actualizacion" aria-live="polite">Cargando…</span>
+        </div>
+    </header>
+
+    <!-- INDICADORES (también funcionan como filtro por sistema) -->
+    <section class="log-stats mb-4" aria-label="Resumen">
+        <button type="button" class="log-stat is-active" data-sistema="">
+            <span class="log-stat-icon"><i class="bi bi-bug" aria-hidden="true"></i></span>
+            <span class="log-stat-body">
+                <span class="log-stat-label">Total</span>
+                <strong class="log-stat-value" id="stat-total">0</strong>
+            </span>
+        </button>
+        <button type="button" class="log-stat log-stat-java" data-sistema="java">
+            <span class="log-stat-icon"><i class="bi bi-cup-hot" aria-hidden="true"></i></span>
+            <span class="log-stat-body">
+                <span class="log-stat-label">Java · Spring</span>
+                <strong class="log-stat-value" id="stat-java">0</strong>
+            </span>
+        </button>
+        <button type="button" class="log-stat log-stat-laravel" data-sistema="laravel">
+            <span class="log-stat-icon"><i class="bi bi-filetype-php" aria-hidden="true"></i></span>
+            <span class="log-stat-body">
+                <span class="log-stat-label">Laravel</span>
+                <strong class="log-stat-value" id="stat-laravel">0</strong>
+            </span>
+        </button>
+        <div class="log-stat log-stat-static">
+            <span class="log-stat-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <span class="log-stat-body">
+                <span class="log-stat-label">Últimas 24 h</span>
+                <strong class="log-stat-value" id="stat-24h">0</strong>
+            </span>
+        </div>
+    </section>
+
+    <!-- FILTROS -->
+    <section class="card border-0 shadow-sm mb-3 log-toolbar-card">
+        <div class="card-body log-toolbar">
+            <div class="log-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" id="buscar" autocomplete="off"
+                       placeholder="Buscar por código, ruta, origen, SQLSTATE o mensaje"
+                       aria-label="Buscar errores">
+                <kbd class="d-none d-md-inline">/</kbd>
+            </div>
+            <select class="form-select log-select" id="periodo" aria-label="Periodo">
+                <option value="0">Todo el historial</option>
+                <option value="1">Última hora</option>
+                <option value="24">Últimas 24 horas</option>
+                <option value="168">Últimos 7 días</option>
+            </select>
+            <select class="form-select log-select" id="tamano" aria-label="Filas por página">
+                <option value="25">25 por página</option>
+                <option value="50">50 por página</option>
+                <option value="100">100 por página</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- TABLA -->
+    <section class="card ambientes-table-card border-0 shadow-sm log-table-card">
+        <div class="card-header bg-white border-0 d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 pt-3 pb-2">
+            <h2 class="h6 fw-bold mb-0 text-body" id="resumen-resultados">Errores registrados</h2>
+            <span class="small text-secondary">Clic en una fila para ver el detalle</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 log-table">
+                <thead>
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Cuándo</th>
+                    <th scope="col">Sistema</th>
+                    <th scope="col">Origen</th>
+                    <th scope="col">Ruta</th>
+                    <th scope="col">SQLSTATE</th>
+                    <th scope="col">Mensaje</th>
+                </tr>
+                </thead>
+                <tbody id="errores-cuerpo">
+                <tr class="log-skeleton"><td colspan="7"><span></span></td></tr>
+                <tr class="log-skeleton"><td colspan="7"><span></span></td></tr>
+                <tr class="log-skeleton"><td colspan="7"><span></span></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white border-0 d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 px-md-4 py-3">
+            <span class="small text-secondary" id="info-pagina"></span>
+            <nav aria-label="Paginación">
+                <ul class="pagination pagination-sm mb-0 log-pagination" id="paginacion"></ul>
+            </nav>
+        </div>
+    </section>
+
+    <p class="log-files mt-3 mb-0" id="archivos"></p>
+</main>
+
+<!-- DETALLE DEL ERROR -->
+<div class="modal fade" id="detalle-modal" tabindex="-1" aria-labelledby="detalle-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content support-detail-modal">
+            <div class="modal-header support-detail-header">
+                <div>
+                    <span class="support-detail-eyebrow">Detalle del error</span>
+                    <h2 class="modal-title h5 mb-0 d-flex align-items-center gap-2" id="detalle-titulo">
+                        <span id="detalle-id"></span>
+                        <span class="badge rounded-pill" id="detalle-sistema"></span>
+                    </h2>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-3 p-md-4">
+                <div class="support-detail-grid">
+                    <div class="support-detail-item">
+                        <span class="support-detail-label">Fecha</span>
+                        <span id="detalle-fecha"></span>
+                    </div>
+                    <div class="support-detail-item">
+                        <span class="support-detail-label">SQLSTATE / código</span>
+                        <span id="detalle-codigo"></span>
+                    </div>
+                    <div class="support-detail-item support-detail-wide">
+                        <span class="support-detail-label">Origen</span>
+                        <span id="detalle-origen" class="log-mono"></span>
+                    </div>
+                    <div class="support-detail-item support-detail-wide">
+                        <span class="support-detail-label">Ruta</span>
+                        <span id="detalle-ruta" class="log-mono"></span>
+                    </div>
+                    <div class="support-detail-item support-detail-wide">
+                        <span class="support-detail-label">Tipo</span>
+                        <span id="detalle-tipo" class="log-mono"></span>
+                    </div>
+                    <div class="support-detail-item support-detail-wide">
+                        <span class="support-detail-label">Mensaje</span>
+                        <div id="detalle-mensaje" class="support-detail-report log-message-full"></div>
+                    </div>
+                    <div class="support-detail-item support-detail-wide">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <span class="support-detail-label">Traza</span>
+                            <button type="button" class="btn btn-sm btn-outline-success" id="copiar-traza">
+                                <i class="bi bi-clipboard" aria-hidden="true"></i> Copiar
+                            </button>
+                        </div>
+                        <pre id="detalle-traza" class="log-trace mb-0"></pre>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer support-detail-footer">
+                <button type="button" class="btn btn-outline-success" id="copiar-json">
+                    <i class="bi bi-braces" aria-hidden="true"></i> Copiar JSON
+                </button>
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AVISOS -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast align-items-center log-toast border-0" id="aviso" role="status" aria-live="polite" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="aviso-texto"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

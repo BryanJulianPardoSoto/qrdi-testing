@@ -1,0 +1,56 @@
+
+
+
+
+body {
+    position: relative;
+}
+
+body::after {
+    position: fixed;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: min(38vw, 360px);
+    height: min(38vw, 360px);
+    content: "";
+    background: url('../img/QRDI.jpg') center / contain no-repeat;
+    opacity: .045;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+}
+
+body > *,
+body > script {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 575.98px) {
+    body::after {
+        width: 58vw;
+        height: 58vw;
+    }
+}
+
+.address-input {
+    transition: border-color .25s ease, box-shadow .25s ease, background-color .25s ease, transform .25s ease;
+}
+
+.address-input:focus {
+    border-color: #287c24 !important;
+    background-color: #f5fbf4;
+    box-shadow: 0 0 0 .2rem rgba(40, 124, 36, .16) !important;
+    transform: translateY(-1px);
+}
+
+.address-input.address-filled {
+    border-color: #287c24 !important;
+    background-color: #f7fcf6;
+}
+
+.address-input.address-filled + .validation-message::after {
+    color: #287c24;
+    content: ' ✓';
+    font-weight: 700;
+}

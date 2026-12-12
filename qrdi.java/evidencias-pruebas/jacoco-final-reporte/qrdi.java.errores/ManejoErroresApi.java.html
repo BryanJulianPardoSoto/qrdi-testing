@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ManejoErroresApi.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.errores</a> &gt; <span class="el_source">ManejoErroresApi.java</span></div><h1>ManejoErroresApi.java</h1><pre class="source lang-java linenums">package qrdi.java.errores;
+
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+// Respuesta uniforme cuando el navegador envía datos mal formados, por ejemplo un ID con letras
+// o un campo obligatorio que no llegó. Así el JS recibe { success: false, message } en vez de la
+// respuesta por defecto de Spring. Solo aplica a los controladores de este proyecto.
+
+@RestControllerAdvice(basePackages = &quot;qrdi.java.controllers&quot;)
+<span class="fc" id="L17">public class ManejoErroresApi {</span>
+
+    // Un valor de tipo incorrecto (por ejemplo &quot;abc&quot; en un campo numérico).
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; valorNoValido() {
+
+<span class="nc" id="L23">        return respuesta(&quot;El valor enviado no es válido. Verifique la información e intente nuevamente.&quot;);</span>
+    }
+
+    // Un parámetro obligatorio que no llegó a la petición.
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; datoFaltante() {
+
+<span class="nc" id="L30">        return respuesta(&quot;Falta un dato obligatorio. Verifique la información e intente nuevamente.&quot;);</span>
+    }
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; respuesta(String mensaje) {
+
+<span class="nc" id="L35">        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(Map.of(</span>
+<span class="nc" id="L36">                &quot;success&quot;, false,</span>
+<span class="nc" id="L37">                &quot;message&quot;, mensaje));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

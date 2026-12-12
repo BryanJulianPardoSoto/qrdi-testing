@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Módulo de Inventario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8f7; --surface:#ffffff; --surface-2:#f0f4f2; --text:#1b2420; --muted:#5d6b64;
+  --border:#dce4e0; --brand:#198754; --brand-soft:#e3f3ea; --brand-text:#11663e;
+  --warn:#b45309; --warn-soft:#fdf1e3; --danger:#b42318; --danger-soft:#fdecea;
+  --info:#1d4ed8; --info-soft:#e7eefc; --code-bg:#f3f5f4; --shadow:0 1px 2px rgba(16,24,20,.06),0 4px 16px rgba(16,24,20,.05);
+  --k:#7c3aed; --s:#0f766e; --c:#6b7280;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1412; --surface:#161d1a; --surface-2:#1c2521; --text:#e4ebe7; --muted:#9aaba3;
+    --border:#2a3630; --brand:#3ccf8a; --brand-soft:#16352a; --brand-text:#7ee2b0;
+    --warn:#f5b35c; --warn-soft:#3a2a14; --danger:#f2867c; --danger-soft:#3a1a17;
+    --info:#8fb0ff; --info-soft:#1a2440; --code-bg:#1c2521; --shadow:none;
+    --k:#c4a5ff; --s:#6fd6c6; --c:#8b9a93;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1412; --surface:#161d1a; --surface-2:#1c2521; --text:#e4ebe7; --muted:#9aaba3;
+  --border:#2a3630; --brand:#3ccf8a; --brand-soft:#16352a; --brand-text:#7ee2b0;
+  --warn:#f5b35c; --warn-soft:#3a2a14; --danger:#f2867c; --danger-soft:#3a1a17;
+  --info:#8fb0ff; --info-soft:#1a2440; --code-bg:#1c2521; --shadow:none;
+  --k:#c4a5ff; --s:#6fd6c6; --c:#8b9a93;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,system-ui,sans-serif}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--code-bg);padding:.1em .4em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:10px 0;line-height:1.55}
+pre code{background:none;padding:0;font-size:12.5px}
+pre .k{color:var(--k)} pre .s{color:var(--s)} pre .c{color:var(--c);font-style:italic}
+pre .del{background:var(--danger-soft);color:var(--danger);display:block}
+pre .add{background:var(--brand-soft);color:var(--brand-text);display:block}
+a{color:var(--brand-text)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:32px;padding:0 16px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:32px 0}
+nav.toc .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:24px}
+nav.toc .logo{width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px}
+nav.toc a{display:block;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:14px}
+nav.toc a:hover{background:var(--surface-2);color:var(--text)}
+nav.toc .theme{margin-top:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{padding:32px 0 80px;min-width:0}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:var(--shadow);margin-bottom:28px}
+header.hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+header.hero p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.chip.brand{background:var(--brand-soft);color:var(--brand-text);border-color:transparent}
+.chip.no{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+section{margin-top:44px;scroll-margin-top:16px}
+h2{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+h3{font-size:16px;margin:26px 0 8px}
+h4{font-size:15px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.card > p:first-child,.card > h4:first-child{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:10px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.issue{border-left:4px solid var(--danger)}
+.issue .tag{display:inline-block;font-weight:700;font-size:12px;background:var(--danger-soft);color:var(--danger);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.issue.warn{border-left-color:var(--warn)} .issue.warn .tag{background:var(--warn-soft);color:var(--warn)}
+.issue.info{border-left-color:var(--info)} .issue.info .tag{background:var(--info-soft);color:var(--info)}
+.issue p{margin:6px 0 0;font-size:14px}
+.issue .fix{color:var(--brand-text)}
+.method{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;padding:2px 6px;border-radius:4px}
+.get{background:var(--info-soft);color:var(--info)} .post{background:var(--brand-soft);color:var(--brand-text)}
+.callout{background:var(--brand-soft);color:var(--brand-text);border-radius:10px;padding:12px 16px;font-size:14px;margin-top:14px}
+.callout.warn{background:var(--warn-soft);color:var(--warn)}
+.callout.info{background:var(--info-soft);color:var(--info)}
+/* Flujo */
+.flow{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 0}
+.node{flex:1 1 0;min-width:150px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.node b{display:block;font-size:13px}
+.node span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.node .layer{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--brand-text)}
+.arrow{flex:none;display:grid;place-items:center;width:34px;color:var(--muted);font-size:18px}
+.steps{counter-reset:p;display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.steps > li{counter-increment:p;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.steps > li::before{content:counter(p);width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700}
+.steps > li > div > p{margin:4px 0}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.vs .lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:-4px}
+details{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px 14px;margin:10px 0}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;height:auto;padding:20px 0 0}
+  nav.toc .links{display:flex;flex-wrap:wrap;gap:4px}
+  main{padding-top:16px}
+  header.hero{padding:20px}
+  header.hero h1{font-size:22px}
+  .flow{flex-direction:column}
+  .arrow{width:auto;height:26px;transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc">
+  <div class="brand"><div class="logo">QR</div>Inventario</div>
+  <div class="links">
+    <a href="#vision">1. Visión general</a>
+    <a href="#flujo">Flujo general</a>
+    <a href="#archivos">2. Archivos del módulo</a>
+    <a href="#endpoints">3. Endpoints (API)</a>
+    <a href="#jdbc">4. Query, execute y ResultSet</a>
+    <a href="#excepciones">5. Excepciones</a>
+    <a href="#selectores">6. Selectores (JS)</a>
+    <a href="#recorrido">7. Recorrido: editar</a>
+    <a href="#sql">8. Procedimientos SQL</a>
+    <a href="#problemas">9. Problemas encontrados</a>
+    <a href="#mejoras">10. Cómo simplificarlo</a>
+    <a href="#modulos">11. Comparación con otros módulos</a>
+    <a href="#documentar">12. Guía para documentar</a>
+  </div>
+  <button class="theme" type="button" id="tema">Cambiar tema</button>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Módulo de Inventario: cómo funciona y cómo mejorarlo</h1>
+  <p>Explica qué hace cada pieza (JavaScript, controlador Spring, modelo JDBC, procedimientos MySQL), por qué se usan <code>executeQuery</code>, <code>executeUpdate</code>, las excepciones y los selectores, y qué código sobra o se puede simplificar.</p>
+  <div class="chips">
+    <span class="chip brand">Spring Boot 4.1 · JDBC</span>
+    <span class="chip brand">Laravel (solo registro)</span>
+    <span class="chip">MySQL · procedimientos almacenados</span>
+    <span class="chip">Bootstrap 5 · fetch</span>
+    <span class="chip brand">Problemas 1–3 corregidos</span>
+  </div>
+</header>
+
+<!-- 1 -->
+<section id="vision">
+  <h2><span class="n">1</span>Visión general</h2>
+  <p class="lead">El inventario está repartido entre los dos backends. Esto es lo primero que hay que tener claro para documentarlo.</p>
+
+  <div class="grid c2">
+    <div class="card">
+      <h4>Spring Boot (<code>qrdi.java</code>)</h4>
+      <p>Muestra la página <code>/inventario</code> y atiende la API para <b>consultar, editar y eliminar</b> inventario, además de <b>gestionar el catálogo de productos</b>. Solo entra el administrador (rol 1).</p>
+    </div>
+    <div class="card">
+      <h4>Laravel (<code>qrdi.php</code>)</h4>
+      <p><b>Registra</b> inventario nuevo (<code>POST /inventario/registrar</code>), con varios productos a la vez y dentro de una transacción. Su ruta <code>GET /inventario</code> redirige a la página de Spring.</p>
+    </div>
+  </div>
+
+  <h3>Capas por las que pasa una petición (Spring)</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="node"><span class="layer">Vista</span><b>inventario.html</b><span>Formularios, tabla y modales. Los IDs de los elementos son el contrato con el JS.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="layer">Cliente</span><b>inventario.js</b><span><code>fetch()</code> a <code>/inventario/api/...</code>; dibuja el JSON en la tabla.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="layer">Controlador</span><b>InventarioController / ProductosController</b><span>Verifican sesión y rol, validan los datos y convierten el resultado a JSON. Heredan de InventarioBaseController.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="layer">Modelo</span><b>InventarioModel</b><span>Abre la conexión JDBC y llama al procedimiento con <code>CALL</code>.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><span class="layer">Base de datos</span><b>INVENTORY_* / PRODUCTS_*</b><span>Procedimientos almacenados sobre <code>INVENTORIES</code> y <code>PRODUCTS</code>.</span></div>
+    </div>
+  </div>
+
+  <h3>Reglas de negocio que impone la base de datos</h3>
+  <div class="tbl"><table>
+    <tr><th>Regla</th><th>Dónde se cumple</th></tr>
+    <tr><td>Un producto aparece una sola vez por ambiente</td><td><code>UNIQUE (Classroom_ID, Product_ID)</code> en <code>INVENTORIES</code>, más la comprobación en <code>INVENTORY_REGISTRAR</code></td></tr>
+    <tr><td>Eliminar no borra la fila, solo la desactiva (<i>soft delete</i>)</td><td><code>INVENTORY_ELIMINAR</code> pone <code>Is_Active = FALSE</code>. Si se registra de nuevo, se reactiva la misma fila.</td></tr>
+    <tr><td>Productos en pareja (Portátil / Cargador) tienen la misma cantidad</td><td>Columna <code>PRODUCTS.Pair_Group</code>. <code>INVENTORY_ACTUALIZAR</code> iguala la cantidad de la pareja.</td></tr>
+    <tr><td>Trazabilidad: quién creó y quién editó por última vez</td><td><code>User_ID</code> (creador, no cambia) y <code>Updated_By_User_ID</code> (último editor)</td></tr>
+    <tr><td>Al editar no se cambian el ambiente ni el producto</td><td><code>INVENTORY_ACTUALIZAR</code> solo recibe cantidad, descripción y estado</td></tr>
+  </table></div>
+</section>
+
+<!-- Flujo general -->
+<section id="flujo">
+  <h2><span class="n">★</span>Flujo general del módulo</h2>
+  <p class="lead">Qué pasa, en orden, desde que el administrador abre la vista hasta que guarda un cambio.</p>
+
+  <h3>Estructura de clases (Spring)</h3>
+  <div class="card">
+<pre><code><span class="c">CONTROLADORES</span>
+InventarioBaseController   <span class="c">(abstract, sin rutas: configurar(modelo), sesión, respuestas JSON y errores)</span>
+ ├── InventarioController   <span class="c">→ GET /inventario + /api/ambientes | consultar* | actualizar | eliminar</span>
+ └── ProductosController    <span class="c">→ /api/productos | productos/registrar | productos/actualizar</span>
+
+<span class="c">MODELOS</span>
+InventarioModel            <span class="c">→ INVENTORY_* sobre INVENTORIES + conexión y apoyo (protected)</span>
+ └── ProductosModel         <span class="c">→ PRODUCTS_* sobre PRODUCTS (hereda la conexión)</span>
+
+InventarioController ──nuevoModelo()──▶ InventarioModel ──{CALL INVENTORY_*}──▶ MySQL
+ProductosController  ──nuevoModelo()──▶ ProductosModel  ──{CALL PRODUCTS_*}───▶ MySQL</code></pre>
+    <p style="font-size:14px">Hay <b>un controlador y un modelo para inventario, y otros para productos</b>. En los modelos la herencia es directa (<code>ProductosModel extends InventarioModel</code>). En los controladores no se puede hacer igual, así que se usa una clase base. Las dos decisiones se explican abajo.</p>
+  </div>
+
+  <h3>Modelos: <code>ProductosModel extends InventarioModel</code></h3>
+  <p><code>InventarioModel</code> tiene, además de sus consultas, la conexión y los métodos de apoyo marcados como <code>protected</code>: <code>conectar()</code>, <code>ejecutar()</code>, <code>asignarParametros()</code> y <code>textoONull()</code>. <code>ProductosModel</code> hereda de él y solo escribe sus 3 métodos (<code>consultarProductos</code>, <code>registrarProducto</code>, <code>modificarProducto</code>), sin repetir la conexión.</p>
+<pre><code><span class="k">public class</span> ProductosModel <span class="k">extends</span> InventarioModel {
+    <span class="k">public void</span> registrarProducto(String nombre, String tipo, String desc) <span class="k">throws</span> SQLException {
+        ejecutar(<span class="s">"{CALL PRODUCTS_REGISTRAR(?,?,?)}"</span>, nombre, tipo, textoONull(desc)); <span class="c">// heredados</span>
+    }
+}</code></pre>
+  <div class="callout warn"><b>Decisión consciente:</b> al heredar, <code>ProductosModel</code> también “tiene” los métodos públicos de inventario (por ejemplo <code>eliminarInventario()</code>). No es un problema porque <code>ProductosController</code> nunca los llama, pero en una revisión de SOLID se puede objetar que “un producto no <i>es un</i> inventario”. Se eligió así porque el catálogo forma parte del módulo de inventario y es más simple que crear una tercera clase solo para la conexión. Si el módulo crece, la alternativa es mover la conexión a una clase base de modelos, igual que en los controladores.</div>
+
+  <h3>Controladores: ¿qué es <code>InventarioBaseController</code> y por qué existe?</h3>
+  <p><b>El problema.</b> <code>InventarioController</code> y <code>ProductosController</code> necesitan el mismo código de apoyo: leer la conexión de <code>application.properties</code>, verificar que el usuario sea administrador, tomar su ID de la sesión y armar las respuestas JSON de éxito y de error. Sin una base, esas ~90 líneas quedarían copiadas en los dos controladores.</p>
+
+  <p><b>Por qué no <code>ProductosController extends InventarioController</code>.</b> En Spring, las anotaciones <code>@GetMapping</code> y <code>@PostMapping</code> también se heredan. Si <code>ProductosController</code> heredara de <code>InventarioController</code>, Spring vería las rutas de inventario en <b>dos</b> controladores:</p>
+<pre><code>InventarioController  → GET /inventario/api/consultar
+ProductosController   → GET /inventario/api/consultar   <span class="c">(heredada)</span>
+
+<span class="c">Al arrancar:</span> IllegalStateException: Ambiguous mapping. Cannot map 'productosController' method
+  ... to {GET [/inventario/api/consultar]}: There is already 'inventarioController' bean method mapped.</code></pre>
+  <p>Spring no sabe a cuál de los dos mandar la petición, y la aplicación <b>no arranca</b>. (En los modelos no pasa porque los modelos no tienen rutas.)</p>
+
+  <p><b>La solución: una clase “padre” sin rutas.</b> <code>InventarioBaseController</code> contiene solo el código de apoyo y ninguna ruta, y los dos controladores heredan de ella:</p>
+<pre><code><span class="k">public abstract class</span> InventarioBaseController {     <span class="c">// sin @Controller, sin @GetMapping</span>
+    <span class="k">protected</span> ResponseEntity&lt;...&gt; validarAdministrador(HttpSession session) { ... }
+    <span class="k">protected</span> ResponseEntity&lt;...&gt; exito(String mensaje) { ... }
+    <span class="c">// ...</span>
+}
+
+@Controller
+<span class="k">public class</span> ProductosController <span class="k">extends</span> InventarioBaseController {
+    @PostMapping(<span class="s">"/inventario/api/productos/registrar"</span>)
+    <span class="k">public</span> ResponseEntity&lt;...&gt; registrarProducto(...) {
+        ... validarAdministrador(session) ...   <span class="c">// heredado de la base</span>
+        <span class="k">return</span> exito(<span class="s">"Producto agregado al catálogo"</span>); <span class="c">// heredado de la base</span>
+    }
+}</code></pre>
+
+  <div class="tbl"><table>
+    <tr><th>Palabra clave</th><th>Qué significa aquí</th></tr>
+    <tr><td><code>abstract</code></td><td>La clase no se puede crear con <code>new</code>; solo sirve para que otras hereden de ella. Por eso Spring no la trata como controlador.</td></tr>
+    <tr><td>Sin <code>@Controller</code></td><td>Spring no la registra como controlador ni busca rutas en ella. Solo las hijas (<code>@Controller</code>) atienden peticiones.</td></tr>
+    <tr><td><code>protected</code></td><td>Los métodos los pueden usar las clases hijas, pero no otras clases del proyecto. Es código interno del módulo.</td></tr>
+    <tr><td><code>@Value</code> en la base</td><td>Spring también inyecta los campos heredados: cada hijo recibe los datos de conexión sin declararlos.</td></tr>
+    <tr><td><code>&lt;T extends InventarioModel&gt; T configurar(T modelo)</code></td><td>Método genérico: recibe un <code>InventarioModel</code> o cualquier hijo (como <code>ProductosModel</code>), le pone la conexión y lo devuelve con <b>su mismo tipo</b>. Así cada controlador crea su modelo en una línea: <code>configurar(new ProductosModel())</code>.</td></tr>
+  </table></div>
+
+  <h4 style="margin-top:18px">Qué tiene cada clase</h4>
+  <div class="tbl"><table>
+    <tr><th>InventarioBaseController (lo común)</th><th>InventarioController (propio)</th><th>ProductosController (propio)</th></tr>
+    <tr><td>
+      <code>@Value</code> url, usuario y clave de BD<br>
+      <code>configurar(modelo)</code><br>
+      <code>validarAdministrador()</code> → 401/403<br>
+      <code>usuarioSesion()</code><br>
+      <code>respuesta()</code>, <code>exito()</code><br>
+      <code>error()</code>, <code>invalido()</code> → 422<br>
+      <code>errorEscritura()</code> → 45000 = 422<br>
+      <code>errorInterno()</code> → 500 + /logerrores
+    </td><td>
+      <code>nuevoModelo()</code> → InventarioModel<br>
+      Vista <code>GET /inventario</code><br>
+      <code>/api/ambientes</code>, 4 consultas<br>
+      <code>/api/actualizar</code>, <code>/api/eliminar</code><br>
+      <code>respuestaInventarios()</code><br>
+      Límites: cantidad 50, descripción 1000
+    </td><td>
+      <code>nuevoModelo()</code> → ProductosModel<br>
+      <code>/api/productos</code><br>
+      <code>/api/productos/registrar</code><br>
+      <code>/api/productos/actualizar</code><br>
+      <code>validarProducto()</code><br>
+      <code>TIPOS_PRODUCTO</code>; límites 50 / 80
+    </td></tr>
+  </table></div>
+
+  <h4 style="margin-top:18px">Cómo se usa en el día a día</h4>
+  <ul>
+    <li><b>Cambiar un mensaje de error o la regla del rol:</b> se edita solo en <code>InventarioBaseController</code> y aplica a las 10 rutas de los dos controladores.</li>
+    <li><b>Agregar una ruta de productos:</b> va en <code>ProductosController</code>; ya tiene disponibles <code>validarAdministrador()</code>, <code>exito()</code>, <code>errorEscritura()</code>, etc.</li>
+    <li><b>Agregar un controlador nuevo al módulo</b> (por ejemplo reportes de inventario): <code>@Controller public class ReportesInventarioController extends InventarioBaseController</code>, sin tocar las clases existentes (la <b>O</b> de SOLID: abierto a extensión, cerrado a modificación).</li>
+    <li><b>Nunca</b> poner <code>@GetMapping</code>/<code>@PostMapping</code> en la clase base: se heredarían a todos los hijos y volvería el error <i>Ambiguous mapping</i>.</li>
+  </ul>
+
+  <h3>Resumen: ¿dónde va el <code>extends</code>?</h3>
+  <div class="tbl"><table>
+    <tr><th>Opción</th><th>¿Se usa?</th><th>Por qué</th></tr>
+    <tr><td><code>ProductosModel extends InventarioModel</code></td><td><span style="color:var(--brand-text);font-weight:600">Sí</span></td><td>Los modelos no tienen rutas. Reutiliza la conexión sin una clase extra (ver la decisión consciente arriba).</td></tr>
+    <tr><td><code>ProductosController extends InventarioController</code></td><td><span style="color:var(--danger);font-weight:600">No</span></td><td>Heredaría las rutas y Spring no arranca (<i>Ambiguous mapping</i>).</td></tr>
+    <tr><td><code>InventarioController</code> y <code>ProductosController</code> <code>extends InventarioBaseController</code></td><td><span style="color:var(--brand-text);font-weight:600">Sí</span></td><td>Comparten el código de apoyo sin compartir rutas. <b>S</b>: cada controlador atiende una sola parte. <b>O</b>: se agregan controladores nuevos sin modificar los existentes.</td></tr>
+  </table></div>
+  <p>Regla práctica: <code>extends</code> sirve para reutilizar código cuando la hija puede usar lo que hereda. Si lo que se hereda incluye algo que estorba (como las rutas de un controlador), lo común se saca a una clase base sin eso.</p>
+
+  <h3>1. Abrir la vista</h3>
+  <ol class="steps">
+    <li><div>El administrador entra a <code>/inventario</code> desde el panel lateral. Laravel redirige a Spring.</div></li>
+    <li><div><code>InventarioController.mostrarInventario()</code> llama a <code>validarAdministrador()</code> (heredado). Sin sesión o sin rol 1 → <code>redirect:/</code>.</div></li>
+    <li><div>Devuelve la plantilla <code>inventario.html</code> con <code>phpBaseUrl</code> para los enlaces del panel.</div></li>
+    <li><div>Al cargar, <code>inventario.js</code> pide en paralelo (<code>Promise.all</code>): <code>/api/ambientes</code>, <code>/api/productos</code> y <code>/api/consultar</code>. Con eso llena las sugerencias de “N° de ambiente”, los filtros de producto y tipo, y la tabla.</div></li>
+  </ol>
+
+  <h3>2. Consultar</h3>
+  <div class="tbl"><table>
+    <tr><th>Acción del usuario</th><th>JS</th><th>Ruta</th><th>Modelo → procedimiento</th></tr>
+    <tr><td>Consultar todos</td><td>Limpia ID, N° de ambiente, producto y tipo</td><td><code>GET /api/consultar</code></td><td><code>consultarInventario()</code> → <code>INVENTORY_CONSULTAR</code></td></tr>
+    <tr><td>Consultar ID</td><td>Envía <code>inventoryId</code></td><td><code>GET /api/consultar-especifico</code></td><td><code>INVENTORY_CONSULTAR_ESPE</code></td></tr>
+    <tr><td>Consultar ambiente</td><td>Traduce el número escrito (101) al <code>ambienteId</code> con <code>ambientesPorNumero</code>; si no existe, alerta roja sin llamar al servidor</td><td><code>GET /api/consultar-ambiente</code></td><td><code>INVENTORY_CONSULTAR_AMBIENTE</code></td></tr>
+    <tr><td>Consultar producto</td><td>Envía <code>productId</code> del select</td><td><code>GET /api/consultar-producto</code></td><td><code>INVENTORY_CONSULTAR_PRODUCTO</code></td></tr>
+    <tr><td>Filtro por tipo</td><td>Filtra en el navegador el último resultado</td><td>—</td><td>—</td></tr>
+  </table></div>
+  <p>Todas las consultas terminan igual: <code>leerInventario()</code> arma un <code>Object[]</code> por fila → <code>respuestaInventarios()</code> lo convierte en JSON → <code>mostrarInventarios()</code> dibuja la tabla con <code>textContent</code>.</p>
+
+  <h3>3. Editar y eliminar</h3>
+  <ol class="steps">
+    <li><div>Clic en <b>Editar</b> o <b>Eliminar</b> de una fila. Un solo listener en el <code>&lt;tbody&gt;</code> (delegación de eventos) lee <code>data-action</code> y <code>data-inventory-id</code>.</div></li>
+    <li><div><b>Editar</b>: la modal muestra ambiente y producto de solo lectura; se cambian cantidad, descripción y estado → <code>POST /api/actualizar</code>. <b>Eliminar</b>: modal de confirmación → <code>POST /api/eliminar</code>.</div></li>
+    <li><div>El controlador valida (cantidad 1–50, descripción ≤ 1000, estado válido) y toma el editor de la sesión con <code>usuarioSesion()</code>.</div></li>
+    <li><div>El modelo ejecuta <code>INVENTORY_ACTUALIZAR</code> (iguala la cantidad de la pareja Portátil/Cargador) o <code>INVENTORY_ELIMINAR</code> (<code>Is_Active = FALSE</code>). Si el inventario ya no existe → <code>SIGNAL 45000</code>.</div></li>
+    <li><div>Respuesta <code>exito(...)</code> → el JS cierra la modal, repite la última consulta y muestra una <b>alerta verde</b> que se oculta a los 5 s. Si falla → <b>alerta roja</b>.</div></li>
+  </ol>
+
+  <h3>4. Catálogo de productos</h3>
+  <ol class="steps">
+    <li><div>Botón <b>Productos</b> → abre la modal y vuelve a pedir <code>GET /api/productos</code> (<code>ProductosController</code>). La respuesta trae los productos y la lista <code>tipos</code> (<code>TIPOS_PRODUCTO</code>).</div></li>
+    <li><div>El JS dibuja un grupo por tipo: título (<b>Mobiliario</b>, <b>Tecnología</b>) y debajo <i>Nombre | Descripción | Acciones</i>. El select “Tipo” solo ofrece los tipos permitidos.</div></li>
+    <li><div>Agregar → <code>/productos/registrar</code>; Editar (copia el producto al formulario) → <code>/productos/actualizar</code>. <code>validarProducto()</code> revisa nombre ≤ 50, tipo en la lista y descripción ≤ 80.</div></li>
+    <li><div>Nombre repetido → <code>PRODUCTS_*</code> lanza <code>SIGNAL 45000</code> → 422 → alerta roja con el texto del procedimiento.</div></li>
+  </ol>
+
+  <h3>5. Registrar inventario (Laravel)</h3>
+  <p>No está en Spring. Desde <b>Ambientes</b> (Laravel), el botón “Inventario” de cada ambiente abre una modal donde se marcan varios productos → <code>POST /inventario/registrar</code> → <code>InventarioModel.php</code> valida parejas y repetidos y llama a <code>INVENTORY_REGISTRAR</code> por cada producto dentro de <code>DB::transaction</code> (si uno falla, no se guarda ninguno). Al terminar muestra una alerta verde en la vista de Ambientes.</p>
+
+  <h3>6. Cuando algo falla</h3>
+  <div class="tbl"><table>
+    <tr><th>Situación</th><th>Código</th><th>Lo que ve el usuario</th></tr>
+    <tr><td>Sin sesión</td><td>401</td><td>“Tu sesión expiró. Inicia sesión nuevamente.”</td></tr>
+    <tr><td>No es administrador</td><td>403</td><td>“No tienes permiso para gestionar el inventario.”</td></tr>
+    <tr><td>Dato inválido o regla de negocio (<code>SIGNAL 45000</code>)</td><td>422</td><td>El mensaje exacto del controlador o del procedimiento</td></tr>
+    <tr><td>Error técnico (BD caída, procedimiento faltante…)</td><td>500</td><td>Mensaje genérico + código; el detalle queda en <code>/logerrores</code></td></tr>
+    <tr><td>El servidor no responde en 15 s</td><td>504</td><td>“El servidor tardó demasiado en responder.”</td></tr>
+  </table></div>
+</section>
+
+<!-- 2 -->
+<section id="archivos">
+  <h2><span class="n">2</span>Archivos del módulo</h2>
+  <div class="tbl"><table>
+    <tr><th>Archivo</th><th>Líneas</th><th>Responsabilidad</th></tr>
+    <tr><td><code>qrdi.java/src/main/resources/templates/inventario.html</code></td><td>371</td><td>Plantilla Thymeleaf: filtros, tabla, modales de edición, detalles, eliminación y catálogo</td></tr>
+    <tr><td><code>qrdi.java/src/main/resources/static/js/inventario.js</code></td><td>706</td><td>Peticiones <code>fetch</code>, alertas, tabla, catálogo agrupado y modales (8 secciones)</td></tr>
+    <tr><td><code>qrdi.java/src/main/resources/static/css/inventarios.css</code></td><td>76</td><td>Solo lo propio de inventario: un único verde (<code>--qrdi-verde</code>) y encabezados del catálogo</td></tr>
+    <tr><td><code>qrdi.java/.../controllers/InventarioBaseController.java</code></td><td>141</td><td>Clase base abstracta de los controladores: <code>configurar(modelo)</code>, sesión, respuestas JSON y errores</td></tr>
+    <tr><td><code>qrdi.java/.../controllers/InventarioController.java</code></td><td>337</td><td>Vista + 7 rutas de consulta, edición y eliminación</td></tr>
+    <tr><td><code>qrdi.java/.../controllers/ProductosController.java</code></td><td>177</td><td>3 rutas del catálogo y <code>TIPOS_PRODUCTO</code></td></tr>
+    <tr><td><code>qrdi.java/.../models/InventarioModel.java</code></td><td>206</td><td>Consultas y escrituras de <code>INVENTORIES</code> (<code>INVENTORY_*</code>) + conexión y apoyo <code>protected</code> que hereda ProductosModel</td></tr>
+    <tr><td><code>qrdi.java/.../models/ProductosModel.java</code></td><td>58</td><td><code>extends InventarioModel</code>. Catálogo <code>PRODUCTS</code> (procedimientos <code>PRODUCTS_*</code>)</td></tr>
+    <tr><td><code>qrdi.java/.../errores/RegistroErrores.java</code></td><td>172</td><td>Guarda el detalle técnico del error y devuelve un código corto para el usuario</td></tr>
+    <tr><td><code>qrdi.java/Scripts_BD/actualizar_inventario.sql</code></td><td>274</td><td>Procedimientos <code>INVENTORY_*</code> (versión <b>actual</b>, con <code>Product_ID</code>)</td></tr>
+    <tr><td><code>qrdi.java/Scripts_BD/actualizar_productos.sql</code></td><td>76</td><td>Procedimientos <code>PRODUCTS_*</code> del catálogo</td></tr>
+    <tr><td><code>sql/02_procedimientos/inventario/*.sql</code></td><td>—</td><td>Los mismos procedimientos, uno por archivo (los instala <code>sql/instalar.sql</code>). Deben mantenerse iguales a <code>Scripts_BD</code></td></tr>
+    <tr><td><code>qrdi.php/app/Http/Controllers/InventarioController.php</code> + <code>Models/InventarioModel.php</code></td><td>47 + 128</td><td>Registro de inventario desde Laravel</td></tr>
+  </table></div>
+</section>
+
+<!-- 3 -->
+<section id="endpoints">
+  <h2><span class="n">3</span>Endpoints (API)</h2>
+  <p class="lead">Las rutas <code>/productos</code> están en <code>ProductosController</code> y usan <code>ProductosModel</code>; las demás están en <code>InventarioController</code> y usan <code>InventarioModel</code>. Todas las rutas de Spring responden JSON con la forma <code>{ success, message, ...datos }</code>, salvo <code>GET /inventario</code>, que devuelve la página.</p>
+  <div class="tbl"><table>
+    <tr><th>Método</th><th>Ruta</th><th>Método del modelo</th><th>Procedimiento / SQL</th><th>JDBC</th></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario</code></td><td>—</td><td>—</td><td>—</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/ambientes</code></td><td><code>consultarAmbientes()</code></td><td><code>SELECT ... FROM CLASSROOMS</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/consultar</code></td><td><code>consultarInventario()</code></td><td><code>INVENTORY_CONSULTAR()</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/consultar-especifico?inventoryId=</code></td><td><code>consultarInventarioEspecifico(id)</code></td><td><code>INVENTORY_CONSULTAR_ESPE(?)</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/consultar-ambiente?ambienteId=</code></td><td><code>consultarInventarioPorAmbiente(id)</code></td><td><code>INVENTORY_CONSULTAR_AMBIENTE(?)</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/consultar-producto?productId=</code></td><td><code>consultarInventarioPorProducto(id)</code></td><td><code>INVENTORY_CONSULTAR_PRODUCTO(?)</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method post">POST</span></td><td><code>/inventario/api/actualizar</code></td><td><code>modificarInventario(id, editor, ...)</code></td><td><code>INVENTORY_ACTUALIZAR(5)</code></td><td>executeUpdate</td></tr>
+    <tr><td><span class="method post">POST</span></td><td><code>/inventario/api/eliminar</code></td><td><code>eliminarInventario(id, user)</code></td><td><code>INVENTORY_ELIMINAR(2)</code></td><td>executeUpdate</td></tr>
+    <tr><td><span class="method get">GET</span></td><td><code>/inventario/api/productos</code></td><td><code>consultarProductos()</code></td><td><code>PRODUCTS_CONSULTAR()</code></td><td>executeQuery</td></tr>
+    <tr><td><span class="method post">POST</span></td><td><code>/inventario/api/productos/registrar</code></td><td><code>registrarProducto(nombre, tipo, desc)</code></td><td><code>PRODUCTS_REGISTRAR(3)</code></td><td>executeUpdate</td></tr>
+    <tr><td><span class="method post">POST</span></td><td><code>/inventario/api/productos/actualizar</code></td><td><code>modificarProducto(id, nombre, tipo, desc)</code></td><td><code>PRODUCTS_ACTUALIZAR(4)</code></td><td>executeUpdate</td></tr>
+  </table></div>
+  <p>La regla para elegir la última columna es simple: si el procedimiento hace un <code>SELECT</code> que devuelve filas, se usa <code>executeQuery</code>; si hace <code>INSERT</code>/<code>UPDATE</code>, se usa <code>executeUpdate</code>. La siguiente sección lo explica.</p>
+</section>
+
+<!-- 4 -->
+<section id="jdbc">
+  <h2><span class="n">4</span>Query, execute y ResultSet: cómo habla Java con MySQL</h2>
+  <p class="lead">JDBC es la API estándar de Java para bases de datos. Toda operación sigue los mismos cuatro pasos.</p>
+
+  <ol class="steps">
+    <li><div><b>Abrir una conexión</b> (<code>Connection</code>)
+      <p><code>DriverManager.getConnection(url, usuario, clave)</code> abre una conexión con MySQL. Los datos salen de <code>application.properties</code>: Spring los inyecta en el controlador con <code>@Value</code> y el controlador se los pasa al modelo con <code>configurarConexion()</code>.</p></div></li>
+    <li><div><b>Preparar la sentencia</b> (<code>CallableStatement</code> o <code>PreparedStatement</code>)
+      <p>Cada <code>?</code> es un espacio para un parámetro. Los valores se asignan por <b>posición</b> (empezando en 1) con <code>setInt</code>, <code>setLong</code> o <code>setString</code>.</p></div></li>
+    <li><div><b>Ejecutarla</b> (<code>executeQuery</code> o <code>executeUpdate</code>)
+      <p>El método depende de si la sentencia devuelve filas o no.</p></div></li>
+    <li><div><b>Leer el resultado y cerrar</b>
+      <p>Con <code>ResultSet</code> se recorren las filas. <code>try-with-resources</code> cierra todo automáticamente, aunque ocurra un error.</p></div></li>
+  </ol>
+
+  <h3>Los tres tipos de sentencia</h3>
+  <div class="tbl"><table>
+    <tr><th>Clase</th><th>Se crea con</th><th>Para qué</th><th>Ejemplo en el proyecto</th></tr>
+    <tr><td><code>CallableStatement</code></td><td><code>conexion.prepareCall("{CALL X(?,?)}")</code></td><td>Llamar a un <b>procedimiento almacenado</b>. Las llaves <code>{ }</code> son la sintaxis estándar de JDBC para invocarlos.</td><td>Casi todo <code>InventarioModel</code></td></tr>
+    <tr><td><code>PreparedStatement</code></td><td><code>conexion.prepareStatement("SELECT ... WHERE x = ?")</code></td><td>SQL escrito en Java, con parámetros <code>?</code></td><td><code>consultarAmbientes()</code>, <code>AmbientesModel</code></td></tr>
+    <tr><td><code>Statement</code></td><td><code>conexion.createStatement()</code></td><td>SQL fijo <b>sin</b> parámetros. No sirve para datos del usuario.</td><td><code>ConsultaTablasModel</code> (<code>SHOW FULL TABLES</code>)</td></tr>
+  </table></div>
+  <div class="callout"><b>¿Por qué <code>?</code> y no concatenar texto?</b> Con <code>"... WHERE id = " + id</code> un usuario podría inyectar SQL. Con <code>?</code> + <code>setLong(1, id)</code> el driver envía el valor por separado y MySQL nunca lo interpreta como código. Así se previene la <b>inyección SQL</b>.</div>
+
+  <h3>executeQuery vs executeUpdate vs execute</h3>
+  <div class="tbl"><table>
+    <tr><th>Método</th><th>Devuelve</th><th>Cuándo usarlo</th><th>En el módulo</th></tr>
+    <tr><td><code>executeQuery()</code></td><td><code>ResultSet</code> (las filas)</td><td>La sentencia es un <code>SELECT</code> o un procedimiento que termina en <code>SELECT</code></td><td>Las 4 consultas de inventario, ambientes y productos</td></tr>
+    <tr><td><code>executeUpdate()</code></td><td><code>int</code>: número de filas afectadas</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code> o un procedimiento que solo modifica datos</td><td>Registrar, actualizar, eliminar; registrar y actualizar producto</td></tr>
+    <tr><td><code>execute()</code></td><td><code>boolean</code>: <code>true</code> si el primer resultado es un <code>ResultSet</code></td><td>Cuando <b>no se sabe</b> de antemano qué devuelve (por ejemplo, un procedimiento con varios <code>SELECT</code>). Después se usan <code>getResultSet()</code> o <code>getUpdateCount()</code>.</td><td>No se usa: todos los procedimientos de inventario devuelven una sola cosa</td></tr>
+  </table></div>
+  <p>Si se llama <code>executeQuery()</code> sobre algo que no devuelve filas, el driver lanza <code>SQLException</code>. Por eso no se pueden intercambiar.</p>
+
+  <h3>Cómo se lee un ResultSet</h3>
+<pre><code><span class="k">try</span> (ResultSet datos = sentencia.executeQuery()) {
+    <span class="k">while</span> (datos.next()) {             <span class="c">// mueve el cursor a la siguiente fila; false cuando ya no hay</span>
+        datos.getLong(<span class="s">"Inventory_ID"</span>);      <span class="c">// lee la columna por su nombre o alias del SELECT</span>
+        datos.getObject(<span class="s">"Updated_By_User_ID"</span>); <span class="c">// getObject porque puede ser NULL</span>
+    }
+}</code></pre>
+  <div class="callout warn"><b>Detalle importante:</b> <code>getInt()</code> y <code>getLong()</code> devuelven <code>0</code> cuando la columna es <code>NULL</code>. Por eso <code>Updated_By_User_ID</code> se lee con <code>getObject()</code>: así llega <code>null</code> al JSON y el JS puede mostrar “Sin modificaciones”. Los nombres en <code>getX("...")</code> deben coincidir exactamente con las columnas o alias del procedimiento. Si un alias cambia en SQL, el Java falla en tiempo de ejecución.</div>
+
+  <h3>try-with-resources</h3>
+<pre><code><span class="k">try</span> (Connection conexion = conectar();
+     CallableStatement sentencia = conexion.prepareCall(<span class="s">"{CALL INVENTORY_ELIMINAR(?,?)}"</span>)) {
+    ...
+} <span class="c">// aquí Java llama sentencia.close() y conexion.close(), en orden inverso, aunque haya excepción</span></code></pre>
+  <p>Sin esto, cada error dejaría una conexión abierta y MySQL terminaría rechazando conexiones nuevas (<i>Too many connections</i>).</p>
+
+  <h3>Equivalencia con Laravel</h3>
+  <div class="tbl"><table>
+    <tr><th>Java (JDBC)</th><th>Laravel</th></tr>
+    <tr><td><code>prepareCall(...)</code> + <code>executeQuery()</code></td><td><code>DB::select('CALL PRODUCTS_CONSULTAR()')</code></td></tr>
+    <tr><td><code>prepareCall(...)</code> + <code>executeUpdate()</code></td><td><code>DB::statement('CALL INVENTORY_REGISTRAR(?,?,?,?,?,?)', [...])</code></td></tr>
+    <tr><td><code>SQLException</code> + <code>getSQLState()</code></td><td><code>QueryException</code> + <code>$e-&gt;errorInfo[0]</code></td></tr>
+    <tr><td><code>try-with-resources</code></td><td>Laravel abre y reutiliza la conexión por ti</td></tr>
+  </table></div>
+</section>
+
+<!-- 5 -->
+<section id="excepciones">
+  <h2><span class="n">5</span>Excepciones: cómo viaja un error desde MySQL hasta la pantalla</h2>
+  <p class="lead">Una excepción es un objeto que interrumpe el flujo normal y “sube” por los métodos hasta que alguien la atrapa con <code>catch</code>.</p>
+
+  <div class="grid c2">
+    <div class="card">
+      <h4><code>throws SQLException</code> en el modelo</h4>
+      <p>El modelo <b>no atrapa</b> los errores; los declara con <code>throws</code> y los deja subir. Es correcto: el modelo no sabe qué mensaje mostrar ni con qué código HTTP responder. Eso le toca al controlador.</p>
+    </div>
+    <div class="card">
+      <h4><code>try / catch</code> en el controlador</h4>
+      <p>Cada endpoint envuelve la llamada al modelo en <code>try { ... } catch (SQLException e) { ... }</code> y convierte el error en una respuesta JSON con el código HTTP adecuado.</p>
+    </div>
+  </div>
+
+  <h3>Dos tipos de error SQL</h3>
+<pre><code><span class="k">private</span> ResponseEntity&lt;...&gt; errorEscritura(String mensaje, String origen, SQLException e) {
+    <span class="k">if</span> (<span class="s">"45000"</span>.equals(e.getSQLState())) {                  <span class="c">// error de negocio lanzado con SIGNAL</span>
+        <span class="k">return</span> error(e.getMessage(), HttpStatus.UNPROCESSABLE_ENTITY); <span class="c">// 422: se muestra tal cual</span>
+    }
+    <span class="k">return</span> errorInterno(mensaje, origen, e);                   <span class="c">// 500: error técnico, se registra</span>
+}</code></pre>
+  <div class="tbl"><table>
+    <tr><th></th><th>Error de negocio</th><th>Error técnico</th></tr>
+    <tr><td>Origen</td><td><code>SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = '...'</code> dentro del procedimiento</td><td>MySQL caído, columna inexistente, procedimiento sin instalar, etc.</td></tr>
+    <tr><td>Ejemplo</td><td>“Ya existe un producto con ese nombre.”</td><td><code>Unknown column 'I.Product_Name'</code></td></tr>
+    <tr><td>Respuesta</td><td>HTTP <b>422</b> con el mensaje del procedimiento</td><td>HTTP <b>500</b>, mensaje genérico + <code>errorId</code></td></tr>
+    <tr><td>¿Se registra?</td><td>No: es un caso esperado</td><td>Sí: <code>RegistroErrores.registrar()</code> lo guarda en <code>logs/errores.log</code> y se ve en <code>/logerrores</code></td></tr>
+  </table></div>
+  <p>El usuario nunca ve el detalle técnico (sería un riesgo de seguridad mostrar nombres de tablas o columnas). Ve un código como <code>A1B2C3D4</code>, y con ese código el desarrollador encuentra el error completo en <code>/logerrores</code>.</p>
+
+  <h3>Excepciones en JavaScript</h3>
+  <p>La función <code>consultar()</code> de <code>inventario.js</code> convierte toda respuesta fallida en un <code>Error</code> con información extra:</p>
+<pre><code><span class="k">if</span> (!respuesta.ok || !resultado.success) {
+    <span class="k">const</span> error = <span class="k">new</span> Error(resultado.message);
+    error.status = respuesta.status;     <span class="c">// 401, 403, 422, 500...</span>
+    error.errorId = resultado.errorId;   <span class="c">// código para reportar</span>
+    <span class="k">throw</span> error;                          <span class="c">// lo atrapa el catch de quien llamó a consultar()</span>
+}</code></pre>
+  <ul>
+    <li><b><code>AbortController</code> + <code>setTimeout</code></b>: si el servidor no responde en 15 s, se cancela el <code>fetch</code> y se lanza “El servidor tardó demasiado”.</li>
+    <li><b><code>finally</code></b>: se ejecuta siempre (con o sin error). Se usa para limpiar el temporizador y volver a habilitar botones.</li>
+    <li><b><code>mensajeErrorUsuario()</code></b>: traduce el código HTTP a un texto. 401 → sesión expirada, 403 → sin permiso, 422 → el mensaje del servidor, otro → genérico + código.</li>
+  </ul>
+
+  <h3>Ejemplo completo: producto con nombre repetido</h3>
+  <ol class="steps">
+    <li><div><code>PRODUCTS_REGISTRAR</code> encuentra el nombre y ejecuta <code>SIGNAL SQLSTATE '45000'</code>.</div></li>
+    <li><div>El driver JDBC convierte eso en <code>SQLException</code> con <code>getSQLState() = "45000"</code>.</div></li>
+    <li><div><code>registrarProducto()</code> no la atrapa (<code>throws</code>), así que sube al controlador.</div></li>
+    <li><div>El <code>catch</code> del controlador llama a <code>errorEscritura()</code> → HTTP 422 <code>{success:false, message:"Ya existe..."}</code>.</div></li>
+    <li><div><code>consultar()</code> en JS ve <code>!respuesta.ok</code> y hace <code>throw</code>; el <code>catch</code> del formulario muestra el mensaje en el modal.</div></li>
+  </ol>
+</section>
+
+<!-- 6 -->
+<section id="selectores">
+  <h2><span class="n">6</span>Selectores en JavaScript</h2>
+  <p class="lead">En el código, “selector” significa dos cosas distintas. Conviene separarlas al documentar.</p>
+
+  <h3>a) Selectores del DOM: encontrar elementos del HTML</h3>
+  <div class="tbl"><table>
+    <tr><th>Código</th><th>Qué hace</th></tr>
+    <tr><td><code>document.getElementById('inventario-resultados')</code></td><td>Busca el elemento con ese <code>id</code>. Por eso los IDs del HTML y del JS deben coincidir: son un contrato.</td></tr>
+    <tr><td><code>evento.target.closest('button[data-action]')</code></td><td>Desde el elemento clicado, sube por sus ancestros hasta encontrar un <code>&lt;button&gt;</code> con atributo <code>data-action</code>. <code>button[data-action]</code> es un selector CSS.</td></tr>
+    <tr><td><code>boton.dataset.inventoryId</code></td><td>Lee el atributo <code>data-inventory-id</code> del botón. <code>dataset</code> convierte <code>data-inventory-id</code> en <code>inventoryId</code>.</td></tr>
+    <tr><td><code>formulario.elements.quantity</code></td><td>Accede al campo del formulario cuyo <code>name="quantity"</code>.</td></tr>
+  </table></div>
+  <div class="callout info"><b>Delegación de eventos.</b> Los botones Detalles, Editar y Eliminar se crean dinámicamente para cada fila. En lugar de añadir un <code>addEventListener</code> a cada botón, se pone <b>uno solo</b> en el <code>&lt;tbody&gt;</code>. El clic “burbujea” hasta el <code>tbody</code>, y con <code>closest()</code> + <code>dataset</code> se sabe qué botón y qué inventario fueron. Funciona aunque la tabla se redibuje.</div>
+
+  <h3>b) Selectores <code>&lt;select&gt;</code>: las listas desplegables</h3>
+  <p>Los comentarios del controlador (“para llenar los selectores”) se refieren a los <code>&lt;select&gt;</code> de ambiente, producto y tipo. Se llenan así:</p>
+<pre><code>ambienteConsulta.replaceChildren(<span class="k">new</span> Option(<span class="s">'Selecciona un ambiente'</span>, <span class="s">''</span>)); <span class="c">// borra y deja la opción inicial</span>
+ambienteConsulta.add(<span class="k">new</span> Option(<span class="s">'Ambiente 101'</span>, <span class="s">'7'</span>));                <span class="c">// texto visible, value = Classroom_ID</span>
+<span class="k">const</span> grupo = document.createElement(<span class="s">'optgroup'</span>); grupo.label = <span class="s">'Tecnología'</span>; <span class="c">// agrupa productos por tipo</span></code></pre>
+  <p>El usuario ve “Ambiente 101”, pero el formulario envía el <code>value</code> (el ID real de la base de datos).</p>
+
+  <h3>Otras piezas del JS que conviene documentar</h3>
+  <ul>
+    <li><b><code>textContent</code> en vez de <code>innerHTML</code></b> (<code>crearCelda</code>): si un producto se llamara <code>&lt;script&gt;...</code>, se mostraría como texto y no se ejecutaría. Previene XSS.</li>
+    <li><b><code>Map</code> (<code>inventariosPorId</code>, <code>ambientesPorId</code>, <code>productosPorId</code>)</b>: caché en memoria. Al pulsar “Editar” no se vuelve a consultar el servidor; se toma el objeto del <code>Map</code>.</li>
+    <li><b><code>versionConsulta</code></b>: si el usuario lanza dos consultas seguidas y la primera responde de última, su respuesta se descarta. Evita que la tabla muestre datos viejos.</li>
+    <li><b><code>Promise.all([...])</code></b> al cargar la página: ambientes, productos e inventarios se piden en paralelo.</li>
+    <li><b>Filtro por tipo</b>: no consulta al servidor; filtra <code>ultimosInventarios</code> en el navegador.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="recorrido">
+  <h2><span class="n">7</span>Recorrido completo: editar un inventario</h2>
+  <p class="lead">Seguir una operación de punta a punta es la mejor forma de entender (y documentar) el módulo.</p>
+  <ol class="steps">
+    <li><div><b>Clic en “Editar”</b> (JS). El listener del <code>tbody</code> lee <code>data-action="editar"</code> y <code>data-inventory-id</code>, busca el objeto en <code>inventariosPorId</code> y <code>editarInventario()</code> llena el modal.</div></li>
+    <li><div><b>Enviar el formulario</b> (JS). <code>enviarFormulario()</code> hace <code>POST /inventario/api/actualizar</code> con <code>new FormData(formulario)</code>: <code>inventoryId</code>, <code>quantity</code>, <code>productDescription</code>, <code>productState</code>.</div></li>
+    <li><div><b>Spring enlaza los parámetros</b>. <code>@RequestParam("quantity") int quantity</code> toma el campo <code>name="quantity"</code> y lo convierte a <code>int</code>.</div></li>
+    <li><div><b>Seguridad</b>. <code>validarAdministrador(session)</code>: sin <code>user_id</code> → 401; rol distinto de 1 → 403.</div></li>
+    <li><div><b>Validación</b>. Cantidad entre 1 y 50, descripción ≤ 1000, estado “Buen estado” o “Mal estado” → si no, 422. Se repite en el servidor porque el navegador se puede manipular.</div></li>
+    <li><div><b>Modelo</b>. El <code>userId</code> se toma de la <b>sesión</b>, no del formulario, para que nadie se haga pasar por otro usuario. <code>inicializarEdicion()</code> guarda los datos y <code>modificarInventario(id)</code> ejecuta <code>{CALL INVENTORY_ACTUALIZAR(?,?,?,?,?)}</code> con <code>executeUpdate()</code>.</div></li>
+    <li><div><b>MySQL</b>. El procedimiento actualiza la fila, registra <code>Updated_By_User_ID</code> y, si el producto tiene <code>Pair_Group</code>, iguala la cantidad de su pareja en el mismo ambiente.</div></li>
+    <li><div><b>Respuesta</b>. <code>{success:true, message:"Inventario modificado exitosamente"}</code>. El JS cierra el modal y repite <code>ultimaConsulta</code>, porque la pareja también pudo cambiar.</div></li>
+  </ol>
+</section>
+
+<!-- 8 -->
+<section id="sql">
+  <h2><span class="n">8</span>Procedimientos almacenados</h2>
+  <p class="lead">Versión vigente: <code>qrdi.java/Scripts_BD/actualizar_inventario.sql</code> y <code>actualizar_productos.sql</code>.</p>
+  <div class="tbl"><table>
+    <tr><th>Procedimiento</th><th>Parámetros</th><th>Qué hace</th></tr>
+    <tr><td><code>INVENTORY_CONSULTAR</code></td><td>—</td><td>Inventarios activos con nombre del producto, creador y editor</td></tr>
+    <tr><td><code>INVENTORY_CONSULTAR_ESPE</code></td><td>id</td><td>Igual, filtrado por <code>Inventory_ID</code></td></tr>
+    <tr><td><code>INVENTORY_CONSULTAR_AMBIENTE</code></td><td>ambiente</td><td>Igual, filtrado por <code>Classroom_ID</code></td></tr>
+    <tr><td><code>INVENTORY_CONSULTAR_PRODUCTO</code></td><td>producto</td><td>Igual, filtrado por <code>Product_ID</code></td></tr>
+    <tr><td><code>INVENTORY_REGISTRAR</code></td><td>user, ambiente, producto, cantidad, descripción, estado</td><td>Valida ambiente activo y cantidad de la pareja; inserta, reactiva una fila desactivada o lanza <code>SIGNAL</code> si ya existe</td></tr>
+    <tr><td><code>INVENTORY_ACTUALIZAR</code></td><td>id, editor, cantidad, descripción, estado</td><td>Actualiza y sincroniza la pareja</td></tr>
+    <tr><td><code>INVENTORY_ELIMINAR</code></td><td>id, editor</td><td>Soft delete: <code>Is_Active = FALSE</code></td></tr>
+    <tr><td><code>PRODUCTS_CONSULTAR / REGISTRAR / ACTUALIZAR</code></td><td>—</td><td>Catálogo; impide nombres repetidos con <code>SIGNAL</code></td></tr>
+  </table></div>
+  <ul>
+    <li><b><code>INNER JOIN USERS AS Creador</code></b>: todo inventario tiene creador. <b><code>LEFT JOIN USERS AS Editor</code></b>: puede no tener editor (<code>NULL</code>); con <code>INNER JOIN</code> esas filas desaparecerían.</li>
+    <li><b><code>AS Created_By_User_Name</code></b>: los alias son los nombres que lee <code>leerInventario()</code> en Java.</li>
+    <li><b><code>DELIMITER $$</code></b>: cambia el terminador para que los <code>;</code> internos del procedimiento no corten el <code>CREATE PROCEDURE</code>.</li>
+  </ul>
+</section>
+
+<!-- 9 -->
+<section id="problemas">
+  <h2><span class="n">9</span>Problemas encontrados</h2>
+  <p class="lead">Antes de simplificar hay que corregir esto. Los dos primeros son errores reales.</p>
+  <div class="callout"><b>Estado:</b> los problemas 1, 2 y 3 ya están corregidos. En el 3, en lugar de <code>ROW_COUNT()</code> se valida la existencia con <code>IF v_product IS NULL</code> y <code>IF NOT EXISTS</code>, porque <code>ROW_COUNT()</code> devuelve 0 cuando se guardan los mismos valores. Del 6 se aplicó la parte de JavaScript.</div>
+
+  <div class="grid">
+    <div class="card issue">
+      <span class="tag">GRAVE</span>
+      <h4>1. Hay dos versiones de los procedimientos de inventario, y <code>sql/</code> tiene la vieja</h4>
+      <p><code>sql/02_procedimientos/inventario/*.sql</code> (lo que instala <code>sql/instalar.sql</code>) usa la columna <code>INVENTORIES.Product_Name</code>, que <b>ya no existe</b>: la tabla en <code>sql/01_esquema/02_tablas.sql</code> tiene <code>Product_ID</code>. Además, <code>INVENTORY_ACTUALIZAR</code> tiene 7 parámetros (Java envía 5), y faltan <code>INVENTORY_CONSULTAR_AMBIENTE</code>, <code>INVENTORY_CONSULTAR_PRODUCTO</code> y los tres <code>PRODUCTS_*</code>.</p>
+      <p>Consecuencia: si se instala la base desde cero con <code>sql/instalar.sql</code>, el módulo falla con error 500 en Spring y en Laravel (<code>PRODUCTS_CONSULTAR</code> no existe).</p>
+      <p class="fix"><b>Solución:</b> copiar los procedimientos de <code>qrdi.java/Scripts_BD/actualizar_inventario.sql</code> y <code>actualizar_productos.sql</code> a <code>sql/02_procedimientos/inventario/</code> (uno por archivo, como el resto), agregarlos a <code>_todos.sql</code> y dejar una sola carpeta como fuente oficial.</p>
+    </div>
+
+    <div class="card issue">
+      <span class="tag">GRAVE · CÓDIGO MUERTO</span>
+      <h4>2. <code>POST /inventario/api/registrar</code> está roto y nadie lo usa</h4>
+      <p>El registro real lo hace Laravel. En Spring, la plantilla no tiene <code>formulario-registro</code>, así que el JS nunca llama a esta ruta. Además, está mal: envía <code>productName</code> (texto) con <code>setString(3, ...)</code> al parámetro <code>p_product_id BIGINT</code> de <code>INVENTORY_REGISTRAR</code>, y no valida cantidad ni estado.</p>
+      <p class="fix"><b>Solución:</b> borrar el endpoint <code>registrarInventario</code> del controlador, el método <code>registrarInventario()</code> y <code>inicializarInventario()</code> del modelo, los campos <code>ambienteId</code> y <code>productName</code> que solo usa ese método, y en el JS las ramas de <code>ambienteRegistro</code>, <code>botonRegistro</code> y <code>formularioRegistro</code>.</p>
+    </div>
+
+    <div class="card issue warn">
+      <span class="tag">MEDIO</span>
+      <h4>3. Editar o eliminar un ID inexistente responde “exitosamente”</h4>
+      <p><code>executeUpdate()</code> devuelve un número que se ignora. Si el inventario ya estaba desactivado (por ejemplo, otro administrador lo eliminó), el <code>UPDATE ... WHERE Is_Active = TRUE</code> no afecta filas y aun así se muestra “Inventario modificado exitosamente”.</p>
+      <p class="fix"><b>Solución:</b> en el procedimiento, después del <code>UPDATE</code>: <code>IF ROW_COUNT() = 0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El inventario no existe o fue eliminado.'; END IF;</code>. El controlador ya convierte el 45000 en 422 sin cambiar nada en Java. Es más fiable que leer el <code>int</code> de <code>executeUpdate</code>, porque con un <code>CALL</code> ese número corresponde solo a la última sentencia del procedimiento.</p>
+    </div>
+
+    <div class="card issue warn">
+      <span class="tag">MEDIO · DISEÑO</span>
+      <h4>4. El modelo guarda estado y lo reparte entre métodos</h4>
+      <p>Para actualizar hay que llamar a <code>inicializarEdicion(...)</code> y después a <code>modificarInventario(id)</code>. Si se olvida el primero, se envían ceros y nulos sin ningún error. Los mismos campos (<code>productDescription</code>, <code>productName</code>) sirven para inventario y para producto. <code>eliminarInventario(id, userId)</code> ya recibe todo por parámetro, lo cual es más claro e inconsistente con los demás.</p>
+    </div>
+
+    <div class="card issue warn">
+      <span class="tag">MEDIO · FRAGILIDAD</span>
+      <h4>5. Datos como <code>Object[]</code> con posiciones fijas</h4>
+      <p>El modelo devuelve <code>Object[]</code> de 14 posiciones y el controlador las traduce con <code>fila[0]</code>…<code>fila[13]</code>. Si se agrega una columna en medio, todos los índices se corren y el error no aparece al compilar. La comprobación <code>fila.length &lt; 14</code> existe solo para cubrir este riesgo.</p>
+    </div>
+
+    <div class="card issue info">
+      <span class="tag">MENOR</span>
+      <h4>6. Duplicaciones pequeñas</h4>
+      <p>La conversión “texto vacío → <code>null</code>” está copiada 3 veces en el modelo. <code>((Number) session.getAttribute("user_id")).intValue()</code> aparece 3 veces en el controlador. Los 4 procedimientos de consulta repiten el mismo <code>SELECT</code> de 14 columnas con 3 <code>JOIN</code>. <code>consultarAmbientes()</code> es el único método con SQL escrito en Java en lugar de un procedimiento, y lista también ambientes inactivos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="mejoras">
+  <h2><span class="n">10</span>Cómo simplificarlo</h2>
+  <p class="lead">Propuestas ordenadas de menor a mayor esfuerzo. Las tres primeras conservan el estilo actual del proyecto (JDBC a mano), así que no cambian cómo están hechos los demás módulos.</p>
+
+  <h3>10.1 Un solo método para las 4 consultas de inventario</h3>
+  <p><code>consultarInventario</code>, <code>consultarInventarioEspecifico</code>, <code>consultarInventarioPorAmbiente</code> y <code>consultarInventarioPorProducto</code> son idénticos salvo el nombre del procedimiento y el parámetro. Con un método privado y <code>setObject</code>, que acepta cualquier tipo:</p>
+<pre><code><span class="c">// Ejecuta un procedimiento de consulta de inventario y convierte cada fila.</span>
+<span class="k">private</span> List&lt;Inventario&gt; consultarInventarios(String llamada, Object... parametros) <span class="k">throws</span> SQLException {
+    List&lt;Inventario&gt; resultados = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">try</span> (Connection conexion = conectar();
+         CallableStatement sentencia = conexion.prepareCall(llamada)) {
+        <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; parametros.length; i++) {
+            sentencia.setObject(i + 1, parametros[i]);
+        }
+        <span class="k">try</span> (ResultSet datos = sentencia.executeQuery()) {
+            <span class="k">while</span> (datos.next()) resultados.add(leerInventario(datos));
+        }
+    }
+    <span class="k">return</span> resultados;
+}
+
+<span class="k">public</span> List&lt;Inventario&gt; consultarInventario() <span class="k">throws</span> SQLException {
+    <span class="k">return</span> consultarInventarios(<span class="s">"{CALL INVENTORY_CONSULTAR()}"</span>);
+}
+<span class="k">public</span> List&lt;Inventario&gt; consultarInventarioPorAmbiente(<span class="k">int</span> ambienteId) <span class="k">throws</span> SQLException {
+    <span class="k">return</span> consultarInventarios(<span class="s">"{CALL INVENTORY_CONSULTAR_AMBIENTE(?)}"</span>, ambienteId);
+}
+<span class="c">// ...ESPE y PRODUCTO igual, una línea cada uno</span></code></pre>
+  <p>Se puede hacer lo mismo con las escrituras: un <code>ejecutar(String llamada, Object... parametros)</code> sirve para eliminar, actualizar, registrar producto y actualizar producto.</p>
+
+  <h3>10.2 Un <code>record</code> en lugar de <code>Object[]</code></h3>
+  <p>Un <code>record</code> (Java 16+) es una clase de datos de una línea. Jackson, la librería que usa Spring para convertir a JSON, serializa sus campos por nombre. Así desaparece por completo el mapeo <code>fila[0]…fila[13]</code> de <code>respuestaInventarios()</code>.</p>
+<pre><code><span class="k">public record</span> Inventario(
+    <span class="k">long</span> inventoryId, <span class="k">int</span> createdByUserId, String createdByUserName,
+    Integer updatedByUserId, String updatedByUserName, <span class="k">int</span> ambienteId,
+    <span class="k">long</span> productId, String productName, String productType, <span class="k">int</span> quantity,
+    String productDescription, String productState, String createdAt, String updatedAt) {}
+
+<span class="c">// Controlador: de ~30 líneas de mapeo a una</span>
+<span class="k">return</span> respuesta(<span class="s">"Inventarios consultados correctamente"</span>, <span class="s">"inventarios"</span>,
+        nuevoModelo().consultarInventario(), HttpStatus.OK);</code></pre>
+  <p>Los nombres de los campos del <code>record</code> son las claves del JSON, así que <code>inventario.js</code> no cambia. <code>updatedByUserId</code> es <code>Integer</code> (no <code>int</code>) para admitir <code>null</code>. Lo mismo aplica a <code>Producto</code> y <code>Ambiente</code>.</p>
+
+  <h3>10.3 Métodos con parámetros, sin estado</h3>
+  <div class="vs">
+    <div><div class="lbl">Antes</div>
+<pre><code><span class="del">inventario.inicializarEdicion(userId, quantity, desc, state);</span>
+<span class="del">inventario.modificarInventario(inventoryId);</span></code></pre></div>
+    <div><div class="lbl">Después</div>
+<pre><code><span class="add">modelo.modificarInventario(inventoryId, userId,</span>
+<span class="add">        quantity, desc, state);</span></code></pre></div>
+  </div>
+  <p>Se eliminan <code>inicializarEdicion</code>, <code>inicializarProducto</code>, <code>inicializarInventario</code> y los 8 campos de datos. El modelo solo conserva los datos de conexión. Los métodos de escritura pueden devolver <code>void</code> (como ya hacen <code>registrarProducto</code> y <code>modificarProducto</code>), y el texto de éxito queda en el controlador, que es quien habla con el usuario.</p>
+
+  <h3>10.4 Pequeñas utilidades en el controlador</h3>
+<pre><code><span class="k">private int</span> usuarioSesion(HttpSession session) {
+    <span class="k">return</span> ((Number) session.getAttribute(<span class="s">"user_id"</span>)).intValue();
+}</code></pre>
+  <p>Opcional: <code>validarAdministrador</code> se repite al inicio de los 11 endpoints. Spring permite hacerlo una sola vez con un <code>HandlerInterceptor</code> registrado para <code>/inventario/**</code>. Es más limpio, pero añade un concepto nuevo. Si se hace, conviene hacerlo para todos los módulos y no solo para inventario.</p>
+
+  <h3>10.5 Una vista SQL para no repetir el SELECT 4 veces</h3>
+<pre><code><span class="k">CREATE OR REPLACE VIEW</span> V_INVENTARIOS <span class="k">AS</span>
+<span class="k">SELECT</span> I.Inventory_ID, I.User_ID, Creador.User_Name <span class="k">AS</span> Created_By_User_Name, ...
+<span class="k">FROM</span> INVENTORIES I
+<span class="k">INNER JOIN</span> PRODUCTS P <span class="k">ON</span> P.Product_ID = I.Product_ID
+<span class="k">INNER JOIN</span> USERS Creador <span class="k">ON</span> Creador.User_ID = I.User_ID
+<span class="k">LEFT JOIN</span>  USERS Editor  <span class="k">ON</span> Editor.User_ID = I.Updated_By_User_ID
+<span class="k">WHERE</span> I.Is_Active = <span class="k">TRUE</span>;
+
+<span class="c">-- Cada procedimiento queda en una línea:</span>
+<span class="k">CREATE PROCEDURE</span> INVENTORY_CONSULTAR_AMBIENTE(<span class="k">IN</span> p_ambiente_id <span class="k">SMALLINT UNSIGNED</span>)
+    <span class="k">SELECT</span> * <span class="k">FROM</span> V_INVENTARIOS <span class="k">WHERE</span> Classroom_ID = p_ambiente_id <span class="k">ORDER BY</span> Product_Type, Product_Name;</code></pre>
+  <p>Si mañana se agrega una columna, se cambia en un solo lugar en vez de en cuatro.</p>
+
+  <h3>10.6 JavaScript</h3>
+  <div class="grid c2">
+    <div class="card">
+      <h4>Verificación de elementos (≈ 60 líneas → ≈ 15)</h4>
+      <p>Hoy cada ID se escribe 3 veces: en <code>getElementById</code>, en el <code>if (!a || !b ...)</code> y en la lista <code>elementosFaltantes</code>. Con un objeto se escribe una vez:</p>
+<pre><code><span class="k">const</span> ids = { mensaje: <span class="s">'inventario-mensaje'</span>,
+  resultados: <span class="s">'inventario-resultados'</span>, <span class="c">/* ... */</span> };
+<span class="k">const</span> el = {};
+<span class="k">const</span> faltan = Object.entries(ids).filter(([clave, id]) =&gt;
+    !(el[clave] = document.getElementById(id)));
+<span class="k">if</span> (faltan.length || <span class="k">typeof</span> bootstrap === <span class="s">'undefined'</span>) { ... }</code></pre>
+    </div>
+    <div class="card">
+      <h4>Funciones repetidas</h4>
+      <ul style="margin:0;padding-left:18px;font-size:14px">
+        <li><code>mostrarMensaje</code>, <code>mostrarMensajeAmbientes</code> y <code>mostrarMensajeProductos</code> son iguales → una sola <code>mostrarEn(elemento, texto, error)</code>.</li>
+        <li>Los 3 formularios de consulta (específica, ambiente, producto) tienen el mismo listener → una función <code>alEnviarConsulta(formulario)</code> que use <code>new URLSearchParams(new FormData(formulario))</code> y <code>formulario.action</code>, que ya están en el HTML.</li>
+        <li>El ternario anidado de <code>agregarAccion</code> → un objeto <code>{ eliminar: 'btn-danger', editar: 'btn-outline-primary', detalles: 'btn-outline-secondary' }</code>.</li>
+        <li>La fila “mensaje en la tabla” (<code>tr</code> + <code>td colSpan=7</code>) se construye 3 veces → <code>filaMensaje(texto)</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>10.7 Paso mayor (opcional): <code>JdbcTemplate</code></h3>
+  <p>El proyecto ya incluye <code>spring-boot-starter-jdbc</code> y Spring ya crea un <code>DataSource</code> con un pool de conexiones (HikariCP) a partir de <code>spring.datasource.*</code>. Hoy no se aprovecha: los 6 modelos repiten <code>configurarConexion()</code> + <code>conectar()</code> y abren una conexión nueva con <code>DriverManager</code> en cada consulta, que es lo más lento.</p>
+<pre><code><span class="c">// Con JdbcTemplate, todo el método de consulta queda así:</span>
+<span class="k">return</span> jdbc.query(<span class="s">"CALL INVENTORY_CONSULTAR_AMBIENTE(?)"</span>, <span class="k">this</span>::leerInventario, ambienteId);</code></pre>
+  <p>Ventajas: no hay <code>try-with-resources</code>, ni <code>@Value</code> de credenciales, ni <code>nuevoModelo()</code>, y se reutilizan conexiones. Desventaja: hay que convertir los modelos en <code>@Repository</code> inyectados, y las <code>SQLException</code> pasan a ser <code>DataAccessException</code> (para el 45000 se usaría <code>e.getMostSpecificCause()</code>). Como afecta a todos los modelos, conviene decidirlo en equipo y aplicarlo a todo el proyecto a la vez, no solo a inventario.</p>
+
+  <div class="callout info"><b>Ya aplicado:</b> 10.1 (un método para las consultas y otro para las escrituras), 10.3 (métodos con parámetros, sin <code>inicializarX()</code>), 10.4 (<code>usuarioSesion()</code>, la clase base <code>InventarioBaseController</code> y <code>ProductosModel extends InventarioModel</code>: un controlador y un modelo para inventario y otros para productos) y 10.6 (JavaScript). Pendiente: 10.2 (<code>record</code>), 10.5 (vista SQL) y 10.7 (<code>JdbcTemplate</code>).</div>
+  <div class="callout"><b>Orden recomendado:</b> (1) arreglar los procedimientos en <code>sql/</code> → (2) borrar el registro muerto de Spring → (3) <code>ROW_COUNT()</code> en ACTUALIZAR/ELIMINAR → (4) record + métodos con parámetros → (5) helper de consultas → (6) limpieza del JS. Los pasos 4 a 6 no cambian el JSON, así que el JS y Laravel no se ven afectados.</div>
+</section>
+
+<!-- 11 -->
+<section id="modulos">
+  <h2><span class="n">11</span>Comparación con otros módulos</h2>
+  <div class="tbl"><table>
+    <tr><th>Aspecto</th><th>Inventario</th><th>Ambientes (<code>AmbientesModel</code>)</th><th>Consulta de tablas</th><th>Laravel inventario</th></tr>
+    <tr><td>Acceso a datos</td><td>Procedimientos (<code>CallableStatement</code>)</td><td>SQL en Java (<code>PreparedStatement</code>)</td><td><code>Statement</code> + lista blanca de tablas</td><td><code>DB::select</code> / <code>DB::statement</code></td></tr>
+    <tr><td>Conexión</td><td colspan="3"><code>configurarConexion()</code> + <code>DriverManager</code>, copiado en 6 modelos</td><td>La gestiona Laravel</td></tr>
+    <tr><td>Formato de filas</td><td><code>Object[]</code></td><td><code>Object[]</code> dentro de <code>ArrayList&lt;Object&gt;</code></td><td><code>Map</code> por columna</td><td>arreglos asociativos</td></tr>
+    <tr><td>Errores de negocio</td><td><code>SIGNAL 45000</code> → 422</td><td>—</td><td>—</td><td><code>errorInfo[0] === '45000'</code> → 422</td></tr>
+    <tr><td>Transacciones</td><td>No las necesita (una sentencia por petición)</td><td>—</td><td>—</td><td><code>DB::transaction</code> (varios productos)</td></tr>
+  </table></div>
+  <p>Conclusión: el patrón de inventario (procedimiento + <code>throws</code> en el modelo + <code>catch</code> y JSON en el controlador + <code>RegistroErrores</code>) es el más completo del proyecto y puede servir de plantilla para los demás. Lo que se repite entre módulos, la conexión, conviene resolverlo una vez para todos: una clase base o <code>JdbcTemplate</code>.</p>
+</section>
+
+<!-- 12 -->
+<section id="documentar">
+  <h2><span class="n">12</span>Guía para documentar el código tú mismo</h2>
+  <p class="lead">Un comentario útil explica el <b>por qué</b>; el <b>qué</b> ya lo dice el código.</p>
+
+  <h3>Plantilla para un método del modelo</h3>
+<pre><code><span class="c">/**
+ * Actualiza cantidad, descripción y estado de un inventario activo.
+ * Llama a INVENTORY_ACTUALIZAR, que además iguala la cantidad del producto
+ * pareja (Pair_Group) en el mismo ambiente.
+ *
+ * @param inventoryId  ID del registro en INVENTORIES
+ * @param editorId     usuario de la sesión; queda en Updated_By_User_ID
+ * @throws SQLException SQLSTATE 45000 si el inventario no existe o está inactivo;
+ *                      cualquier otro estado es un error técnico
+ */</span></code></pre>
+
+  <h3>Qué documentar en cada capa</h3>
+  <div class="grid c3">
+    <div class="card"><h4>Procedimiento SQL</h4><p style="font-size:14px">Parámetros, columnas y alias que devuelve (los lee Java), reglas que valida y los mensajes de cada <code>SIGNAL</code>.</p></div>
+    <div class="card"><h4>Modelo</h4><p style="font-size:14px">Qué procedimiento llama, por qué <code>executeQuery</code> o <code>executeUpdate</code>, qué columnas pueden ser <code>NULL</code> y qué excepciones lanza.</p></div>
+    <div class="card"><h4>Controlador</h4><p style="font-size:14px">Ruta, quién puede llamarla, parámetros obligatorios, validaciones y códigos HTTP posibles (200/401/403/422/500).</p></div>
+    <div class="card"><h4>JavaScript</h4><p style="font-size:14px">Qué endpoint llama cada función, qué IDs del HTML necesita y qué pasa con la tabla al terminar.</p></div>
+    <div class="card"><h4>Plantilla HTML</h4><p style="font-size:14px">Que los <code>id</code> y <code>name</code> son un contrato con el JS y con <code>@RequestParam</code>.</p></div>
+    <div class="card"><h4>Módulo (README)</h4><p style="font-size:14px">Qué hace Laravel y qué hace Spring, qué scripts SQL instalar y en qué orden, y la tabla de endpoints de la sección 3.</p></div>
+  </div>
+
+  <details>
+    <summary>Glosario rápido</summary>
+    <div class="tbl"><table>
+      <tr><th>Término</th><th>Significado</th></tr>
+      <tr><td>JDBC</td><td>API de Java para conectarse a bases de datos relacionales</td></tr>
+      <tr><td><code>Connection</code></td><td>Conexión abierta con MySQL</td></tr>
+      <tr><td><code>CallableStatement</code></td><td>Sentencia para llamar procedimientos almacenados</td></tr>
+      <tr><td><code>ResultSet</code></td><td>Cursor sobre las filas devueltas por un SELECT</td></tr>
+      <tr><td><code>SQLException</code> / SQLSTATE</td><td>Error de base de datos / código estándar de 5 caracteres del error</td></tr>
+      <tr><td><code>SIGNAL SQLSTATE '45000'</code></td><td>Lanza un error personalizado desde un procedimiento MySQL</td></tr>
+      <tr><td>Soft delete</td><td>Marcar como inactivo en vez de borrar la fila</td></tr>
+      <tr><td><code>ResponseEntity</code></td><td>Respuesta HTTP de Spring: código de estado + cuerpo</td></tr>
+      <tr><td><code>@RequestParam</code></td><td>Enlaza un campo del formulario o de la URL con un parámetro del método</td></tr>
+      <tr><td><code>HttpSession</code></td><td>Datos del usuario autenticado guardados en el servidor</td></tr>
+      <tr><td><code>FormData</code></td><td>Objeto JS que empaqueta los campos de un formulario para <code>fetch</code></td></tr>
+      <tr><td>Delegación de eventos</td><td>Un listener en un elemento padre atiende los clics de sus hijos dinámicos</td></tr>
+    </table></div>
+  </details>
+</section>
+
+<footer>Análisis del módulo de inventario de QRDI · noviembre de 2026 · actualizado con los cambios sobre el commit <code>e9e99af</code> (clases base, controlador y modelo de productos separados, alertas y catálogo agrupado). Los ejemplos “antes” de las secciones 9 y 10 muestran el código original.</footer>
+</main>
+</div>
+<script>
+(function(){
+  var raiz=document.documentElement, boton=document.getElementById('tema');
+  try{var g=localStorage.getItem('tema-docs'); if(g) raiz.setAttribute('data-theme',g);}catch(e){}
+  boton.addEventListener('click',function(){
+    var oscuro=raiz.getAttribute('data-theme')==='dark'||(!raiz.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);
+    var nuevo=oscuro?'light':'dark'; raiz.setAttribute('data-theme',nuevo);
+    try{localStorage.setItem('tema-docs',nuevo);}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LaravelSessionBridge.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.security</a> &gt; <span class="el_source">LaravelSessionBridge.java</span></div><h1>LaravelSessionBridge.java</h1><pre class="source lang-java linenums">package qrdi.java.security;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ * Puente de sesión Java -&gt; Laravel, por comunicación CONTROLADOR A CONTROLADOR.
+ *
+ * Mucho más simple que cifrar cookies: Java valida las credenciales y luego
+ * llama por HTTP a un endpoint interno de Laravel, que crea SU PROPIA sesión
+ * y devuelve la cookie `laravel-session` ya lista. Java solo la reenvía al
+ * navegador. Laravel se encarga de cifrarla (como siempre lo hace).
+ *
+ * Seguridad: el endpoint de Laravel solo responde si trae el token compartido
+ * QRDI_BRIDGE_TOKEN (definido en qrdi.php/.env), que solo Java conoce.
+ */
+@Service
+public class LaravelSessionBridge {
+
+<span class="fc" id="L32">    private static final Logger log = LoggerFactory.getLogger(LaravelSessionBridge.class);</span>
+
+<span class="fc" id="L34">    private final HttpClient httpClient = HttpClient.newHttpClient();</span>
+
+    // URL base de Laravel (proyecto principal), p. ej. http://localhost:8000
+    private final String laravelUrl;
+
+    // Token compartido que solo Java conoce (QRDI_BRIDGE_TOKEN en qrdi.php/.env)
+    private final String token;
+
+    // Nombre de la cookie de sesión de Laravel (p. ej. laravel-session)
+    private final String cookieName;
+
+<span class="fc" id="L45">    public LaravelSessionBridge(</span>
+            @Value(&quot;${qrdi.laravel.url:http://localhost:8000}&quot;) String laravelUrl,
+            @Value(&quot;${qrdi.laravel.bridge-token:}&quot;) String token,
+            @Value(&quot;${qrdi.laravel.session-cookie-name:laravel-session}&quot;) String cookieName) {
+<span class="fc" id="L49">        this.laravelUrl = laravelUrl;</span>
+<span class="fc" id="L50">        this.token = token;</span>
+<span class="fc" id="L51">        this.cookieName = cookieName;</span>
+
+<span class="pc bpc" id="L53" title="2 of 4 branches missed.">        if (token == null || token.isBlank()) {</span>
+<span class="nc" id="L54">            log.warn(&quot;qrdi.laravel.bridge-token está vacío: Laravel NO reconocerá la sesión. &quot;</span>
+                    + &quot;Define QRDI_BRIDGE_TOKEN en qrdi.php/.env&quot;);
+        }
+<span class="fc" id="L57">    }</span>
+
+    /**
+     * Pide a Laravel que cree la sesión del usuario y reenvía la cookie
+     * `laravel-session` resultante al navegador.
+     *
+     * @return true si Laravel creó la sesión y la cookie quedó reenviada al
+     *         navegador; false si el puente falló (sin sesión, Laravel
+     *         redirigiría al login, así que el llamador debe avisar al usuario).
+     */
+    public boolean crearSesionLaravel(int userId, int rolId,
+                                      HttpServletRequest request, HttpServletResponse response) {
+        try {
+<span class="nc" id="L70">            String json = &quot;{\&quot;user_id\&quot;:&quot; + userId + &quot;,\&quot;rol_id\&quot;:&quot; + rolId + &quot;}&quot;;</span>
+
+<span class="nc" id="L72">            HttpRequest peticion = HttpRequest.newBuilder()</span>
+<span class="nc" id="L73">                    .uri(URI.create(laravelUrl + &quot;/_puente/sesion&quot;))</span>
+<span class="nc" id="L74">                    .header(&quot;Content-Type&quot;, &quot;application/json&quot;)</span>
+<span class="nc" id="L75">                    .header(&quot;Accept&quot;, &quot;application/json&quot;)</span>
+<span class="nc" id="L76">                    .header(&quot;X-QRDI-TOKEN&quot;, token)</span>
+<span class="nc" id="L77">                    .POST(HttpRequest.BodyPublishers.ofString(json))</span>
+<span class="nc" id="L78">                    .build();</span>
+
+<span class="nc" id="L80">            HttpResponse&lt;String&gt; respuesta = httpClient.send(peticion, HttpResponse.BodyHandlers.ofString());</span>
+
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            if (respuesta.statusCode() != 200) {</span>
+<span class="nc" id="L83">                log.error(&quot;Laravel rechazó la creación de sesión (HTTP {}). &quot;</span>
+                        + &quot;Revisa QRDI_BRIDGE_TOKEN en qrdi.php/.env y qrdi.laravel.url ({}).&quot;,
+<span class="nc" id="L85">                        respuesta.statusCode(), laravelUrl);</span>
+<span class="nc" id="L86">                return false;</span>
+            }
+
+            // Laravel devuelve la cookie de sesión en Set-Cookie; la reenviamos tal cual
+<span class="nc" id="L90">            boolean cookieReenviada = false;</span>
+<span class="nc" id="L91">            List&lt;String&gt; cookies = respuesta.headers().allValues(&quot;set-cookie&quot;);</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            for (String setCookie : cookies) {</span>
+<span class="nc bnc" id="L93" title="All 2 branches missed.">                if (setCookie.startsWith(cookieName + &quot;=&quot;)) {</span>
+<span class="nc" id="L94">                    response.addHeader(&quot;Set-Cookie&quot;, setCookie);</span>
+<span class="nc" id="L95">                    cookieReenviada = true;</span>
+                }
+            }
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            if (!cookieReenviada) {</span>
+<span class="nc" id="L99">                log.error(&quot;Laravel respondió 200 pero sin la cookie '{}': la sesión no llegará al navegador.&quot;,</span>
+<span class="nc" id="L100">                        cookieName);</span>
+            }
+<span class="nc" id="L102">            return cookieReenviada;</span>
+<span class="nc" id="L103">        } catch (Exception e) {</span>
+<span class="nc" id="L104">            log.error(&quot;No se pudo crear la sesión de Laravel ({}): {}&quot;, laravelUrl, e.getMessage(), e);</span>
+<span class="nc" id="L105">            return false;</span>
+        }
+    }
+
+    /** Pide a Laravel que cierre la sesión asociada a la cookie del navegador. */
+    public void cerrarSesionLaravel(HttpServletRequest request, HttpServletResponse response) {
+        try {
+<span class="nc" id="L112">            String cookieLaravel = leerCookie(request);</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">            if (cookieLaravel == null) {</span>
+<span class="nc" id="L114">                return;</span>
+            }
+
+<span class="nc" id="L117">            HttpRequest peticion = HttpRequest.newBuilder()</span>
+<span class="nc" id="L118">                    .uri(URI.create(laravelUrl + &quot;/_puente/cerrar&quot;))</span>
+<span class="nc" id="L119">                    .header(&quot;X-QRDI-TOKEN&quot;, token)</span>
+<span class="nc" id="L120">                    .header(&quot;Cookie&quot;, cookieName + &quot;=&quot; + cookieLaravel)</span>
+<span class="nc" id="L121">                    .POST(HttpRequest.BodyPublishers.noBody())</span>
+<span class="nc" id="L122">                    .build();</span>
+
+<span class="nc" id="L124">            httpClient.send(peticion, HttpResponse.BodyHandlers.ofString());</span>
+<span class="nc" id="L125">        } catch (Exception e) {</span>
+<span class="nc" id="L126">            log.error(&quot;No se pudo cerrar la sesión de Laravel: {}&quot;, e.getMessage(), e);</span>
+        } finally {
+            // Expirar la cookie en el navegador
+<span class="nc" id="L129">            Cookie expired = new Cookie(cookieName, &quot;&quot;);</span>
+<span class="nc" id="L130">            expired.setPath(&quot;/&quot;);</span>
+<span class="nc" id="L131">            expired.setHttpOnly(true);</span>
+<span class="nc" id="L132">            expired.setMaxAge(0);</span>
+<span class="nc" id="L133">            response.addCookie(expired);</span>
+        }
+<span class="nc" id="L135">    }</span>
+
+    /** Lee el valor de la cookie de sesión de Laravel que envía el navegador. */
+    private String leerCookie(HttpServletRequest request) {
+<span class="nc" id="L139">        Cookie[] cookies = request.getCookies();</span>
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        if (cookies == null) {</span>
+<span class="nc" id="L141">            return null;</span>
+        }
+<span class="nc bnc" id="L143" title="All 2 branches missed.">        for (Cookie cookie : cookies) {</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">            if (cookieName.equals(cookie.getName())) {</span>
+<span class="nc" id="L145">                return cookie.getValue();</span>
+            }
+        }
+<span class="nc" id="L148">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

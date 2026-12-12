@@ -1,0 +1,262 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1720" viewBox="0 0 1900 1720" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E5533D"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2E7D32"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00758F"/></marker>
+<marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9CA3AF"/></marker>
+</defs>
+<rect width="1900" height="1720" fill="#FFFFFF"/>
+<text x="40" y="38" font-size="24" font-weight="bold" fill="#111827" text-anchor="start">QRDI — Arquitectura general</text>
+<text x="40" y="60" font-size="12.5" font-weight="normal" fill="#4B5563" text-anchor="start">Modelo C4 · nivel Contenedores con componentes principales · generado a partir del código de qrdi.php y qrdi.java</text>
+<rect x="40" y="80" width="1840" height="140" rx="12" fill="#FAFAFA" stroke="#9CA3AF" stroke-width="1"/>
+<text x="58" y="102" font-size="14" font-weight="bold" fill="#4B5563" text-anchor="start">Capa de presentación</text>
+<rect x="80" y="112" width="340" height="92" rx="46" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="92" y="133" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="start">Usuario</text>
+<text x="92" y="152.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">1 Administrador · 2 Coordinación Admin</text>
+<text x="92" y="167.5" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">3 Coordinador · 4 Recepción · 5 Instructor</text>
+<text x="92" y="183.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">(tabla ROLES)</text>
+<rect x="640" y="112" width="480" height="92" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="652" y="133" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="start">Navegador web</text>
+<text x="652" y="152.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">HTML (Blade y Thymeleaf) + JavaScript fetch()</text>
+<text x="652" y="167.5" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">Cookies: laravel-session (:8000) y JSESSIONID (:8080)</text>
+<text x="652" y="183.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">Ambas se envían a localhost sin importar el puerto</text>
+<rect x="1440" y="116" width="400" height="84" rx="8" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1452" y="137" font-size="13" font-weight="bold" fill="#7F1D1D" text-anchor="start">Apache :80 → Java :8080</text>
+<text x="1452" y="156.0" font-size="11.2" font-weight="normal" fill="#7F1D1D" text-anchor="start">Solo aparece en un comentario de routes/web.php</text>
+<text x="1452" y="171.5" font-size="11.2" font-weight="normal" fill="#7F1D1D" text-anchor="start">No hay configuración en el repositorio</text>
+<text x="1452" y="187.0" font-size="11.2" font-weight="normal" fill="#7F1D1D" text-anchor="start">PENDIENTE DE VERIFICACIÓN</text>
+<path d="M420,158 L636,158" fill="none" stroke="#374151" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M1120,158 L1436,158" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="4 4"/>
+<rect x="1252" y="139" width="52" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1278" y="150" font-size="10.8" font-weight="normal" fill="#7F1D1D" text-anchor="middle">¿proxy?</text>
+<rect x="40" y="340" width="720" height="720" rx="12" fill="#FFF7F5" stroke="#E5533D" stroke-width="2.2"/>
+<text x="58" y="368" font-size="16" font-weight="bold" fill="#E5533D" text-anchor="start">qrdi.php · Laravel 12 · puerto 8000</text>
+<text x="58" y="387" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">Blade · Query Builder · sesión Laravel (user_id, user_role)</text>
+<rect x="1000" y="340" width="720" height="720" rx="12" fill="#F5FBF5" stroke="#2E7D32" stroke-width="2.2"/>
+<text x="1018" y="368" font-size="16" font-weight="bold" fill="#2E7D32" text-anchor="start">qrdi.java · Spring Boot · puerto 8080</text>
+<text x="1018" y="387" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">Thymeleaf · JDBC (DriverManager) + procedimientos · HttpSession (user_id, user_role)</text>
+<rect x="60" y="402" width="680" height="52" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="423" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Middleware: VerificarSesionn → VerificarPermiso</text>
+<text x="72" y="442.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Exige session user_id y valida el rol contra config/permisos.php (403 si no tiene permiso)</text>
+<rect x="1020" y="402" width="680" height="52" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1032" y="423" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Control de acceso en cada controlador</text>
+<text x="1032" y="442.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">InventarioBase / ConsultaTablas / AsignacionAmbiente validan HttpSession → 401 / 403</text>
+<rect x="60" y="474" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="495" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Dashboard</text>
+<text x="72" y="514.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/admin_dashboard · /instructor</text>
+<text x="72" y="529.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: dashboard_admin, dashboard_instructor</text>
+<text x="72" y="545.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">AppServiceProvider lee USERS y ROLES</text>
+<rect x="410" y="474" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="422" y="495" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Sesión · IngresoController</text>
+<text x="422" y="514.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">POST /cerrar-sesion</text>
+<text x="422" y="529.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">POST /_puente/sesion · /_puente/cerrar</text>
+<text x="422" y="545.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Token compartido QRDI_BRIDGE_TOKEN</text>
+<rect x="60" y="594" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="615" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Gestión de usuarios</text>
+<text x="72" y="634.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">UsuariosController → UsuariosModel</text>
+<text x="72" y="649.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/usuarios · registrar · editar · eliminar</text>
+<text x="72" y="665.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: usuarios</text>
+<rect x="410" y="594" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="422" y="615" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Asignación de ambientes (proxy)</text>
+<text x="422" y="634.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">AmbientesController::*_java</text>
+<text x="422" y="649.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/ambiente/* · /ambientes_asignados/*</text>
+<text x="422" y="665.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: ambiente, ambientes_asignados</text>
+<rect x="60" y="714" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="735" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Gestión de ambientes</text>
+<text x="72" y="754.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">AmbientesController → AmbientesModel</text>
+<text x="72" y="769.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">InventarioController → InventarioModel</text>
+<text x="72" y="785.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: ambientes_admin (QR, catálogo)</text>
+<rect x="410" y="714" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="422" y="735" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Redirecciones a Java (302)</text>
+<text x="422" y="754.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/  → :8080/</text>
+<text x="422" y="769.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/consulta-tablas → :8080/consultaTablas</text>
+<text x="422" y="785.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/inventario → :8080/inventario</text>
+<rect x="60" y="834" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="855" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Soportes</text>
+<text x="72" y="874.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">SoporteController → SoporteModel</text>
+<text x="72" y="889.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/soportes · estado · eliminar · respuestas</text>
+<text x="72" y="905.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: soportes_admin, respuesta_soporte</text>
+<rect x="410" y="834" width="330" height="102" rx="8" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="422" y="855" font-size="13" font-weight="bold" fill="#5A1A10" text-anchor="start">Páginas públicas (sin sesión)</text>
+<text x="422" y="874.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">/soporte · /preguntas</text>
+<text x="422" y="889.5" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">POST /crear_soporte (throttle 10/min)</text>
+<text x="422" y="905.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Blade: soporte, preguntas</text>
+<rect x="1020" y="474" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1032" y="495" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">LaravelSessionBridge</text>
+<text x="1032" y="514.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">java.net.http.HttpClient</text>
+<text x="1032" y="529.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Header X-QRDI-TOKEN</text>
+<text x="1032" y="545.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Reenvía Set-Cookie laravel-session</text>
+<rect x="1370" y="474" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1382" y="495" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Autenticación</text>
+<text x="1382" y="514.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">LoginController → LoginModel</text>
+<text x="1382" y="529.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">GET / · POST /inicio_sesion · /inicio_sesion/rol</text>
+<text x="1382" y="545.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">POST /cerrar-sesion · Thymeleaf: ingreso.html</text>
+<rect x="1020" y="594" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1032" y="615" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Asignación de ambientes</text>
+<text x="1032" y="634.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">AmbientesController · AsignacionAmbienteController</text>
+<text x="1032" y="649.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">AmbientesModel · AsignarAmbienteModel</text>
+<text x="1032" y="665.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Responde JSON (lo consume Laravel)</text>
+<rect x="1370" y="594" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1382" y="615" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Recuperar contraseña</text>
+<text x="1382" y="634.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">CorreosController → CorreosModel</text>
+<text x="1382" y="649.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">POST /recuperar_contrasena[/verificar|/cambiar]</text>
+<text x="1382" y="665.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Envía código por correo</text>
+<rect x="1020" y="714" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1032" y="735" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Inventario</text>
+<text x="1032" y="754.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">InventarioController · ProductosController</text>
+<text x="1032" y="769.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">(heredan de InventarioBaseController)</text>
+<text x="1032" y="785.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">InventarioModel · ProductosModel · inventario.html</text>
+<rect x="1370" y="714" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1382" y="735" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Consulta de tablas y reportes</text>
+<text x="1382" y="754.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">ConsultaTablasController → ConsultaTablasModel</text>
+<text x="1382" y="769.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Thymeleaf: consultaTablasGeneral.html</text>
+<text x="1382" y="785.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">reportes.js exporta a Excel en el navegador</text>
+<rect x="1020" y="834" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1032" y="855" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">LaravelEnvEnvironmentPostProcessor</text>
+<text x="1032" y="874.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Al arrancar lee qrdi.php/.env</text>
+<text x="1032" y="889.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Conexión MySQL, APP_KEY, token del puente</text>
+<text x="1032" y="905.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">(una sola configuración para ambas apps)</text>
+<rect x="1370" y="834" width="330" height="102" rx="8" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1382" y="855" font-size="13" font-weight="bold" fill="#143D17" text-anchor="start">Visor de errores</text>
+<text x="1382" y="874.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">LogErroresController · /logerrores</text>
+<text x="1382" y="889.5" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Lee el log de Java y el de Laravel</text>
+<text x="1382" y="905.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Sin verificación de sesión en el código</text>
+<path d="M60,963 a165.0,9 0 0,1 330,0 v68 a165.0,9 0 0,1 -330,0 z" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<path d="M60,963 a165.0,9 0 0,0 330,0" fill="none" stroke="#E5533D" stroke-width="1.5"/>
+<text x="72" y="988" font-size="12.5" font-weight="bold" fill="#5A1A10" text-anchor="start">storage/logs/errores.log</text>
+<text x="72" y="1006.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">Escrito por App\Support\RegistroErrores</text>
+<path d="M410,963 a165.0,9 0 0,1 330,0 v68 a165.0,9 0 0,1 -330,0 z" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<path d="M410,963 a165.0,9 0 0,0 330,0" fill="none" stroke="#E5533D" stroke-width="1.5"/>
+<text x="422" y="988" font-size="12.5" font-weight="bold" fill="#5A1A10" text-anchor="start">qrdi.php/.env</text>
+<text x="422" y="1006.0" font-size="11.2" font-weight="normal" fill="#5A1A10" text-anchor="start">DB_*, QRDI_BRIDGE_TOKEN, QRDI_JAVA_URL</text>
+<path d="M1370,963 a165.0,9 0 0,1 330,0 v68 a165.0,9 0 0,1 -330,0 z" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<path d="M1370,963 a165.0,9 0 0,0 330,0" fill="none" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="1382" y="988" font-size="12.5" font-weight="bold" fill="#143D17" text-anchor="start">logs/errores.log</text>
+<text x="1382" y="1006.0" font-size="11.2" font-weight="normal" fill="#143D17" text-anchor="start">Escrito por errores.RegistroErrores</text>
+<text x="1032" y="990" font-size="11.2" font-weight="normal" fill="#6B7280" text-anchor="start" font-style="italic">Archivos locales compartidos por ruta relativa</text>
+<text x="1032" y="1006" font-size="11.2" font-weight="normal" fill="#6B7280" text-anchor="start" font-style="italic">(../qrdi.php/...), no por HTTP</text>
+<path d="M700,204 L700,270 L430,270 L430,338" fill="none" stroke="#E5533D" stroke-width="1.5" marker-end="url(#r)"/>
+<rect x="437" y="251" width="246" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="560" y="262" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="middle">5 · HTTP :8000 + cookie laravel-session</text>
+<path d="M250,340 L250,245 L636,186" fill="none" stroke="#E5533D" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#r)"/>
+<rect x="165" y="289" width="288" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="170" y="300" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="start">HTML Blade · JSON</text>
+<text x="170" y="314" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="start">302 → :8080 (/, /consulta-tablas, /inventario)</text>
+<path d="M1060,204 L1060,270 L1470,270 L1470,338" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#g)"/>
+<rect x="1152" y="251" width="216" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1260" y="262" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="middle">1 · HTTP :8080 + cookie JSESSIONID</text>
+<rect x="1011" y="277" width="458" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1240" y="288" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="middle">login · recuperar contraseña · /inventario · /consultaTablas · /logerrores</text>
+<path d="M1660,340 L1660,245 L1124,186" fill="none" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<rect x="1312" y="303" width="343" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1650" y="314" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="end">4 · HTML Thymeleaf · JSON {role}</text>
+<text x="1650" y="328" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="end">login.js redirige a :8000/admin_dashboard o /instructor</text>
+<path d="M1020,507.0 L742,507.0" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#a)"/>
+<rect x="802" y="474.0" width="155" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="485.0" font-size="10.8" font-weight="normal" fill="#111827" text-anchor="middle">2 · POST /_puente/sesion</text>
+<text x="880" y="499.0" font-size="10.8" font-weight="normal" fill="#111827" text-anchor="middle">+ X-QRDI-TOKEN</text>
+<rect x="798" y="518.0" width="164" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="529.0" font-size="10.2" font-weight="normal" fill="#4B5563" text-anchor="middle">3 · responde Set-Cookie</text>
+<text x="880" y="543.0" font-size="10.2" font-weight="normal" fill="#4B5563" text-anchor="middle">laravel-session → navegador</text>
+<path d="M1020,563.0 L742,563.0" fill="none" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="778" y="566.0" width="204" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="577.0" font-size="10.2" font-weight="normal" fill="#111827" text-anchor="middle">POST /_puente/cerrar (logout Java)</text>
+<path d="M740,645.0 L1018,645.0" fill="none" stroke="#374151" stroke-width="2.4" marker-end="url(#a)"/>
+<rect x="781" y="600.0" width="197" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="611.0" font-size="10.8" font-weight="normal" fill="#111827" text-anchor="middle">Http facade + Cookie JSESSIONID</text>
+<text x="880" y="625.0" font-size="10.8" font-weight="normal" fill="#111827" text-anchor="middle">timeout 10 s</text>
+<rect x="784" y="650.0" width="193" height="46" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="661.0" font-size="10.2" font-weight="normal" fill="#4B5563" text-anchor="middle">/ambiente/consultar-qr · asignar</text>
+<text x="880" y="675.0" font-size="10.2" font-weight="normal" fill="#4B5563" text-anchor="middle">mi-asignacion · terminar</text>
+<text x="880" y="689.0" font-size="10.2" font-weight="normal" fill="#4B5563" text-anchor="middle">/ambiente/asignaciones[/aceptar]</text>
+<path d="M740,765.0 L1018,765.0" fill="none" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#m)"/>
+<rect x="804" y="744.0" width="153" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="880" y="755.0" font-size="10.2" font-weight="normal" fill="#6B7280" text-anchor="middle">el navegador sigue el 302</text>
+<path d="M1020,885.0 L900,885.0 L900,997 L742,997" fill="none" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<rect x="838" y="972" width="124" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="900" y="983" font-size="10.2" font-weight="normal" fill="#143D17" text-anchor="middle">lee .env al arrancar</text>
+<path d="M1535,936 L1535,952" fill="none" stroke="#2E7D32" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#g)"/>
+<rect x="40" y="1210" width="1840" height="380" rx="12" fill="#F4F9FE" stroke="#00758F" stroke-width="2.2"/>
+<text x="58" y="1238" font-size="16" font-weight="bold" fill="#00758F" text-anchor="start">MySQL · localhost:3306 · base qrdi</text>
+<text x="58" y="1257" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start" font-style="italic">Esquema y procedimientos en sql/01_esquema y sql/02_procedimientos</text>
+<path d="M60,1283 a380.0,9 0 0,1 760,0 v282 a380.0,9 0 0,1 -760,0 z" fill="#E3F2FD" stroke="#00758F" stroke-width="1.5"/>
+<path d="M60,1283 a380.0,9 0 0,0 760,0" fill="none" stroke="#00758F" stroke-width="1.5"/>
+<text x="72" y="1308" font-size="12.5" font-weight="bold" fill="#0B3550" text-anchor="start">Tablas</text>
+<text x="80" y="1334" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">USERS · ROLES · USER_ROLES</text>
+<text x="400" y="1334" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">usuarios, roles y asignación de roles</text>
+<text x="80" y="1365" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">CLASSROOMS · QRCODE</text>
+<text x="400" y="1365" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">ambientes y su código QR</text>
+<text x="80" y="1396" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">INSTRUCTOR_CLASSROOM_ASSIGNMENTS</text>
+<text x="400" y="1396" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">asignaciones instructor ↔ ambiente</text>
+<text x="80" y="1427" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">PRODUCTS · INVENTORIES</text>
+<text x="400" y="1427" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">catálogo e inventario por ambiente</text>
+<text x="80" y="1458" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">SUPPORT</text>
+<text x="400" y="1458" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">solicitudes de soporte</text>
+<text x="80" y="1489" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">RECOVER_PASSWORD</text>
+<text x="400" y="1489" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">códigos de recuperación</text>
+<text x="80" y="1520" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">FREQUENT_QUESTION · REPORTS</text>
+<text x="400" y="1520" font-size="11.2" font-weight="normal" fill="#6B7280" text-anchor="start" font-style="italic">definidas en el esquema; sin uso en el código</text>
+<rect x="900" y="1274" width="960" height="300" rx="8" fill="#E3F2FD" stroke="#00758F" stroke-width="1.5"/>
+<text x="912" y="1295" font-size="13" font-weight="bold" fill="#0B3550" text-anchor="start">Procedimientos almacenados invocados (CALL)</text>
+<text x="920" y="1322" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Login</text>
+<text x="1040" y="1322" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">VALIDACION_USUARIOS · CONSULTAR_ROL · SELECCION_ROL · REVISION_USUARIOS · AGREGAR_ADMIN</text>
+<text x="920" y="1352" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Recuperación</text>
+<text x="1040" y="1352" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">RECOVER_PASSWORD_SEARCH_USER · INSERTAR_TOKEN · VERIFICAR_CODIGO · ACTUALIZAR_CONTRASENA</text>
+<text x="920" y="1382" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Ambientes</text>
+<text x="1040" y="1382" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">AMBIENTE_CONSULTAR_QR · AMBIENTE_TIENE_ASIGNACION · AMBIENTE_CONSULTAR_INVENTARIO</text>
+<text x="920" y="1412" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Asignación</text>
+<text x="1040" y="1412" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">ASIGNACION_REGISTRAR · _CONSULTAR_ACTIVA · _TERMINAR · _LISTAR · _ACEPTAR_ENTREGA</text>
+<text x="920" y="1442" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Inventario</text>
+<text x="1040" y="1442" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">INVENTORY_CONSULTAR · _ESPE · _AMBIENTE · _PRODUCTO · _ACTUALIZAR · _ELIMINAR</text>
+<text x="920" y="1472" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Productos</text>
+<text x="1040" y="1472" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">PRODUCTS_CONSULTAR · PRODUCTS_REGISTRAR · PRODUCTS_ACTUALIZAR</text>
+<text x="920" y="1502" font-size="12" font-weight="bold" fill="#0B3550" text-anchor="start">Desde Laravel</text>
+<text x="1040" y="1502" font-size="11.2" font-weight="normal" fill="#0B3550" text-anchor="start">PRODUCTS_CONSULTAR · INVENTORY_REGISTRAR (InventarioModel.php)</text>
+<text x="920" y="1532" font-size="12" font-weight="bold" fill="#6B7280" text-anchor="start">Sin uso</text>
+<text x="1040" y="1532" font-size="11.2" font-weight="normal" fill="#6B7280" text-anchor="start" font-style="italic">CONSULTA_TABLAS_DINAMICA · INSERTAR_ADMINISTRADOR (definidos, nadie los llama)</text>
+<path d="M900,1550 L824,1550" fill="none" stroke="#00758F" stroke-width="1.5" marker-end="url(#b)"/>
+<rect x="826" y="1529" width="72" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="862" y="1540" font-size="10" font-weight="normal" fill="#0B3550" text-anchor="middle">lee/escribe</text>
+<path d="M520,1060 L520,1274" fill="none" stroke="#E5533D" stroke-width="1.5" marker-end="url(#r)"/>
+<rect x="307" y="1089" width="185" height="46" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="400" y="1100" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="middle">Query Builder (DB::table)</text>
+<text x="400" y="1114" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="middle">USERS · ROLES · USER_ROLES</text>
+<text x="400" y="1128" font-size="10.8" font-weight="normal" fill="#5A1A10" text-anchor="middle">CLASSROOMS · QRCODE · SUPPORT</text>
+<path d="M680,1060 L680,1110 L1000,1110 L1000,1272" fill="none" stroke="#E5533D" stroke-width="1.5" marker-end="url(#r)"/>
+<rect x="746" y="1091" width="187" height="18" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="840" y="1102" font-size="10.2" font-weight="normal" fill="#5A1A10" text-anchor="middle">DB::select / DB::statement CALL</text>
+<path d="M1500,1060 L1500,1272" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#g)"/>
+<rect x="1428" y="1099" width="143" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1500" y="1110" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="middle">JDBC CallableStatement</text>
+<text x="1500" y="1124" font-size="10.8" font-weight="normal" fill="#143D17" text-anchor="middle">CALL procedimientos</text>
+<path d="M1180,1060 L1180,1148 L760,1148 L760,1280" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#g)"/>
+<rect x="861" y="1153" width="358" height="32" rx="3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="1040" y="1164" font-size="10.2" font-weight="normal" fill="#143D17" text-anchor="middle">Consulta de tablas: SHOW COLUMNS + SELECT dinámico</text>
+<text x="1040" y="1178" font-size="10.2" font-weight="normal" fill="#143D17" text-anchor="middle">solo ROLES, USERS, CLASSROOMS, PRODUCTS, INVENTORIES, SUPPORT</text>
+<rect x="1742" y="600" width="138" height="90" rx="8" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="1754" y="621" font-size="13" font-weight="bold" fill="#1F2937" text-anchor="start">Gmail SMTP</text>
+<text x="1754" y="640.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">smtp.gmail.com</text>
+<text x="1754" y="655.5" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">:587 STARTTLS</text>
+<text x="1754" y="671.0" font-size="11.2" font-weight="normal" fill="#1F2937" text-anchor="start">(externo)</text>
+<path d="M1700,645.0 L1738,645.0" fill="none" stroke="#2E7D32" stroke-width="1.5" marker-end="url(#g)"/>
+<text x="40" y="1638" font-size="14" font-weight="bold" fill="#111827" text-anchor="start">Leyenda</text>
+<rect x="130" y="1624" width="26" height="18" rx="4" fill="#FDECEA" stroke="#E5533D" stroke-width="1.5"/>
+<text x="164" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Laravel / PHP</text>
+<rect x="283.6" y="1624" width="26" height="18" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="1.5"/>
+<text x="317.6" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Spring Boot / Java</text>
+<rect x="473.20000000000005" y="1624" width="26" height="18" rx="4" fill="#E3F2FD" stroke="#00758F" stroke-width="1.5"/>
+<text x="507.20000000000005" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">MySQL</text>
+<rect x="569.2" y="1624" width="26" height="18" rx="4" fill="#F3F4F6" stroke="#6B7280" stroke-width="1.5"/>
+<text x="603.2" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Presentación / externo</text>
+<rect x="787.6" y="1624" width="26" height="18" rx="4" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text x="821.6" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">Pendiente de verificación</text>
+<path d="M1047.6,1633 L1087.6,1633" stroke="#374151" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="1095.6" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">solicitud</text>
+<path d="M1177.0,1633 L1217.0,1633" stroke="#374151" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="1225.0" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">respuesta / redirección / lectura de archivo</text>
+<path d="M1537.4,1633 L1577.4,1633" stroke="#374151" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="1585.4" y="1638" font-size="12" font-weight="normal" fill="#1F2937" text-anchor="start">servidor a servidor (Laravel ↔ Java)</text>
+<text x="40" y="1670" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start">Los números 1→5 indican el orden del inicio de sesión: login en Java (1), puente que crea la sesión de Laravel (2–3), redirección por rol (4) y uso de los módulos de Laravel (5).</text>
+<text x="40" y="1690" font-size="11.5" font-weight="normal" fill="#4B5563" text-anchor="start">Fuente: routes/web.php, app/Http, app/Models, config/permisos.php, qrdi.java/src/main/java/qrdi/java/**, application.properties, sql/. Revisado el 2026-11-27.</text>
+</svg>

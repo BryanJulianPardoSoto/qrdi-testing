@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/jpeg" th:href="@{/img/QRDI.jpg}" href="/img/QRDI.jpg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/dashboard_styles.css}" href="/css/dashboard_styles.css">
+     <link rel="stylesheet" th:href="@{/css/tablas.css}" href="/css/tablas.css">
+    <link rel="stylesheet" th:href="@{/css/marca_de_agua.css}" href="/css/marca_de_agua.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <title>Mis Reportes</title>
+    <script th:src="@{/js/consultaTablasGeneral.js}" src="/js/consultaTablasGeneral.js" defer></script>
+    <!-- LIBRERIA EXCEL-->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
+    <!-- LIBRERIA PDF-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+    <script th:src="@{/js/reportes.js}" src="/js/reportes.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script th:src="@{/js/common/navigation.js}" src="/js/common/navigation.js" defer></script>
+</head>
+<body class="bg-body-tertiary admin-dashboard usuarios-page">
+
+    <nav class="navbar navbar-expand-lg admin-navbar fixed-top">
+        <div class="container-fluid px-3">
+            <button class="btn admin-menu-toggle d-lg-none p-0 me-2" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu">
+                <i class="bi bi-list fs-3"></i>
+            </button>
+
+            <a class="navbar-brand d-flex align-items-center gap-2"
+               th:href="${phpBaseUrl + '/admin_dashboard'}" href="/admin_dashboard">
+                <img th:src="@{/img/QRDI.jpg}" src="/img/QRDI.jpg" alt="Logo QRDI" width="40" height="40">
+                <span class="fw-semibold">QRDI</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- SLIDE BAR -->
+
+
+    <div class="d-flex" id="layout-wrapper">
+        <div class="offcanvas offcanvas-lg offcanvas-start bg-white border-end sidebar-qrdi"
+            tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+            <div class="offcanvas-header d-lg-none border-bottom">
+                <h6 class="offcanvas-title text-muted mb-0" id="sidebarMenuLabel">Panel de Control</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                        data-bs-target="#sidebarMenu" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="offcanvas-body d-flex flex-column p-3">
+                <p class="text-muted small fw-semibold d-none d-lg-block mb-3">Panel de Control</p>
+
+                <div class="nav flex-column gap-2 mb-auto">
+                    <a th:href="${phpBaseUrl + '/admin_dashboard'}" href="/admin_dashboard"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-info-circle"></i> Panel de inf.
+                    </a>
+
+                    <a th:href="${phpBaseUrl + '/ambientes'}" href="/ambientes"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-house"></i> Ambientes
+                    </a>
+
+                    <a th:href="${phpBaseUrl + '/ambientes_asignados'}" href="/ambientes_asignados"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-house"></i> Ambientes Asignados
+                    </a>
+
+                    <a th:href="${phpBaseUrl + '/usuarios'}" href="/usuarios"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-people"></i> Usuarios
+                    </a>
+
+                    <a th:href="${phpBaseUrl + '/soportes'}" href="/soportes"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-tools"></i> Soporte
+                    </a>
+
+                    <a th:href="${phpBaseUrl + '/inventario'}" href="/inventario"
+                       class="btn btn-success text-start d-flex align-items-center gap-2">
+                        <i class="bi bi-box-seam"></i> Inventario
+                    </a>
+                    <a th:href="${phpBaseUrl + '/consulta-tablas'}" href="/consulta-tablas"
+                       class="btn btn-outline-success text-start d-flex align-items-center gap-2" aria-current="page">
+                        <i class="bi bi-table"></i> Mis Reportes
+                    </a>
+                </div>
+
+
+    <!-- FOOTER -->
+
+
+                <footer>
+                    <hr>
+                    <div class="nav flex-column gap-2">
+                        <button type="button" class="button-28 logout-trigger" data-bs-target="#logoutConfirmModal">
+                            <i class="bi bi-box-arrow-right"></i> Cerrar sesión
+                        </button>
+                    </div>
+                </footer>
+            </div>
+        </div>
+<!-- VISTA ADMIN-->
+
+        <main class="flex-grow-1 content-area admin-content ambientes-content px-3 px-md-4 py-4">
+            <!-- Encabezado con el botón de ayuda a la derecha -->
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <h1 class="admin-page-title mb-0">Mis Reportes</h1>
+                <button type="button" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#ayudaModal">
+                    <i class="bi bi-question-circle me-1" aria-hidden="true"></i> Ayuda
+                </button>
+            </div>
+            <p class="text-secondary mb-4">Busca información del sistema y descárgala en Excel o PDF.</p>
+
+            <section class="card shadow-sm border-0 mb-4 consulta-card" aria-labelledby="consulta-title">
+                <div class="card-body p-3 p-md-4">
+                    <h2 class="h5 fw-bold mb-2" id="consulta-title">Buscar información</h2>
+
+                    <form id="consulta-form" class="form-tres-columnas">
+                        <div class="form-izq">
+                            <label for="tabla" class="form-label">¿Qué información quieres ver?</label>
+                            <select name="tabla" id="tabla" class="form-select" required>
+                                <option value="" selected disabled>Elige una opción</option>
+                            </select>
+                        </div>
+
+                        <div class="form-medio">
+                            <label for="columna" class="form-label">Filtrar por campo <span class="text-secondary">(opcional)</span></label>
+                            <select name="columna" id="columna" class="form-select" disabled>
+                                <option value="" selected disabled>Primero elige qué información ver</option>
+                            </select>
+                        </div>
+
+                        <div class="form-der">
+                            <label for="valor" class="form-label">Texto a buscar <span class="text-secondary">(opcional)</span></label>
+                            <input type="search" name="valor" id="valor" class="form-control" 
+                                   maxlength="255" autocomplete="off">
+                            <button type="submit" class="btn btn-success mt-2" id="consultar-boton" disabled>
+                                <i class="bi bi-search me-1" aria-hidden="true"></i> Buscar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <p id="consulta-mensaje" class="mb-3" role="status" aria-live="polite"></p>
+
+            <section class="card ambientes-table-card shadow-sm border-0" aria-labelledby="resultados-title">
+                <div class="card-header bg-white border-0 p-3 p-md-4 pb-0">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <h2 class="h5 fw-bold mb-0" id="resultados-title">Resultados</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-success" onclick="exportarExcel()">
+                                <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i> Descargar en Excel
+                            </button>
+                            <button type="button" class="btn btn-outline-danger" onclick="exportarPDF()">
+                                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> Descargar en PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0 pt-3">
+                    <div class="table-responsive table-horizontal-only qr-result-table">
+                        <table class="table table-hover align-middle mb-0" id="tabla_dinamica">
+                            <thead id="consulta-encabezados"></thead>
+                            <tbody id="consulta-resultados">
+                                <tr>
+                                    <td class="text-center text-secondary py-4">Elige qué información quieres ver y pulsa Buscar.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de ayuda con los pasos para usar Mis Reportes -->
+    <div class="modal fade" id="ayudaModal" tabindex="-1" aria-labelledby="ayudaModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content support-detail-modal">
+                <div class="modal-header support-detail-header">
+                    <h2 class="modal-title h5 mb-0" id="ayudaModalLabel">¿Cómo usar Mis Reportes?</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <ol class="mb-0 ps-3">
+                        <li class="mb-2">Elige qué información quieres ver en la lista.</li>
+                        <li class="mb-2">(Opcional) Elige un campo para filtrar y escribe lo que buscas.</li>
+                        <li class="mb-2">Pulsa <strong>Buscar</strong> para ver los resultados.</li>
+                        <li>Descarga el resultado en <strong>Excel</strong> o <strong>PDF</strong>.</li>
+                    </ol>
+                </div>
+                <div class="modal-footer border-0 pb-4">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">Entendido</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar cierre de sesión -->
+    <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content support-detail-modal">
+                <div class="modal-header support-detail-header">
+                    <div>
+                        <h2 class="modal-title h5 mb-0" id="logoutConfirmModalLabel">¿Seguro que desea cerrar sesión?</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <p class="mb-0 text-secondary">Si sales, tendrás que iniciar sesión nuevamente para entrar.</p>
+                </div>
+                <div class="modal-footer justify-content-center border-0 pb-4">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <form method="post" th:action="@{/cerrar-sesion}" action="/cerrar-sesion">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Cerrar sesión
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+  
+  
+</body>
+</html>
+

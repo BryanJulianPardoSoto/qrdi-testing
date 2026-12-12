@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LoginController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">LoginController.java</span></div><h1>LoginController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.errores.RegistroErrores;
+import qrdi.java.models.LoginModel;
+import qrdi.java.models.Rol;
+import qrdi.java.security.LaravelSessionBridge;
+
+/**
+ * Controlador del login. Migración de IngresoController (qrdi.php).
+ *
+ * ============================================================================
+ * ¿CÓMO SE COMUNICA CON EL JAVASCRIPT (login.js)?
+ * ============================================================================
+ * El navegador llama a estos endpoints por fetch() y espera SIEMPRE un JSON
+ * con las mismas claves que devolvía Laravel:
+ *
+ *   POST /inicio_sesion        (form-data: correo, contraseña)
+ *      -&gt; { success, message, requiresRoleSelection, role, roles }
+ *         - success=false            -&gt; login.js muestra &quot;message&quot; en la alerta
+ *         - requiresRoleSelection=true-&gt; login.js muestra el &lt;select&gt; con &quot;roles&quot;
+ *         - requiresRoleSelection=false-&gt; login.js redirige según &quot;role&quot;
+ *
+ *   POST /inicio_sesion/rol    (JSON: { rol_id })
+ *      -&gt; { success, message, role }
+ *         - success=true -&gt; login.js redirige según &quot;role&quot;
+ *
+ *   POST /cerrar-sesion        -&gt; redirige a &quot;/&quot; (el login)
+ *
+ * ============================================================================
+ * ¿CÓMO SE COMUNICA CON LARAVEL?
+ * ============================================================================
+ * Java y Laravel comparten la MISMA base de datos y la MISMA sesión:
+ *
+ *   1. Al autenticar, este controlador llama a sessionBridge.crearSesionLaravel(),
+ *      que pide por HTTP al endpoint interno `/_puente/sesion` de Laravel
+ *      (protegido con QRDI_BRIDGE_TOKEN) crear la sesión con user_id y
+ *      user_role, y reenvía al navegador la cookie `laravel-session` cifrada.
+ *   2. Cuando login.js redirige a un dashboard de Laravel (puerto 8000),
+ *      el navegador envía esa cookie y Laravel reconoce la sesión
+ *      (middleware VerificarSesionn / VerificarPermiso).
+ *   3. Al cerrar sesión, sessionBridge.cerrarSesionLaravel() pide a Laravel
+ *      invalidar esa sesión y expira la cookie, así Laravel también cierra
+ *      la sesión.
+ * ============================================================================
+ */
+
+@Controller
+public class LoginController {
+
+
+
+    // Configuración de la conexión a la base de datos y la sesión de Laravel
+
+    @Value(&quot;${spring.datasource.url}&quot;)
+    private String url;        // jdbc:mysql://127.0.0.1:3306/qrdi
+
+    @Value(&quot;${spring.datasource.username}&quot;)
+    private String usuarioBd;  // p. ej. root
+
+    @Value(&quot;${spring.datasource.password:}&quot;)
+    private String claveBd;    // contraseña de MySQL
+
+    private final LaravelSessionBridge sessionBridge; // Puente que escribe/lee la sesión de Laravel (tabla sessions + cookie)
+
+
+
+
+<span class="fc" id="L85">    public LoginController(LaravelSessionBridge sessionBridge) {</span>
+
+<span class="fc" id="L87">        this.sessionBridge = sessionBridge;</span>
+<span class="fc" id="L88">    }</span>
+
+    // GET llamada al index principal — muestra la página de login principal (la vista &quot;ingreso&quot;). //
+
+    @GetMapping(&quot;/&quot;)
+    public String login() {
+
+<span class="nc" id="L95">        return &quot;ingreso&quot;;</span>
+
+    }
+
+    /** POST /inicio_sesion — valida correo y contraseña. */
+
+    @PostMapping(&quot;/inicio_sesion&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; iniciarSesion(
+        
+            @RequestParam(&quot;correo&quot;) String correo,
+            @RequestParam(&quot;contraseña&quot;) String contrasena,
+
+            HttpSession session,
+            HttpServletRequest request,
+            HttpServletResponse response
+        
+        ) {
+        
+        // Instanciación de clase Modelo:
+
+<span class="nc" id="L116">        LoginModel ingreso = nuevoModelo();</span>
+
+        // Llevar al modelo el correo y contraseña ingresados desde el formulario de login.
+
+<span class="nc" id="L120">        ingreso.inicializarLogin(correo, contrasena);</span>
+
+        Object resultado; // declarar variable
+
+        try {
+
+<span class="nc" id="L126">            resultado = ingreso.iniciarSesion(); // Se retorna una array con el Id de usuario y su rol/roles</span>
+
+<span class="nc" id="L128">        } catch (SQLException e) {</span>
+
+            // excepciones SQL que se produzcan al validar credenciales,roles
+
+<span class="nc" id="L132">            return errorInterno(</span>
+                
+<span class="nc" id="L134">                &quot;No fue posible iniciar sesión en este momento. Inténtelo más tarde.&quot;,</span>
+<span class="nc" id="L135">                &quot;LoginController.iniciarSesion&quot;, e);</span>
+        }
+
+        // Si el modelo devuelve null, la tabla de usuarios estaba vacía y se creó el administrador inicial.
+        // Se informa para que no se confunda con una contraseña incorrecta.
+
+<span class="nc bnc" id="L141" title="All 2 branches missed.">        if (resultado == null) {</span>
+
+<span class="nc" id="L143">            return error(&quot;No existen usuarios registrados. Se creó el usuario administrador inicial. Consulte al responsable del sistema.&quot;,</span>
+<span class="nc" id="L144">                    HttpStatus.UNAUTHORIZED);</span>
+        }
+
+        // Si NO es ArrayList =&gt; es un mensaje de validación para el usuario (String)
+
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        if (!(resultado instanceof ArrayList)) {</span>
+
+<span class="nc" id="L151">            return error((String) resultado, HttpStatus.UNAUTHORIZED); // Respuestas de servidor a Javascript</span>
+        }
+
+        // Se crea un objeto con el id y los roles del usurio
+
+<span class="nc" id="L156">        ArrayList&lt;Object&gt; datos = (ArrayList&lt;Object&gt;) resultado;</span>
+
+        // Se extraen los datos del objeto
+
+<span class="nc" id="L160">        int userId = (int) datos.get(0);</span>
+<span class="nc" id="L161">        ArrayList&lt;Rol&gt; roles = (ArrayList&lt;Rol&gt;) datos.get(1);</span>
+
+        // Si el usurio solo tiene 1 rol el ingreso es directo sin mostrar lista seleccionable
+
+<span class="nc bnc" id="L165" title="All 2 branches missed.">        if (roles.size() == 1) {</span>
+
+<span class="nc" id="L167">            int rolId = roles.get(0).getRolId();</span>
+
+<span class="nc bnc" id="L169" title="All 2 branches missed.">            if (!registrarSesion(session, request, response, userId, rolId)) {</span>
+
+<span class="nc" id="L171">                return error(</span>
+
+<span class="nc" id="L173">                    &quot;No fue posible conectar con el servidor principal. Inténtelo de nuevo.&quot;,</span>
+
+<span class="nc" id="L175">                        HttpStatus.BAD_GATEWAY</span>
+                    );
+            }
+
+<span class="nc" id="L179">            Map&lt;String, Object&gt; body = baseExito(&quot;Inicio de sesión exitoso&quot;);</span>
+<span class="nc" id="L180">            body.put(&quot;requiresRoleSelection&quot;, false);</span>
+<span class="nc" id="L181">            body.put(&quot;role&quot;, rolId);</span>
+            
+            // Envia la respuesta a JavaScript para realizar la redirección.
+
+<span class="nc" id="L185">            return ResponseEntity.ok(body);</span>
+        }
+
+        // Varios roles -&gt; pedir al usuario que elija (se guarda el id pendiente)
+
+<span class="nc" id="L190">        session.setAttribute(&quot;pending_user_id&quot;, userId);</span>
+
+<span class="nc" id="L192">        Map&lt;String, Object&gt; body = baseExito(&quot;Seleccione el rol con el que desea ingresar&quot;);</span>
+
+<span class="nc" id="L194">        body.put(&quot;requiresRoleSelection&quot;, true);</span>
+<span class="nc" id="L195">        body.put(&quot;roles&quot;, roles);</span>
+<span class="nc" id="L196">        body.put(&quot;role&quot;, null);</span>
+
+        // Envia la respuesta a JavaScript para realizar la redirección.
+
+<span class="nc" id="L200">        return ResponseEntity.ok(body);</span>
+    }
+
+    /** POST /inicio_sesion/rol — confirma el rol elegido cuando hay varios. */
+
+    @PostMapping(&quot;/inicio_sesion/rol&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; seleccionarRol(
+
+            // Request Body hace referencia al cuerpo de la solicitud HTTP de origen.
+
+            @RequestBody(required = false) Map&lt;String, Object&gt; body,
+            HttpSession session,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+
+<span class="nc" id="L216">        Integer rolId = extraerRolId(body);</span>
+
+                // Protección del controlador en caso se forme mal la petición.
+
+<span class="nc bnc" id="L220" title="All 2 branches missed.">        if (rolId == null) {</span>
+
+<span class="nc" id="L222">            return error(&quot;El campo rol_id es obligatorio y debe ser un número entero.&quot;,</span>
+
+<span class="nc" id="L224">                    HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+        // Se valida que exista un pending_user_id en sesión. Este atributo se crea solo cuando
+        // el usuario completó el primer login (POST /inicio_sesion) con múltiples roles pendientes.
+        // Si es nulo, significa que la sesión expiró o el usuario intentó acceder sin
+        // haber iniciado sesión primero (protección contra acceso no autorizado).
+
+<span class="nc" id="L232">        Object pendingUserId = session.getAttribute(&quot;pending_user_id&quot;);</span>
+
+<span class="nc bnc" id="L234" title="All 2 branches missed.">        if (pendingUserId == null) {</span>
+
+<span class="nc" id="L236">            return error(&quot;La sesión de selección de rol expiró. Inicie sesión nuevamente.&quot;,</span>
+<span class="nc" id="L237">                    HttpStatus.UNAUTHORIZED);</span>
+
+        }
+
+<span class="nc" id="L241">        int userId = (Integer) pendingUserId;</span>
+
+<span class="nc" id="L243">        LoginModel ingreso = nuevoModelo();</span>
+        Object resultado;
+
+        try {
+
+            // se valida que el usuario tiene asignado el rol seleccionado en la base de datos:
+
+<span class="nc" id="L250">            resultado = ingreso.seleccionarRol(userId, rolId);</span>
+
+<span class="nc" id="L252">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L254">            return errorInterno(</span>
+                
+<span class="nc" id="L256">                &quot;No fue posible ingresar con el rol seleccionado. Inténtelo más tarde.&quot;,</span>
+<span class="nc" id="L257">                &quot;LoginController.seleccionarRol&quot;, e);</span>
+        }
+
+        // Si el modelo retorna un Rol, el rol seleccionado es válido.
+
+<span class="nc bnc" id="L262" title="All 2 branches missed.">        if (resultado instanceof Rol rol) {</span>
+
+            // Se registra la sesión en Java y Laravel con el usuario y rol validados.
+
+<span class="nc bnc" id="L266" title="All 2 branches missed.">            if (!registrarSesion(session, request, response, userId, rol.getRolId())) {</span>
+
+<span class="nc" id="L268">                return error(&quot;No fue posible conectar con el servidor principal. Inténtelo de nuevo.&quot;,</span>
+
+<span class="nc" id="L270">                        HttpStatus.BAD_GATEWAY);</span>
+            }
+
+            // Se arma la respuesta exitosa.
+
+<span class="nc" id="L275">            Map&lt;String, Object&gt; respuesta = baseExito(&quot;Inicio de sesión exitoso&quot;);</span>
+
+            // Se agrega el rol seleccionado a la respuesta para que el cliente lo use.
+
+<span class="nc" id="L279">            respuesta.put(&quot;role&quot;, rol.getRolId());</span>
+<span class="nc" id="L280">            return ResponseEntity.ok(respuesta);</span>
+        }
+
+        // Si resultado no es Rol, es un String con el mensaje de error del modelo.
+
+<span class="nc" id="L285">        return error((String) resultado, HttpStatus.UNAUTHORIZED);</span>
+    }
+
+    //POST /cerrar-sesion — cierra la sesión de Java y la de Laravel. //
+
+    @PostMapping(&quot;/cerrar-sesion&quot;)
+
+    public String cerrarSesion(HttpServletRequest request, HttpServletResponse response) {
+<span class="nc" id="L293">        sessionBridge.cerrarSesionLaravel(request, response);</span>
+
+<span class="nc" id="L295">        HttpSession session = request.getSession(false);</span>
+<span class="nc bnc" id="L296" title="All 2 branches missed.">        if (session != null) {</span>
+<span class="nc" id="L297">            session.invalidate();</span>
+        }
+<span class="nc" id="L299">        return &quot;redirect:/&quot;;</span>
+    }
+
+    private LoginModel nuevoModelo() {
+
+<span class="nc" id="L304">        LoginModel modelo = new LoginModel();</span>
+<span class="nc" id="L305">        modelo.configurarConexion(url, usuarioBd, claveBd);</span>
+<span class="nc" id="L306">        return modelo;</span>
+
+    }
+
+    private boolean registrarSesion(HttpSession session, HttpServletRequest request,
+
+        HttpServletResponse response, int userId, int rolId
+    
+    ) {
+
+<span class="nc" id="L316">        session.setAttribute(&quot;user_id&quot;, userId);</span>
+<span class="nc" id="L317">        session.setAttribute(&quot;user_role&quot;, rolId);</span>
+<span class="nc" id="L318">        session.removeAttribute(&quot;pending_user_id&quot;);</span>
+
+<span class="nc" id="L320">        return sessionBridge.crearSesionLaravel(userId, rolId, request, response);</span>
+
+    }
+
+    // Arma el JSON base de una respuesta exitosa.
+
+    private Map&lt;String, Object&gt; baseExito(String mensaje) {
+
+<span class="nc" id="L328">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L329">        body.put(&quot;success&quot;, true);</span>
+<span class="nc" id="L330">        body.put(&quot;message&quot;, mensaje);</span>
+<span class="nc" id="L331">        return body;</span>
+
+    }
+
+    
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; error(String mensaje, HttpStatus estado) {
+
+<span class="nc" id="L338">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L339">        body.put(&quot;success&quot;, false);</span>
+<span class="nc" id="L340">        body.put(&quot;message&quot;, mensaje);</span>
+<span class="nc" id="L341">        body.put(&quot;role&quot;, null);</span>
+<span class="nc" id="L342">        return ResponseEntity.status(estado).body(body);</span>
+
+    }
+
+    // Registra el detalle técnico para /logerrores y responde solo un mensaje genérico con el código.
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; errorInterno(String mensaje, String origen, Exception e) {
+
+<span class="nc" id="L350">        String id = RegistroErrores.registrar(origen, e);</span>
+<span class="nc" id="L351">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; respuesta =</span>
+<span class="nc" id="L352">                error(RegistroErrores.mensajeUsuario(mensaje, id), HttpStatus.INTERNAL_SERVER_ERROR);</span>
+<span class="nc" id="L353">        respuesta.getBody().put(&quot;errorId&quot;, id);</span>
+<span class="nc" id="L354">        return respuesta;</span>
+    }
+
+    private Integer extraerRolId(Map&lt;String, Object&gt; body) {
+
+<span class="nc bnc" id="L359" title="All 2 branches missed.">        if (body == null) {</span>
+<span class="nc" id="L360">            return null;</span>
+        }
+<span class="nc" id="L362">        Object rolId = body.get(&quot;rol_id&quot;);</span>
+<span class="nc bnc" id="L363" title="All 2 branches missed.">        if (rolId instanceof Number numero) {</span>
+<span class="nc" id="L364">            return numero.intValue();</span>
+        }
+<span class="nc bnc" id="L366" title="All 2 branches missed.">        if (rolId instanceof String texto) {</span>
+            try {
+<span class="nc" id="L368">                return Integer.valueOf(texto.trim());</span>
+<span class="nc" id="L369">            } catch (NumberFormatException e) {</span>
+<span class="nc" id="L370">                return null;</span>
+            }
+        }
+<span class="nc" id="L373">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

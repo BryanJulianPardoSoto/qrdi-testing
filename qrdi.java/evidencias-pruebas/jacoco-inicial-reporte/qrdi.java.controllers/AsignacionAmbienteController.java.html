@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AsignacionAmbienteController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">AsignacionAmbienteController.java</span></div><h1>AsignacionAmbienteController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+import java.sql.SQLException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.errores.RegistroErrores;
+import qrdi.java.models.AsignarAmbienteModel;
+
+// Controlador REST para la asignación de ambientes.
+
+// ---------------------------------------------------------------------
+// Flujo completo:
+//   1. GET  /ambiente/consultar-qr       -&gt; la modal muestra el ambiente y su inventario (AmbientesController)
+//   2. POST /ambiente/asignar             -&gt; el instructor acepta     ('assigned')
+//   3. GET  /ambiente/mi-asignacion       -&gt; pestaña &quot;Mi ambiente&quot;
+//   4. POST /ambiente/terminar            -&gt; el instructor entrega    ('return_pending')
+//   5. GET  /ambiente/asignaciones        -&gt; recepción ve la lista
+//   6. POST /ambiente/asignaciones/aceptar -&gt; recepción da visto bueno ('completed')
+//   7. GET  /ambiente/asignaciones/aceptadas -&gt; recepción consulta el historial de aceptadas
+// ---------------------------------------------------------------------
+
+@Controller
+<span class="fc" id="L33">public class AsignacionAmbienteController {</span>
+
+    @Value(&quot;${spring.datasource.url}&quot;)
+    private String url;
+
+    @Value(&quot;${spring.datasource.username}&quot;)
+    private String usuarioBd;
+
+    @Value(&quot;${spring.datasource.password:}&quot;)
+    private String claveBd;
+
+    // Crea instancia nueva del modelo de asignaciones configurada con datos de conexión.
+
+    private AsignarAmbienteModel nuevoModeloAsignacion() {
+
+<span class="nc" id="L48">        AsignarAmbienteModel modelo = new AsignarAmbienteModel();</span>
+<span class="nc" id="L49">        modelo.configurarConexion(url, usuarioBd, claveBd);</span>
+<span class="nc" id="L50">        return modelo;</span>
+
+    }
+
+    // ---------------------------------------------------------------------
+    // Asignación del ambiente (instructor)
+    // ---------------------------------------------------------------------
+
+    // POST /ambiente/asignar - Registra la asignación del ambiente escaneado.
+    // Recibe el código QR (no el ID del ambiente) para que solo se pueda asignar
+    // un ambiente cuyo código se haya leído con la cámara.
+
+    @PostMapping(&quot;/ambiente/asignar&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; asignarAmbiente(
+
+            @RequestParam(value = &quot;qr&quot;, required = false) String codigoQr,
+
+            HttpSession session) {
+
+<span class="nc" id="L70">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarSesion(session);</span>
+
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        if (validacion != null) {</span>
+
+<span class="nc" id="L74">            return validacion;</span>
+        }
+
+<span class="nc bnc" id="L77" title="All 4 branches missed.">        if (codigoQr == null || codigoQr.isBlank()) {</span>
+
+<span class="nc" id="L79">            return error(&quot;El código QR no puede estar vacío.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+        // Obtener el ID del usuario desde la sesión.
+
+<span class="nc" id="L84">        int userId = ((Number) session.getAttribute(&quot;user_id&quot;)).intValue();</span>
+
+        try {
+
+            // ASIGNACION_REGISTRAR valida todo dentro de una transacción y devuelve un texto.
+
+<span class="nc" id="L90">            String resultado = nuevoModeloAsignacion().registrarAsignacion(userId, codigoQr);</span>
+
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            if (&quot;ya_asignado&quot;.equals(resultado)) {</span>
+
+<span class="nc" id="L94">                return error(&quot;Ya tiene un ambiente sin entregar. Termine la clase y espere el visto bueno de recepción.&quot;,</span>
+                
+<span class="nc" id="L96">                        HttpStatus.CONFLICT);</span>
+            }
+<span class="nc bnc" id="L98" title="All 2 branches missed.">            if (&quot;ambiente_ocupado&quot;.equals(resultado)) {</span>
+
+<span class="nc" id="L100">                return error(&quot;Este ambiente está asignado a otro instructor.&quot;, HttpStatus.CONFLICT);</span>
+            }
+<span class="nc bnc" id="L102" title="All 2 branches missed.">            if (&quot;ambiente_no_disponible&quot;.equals(resultado)) {</span>
+
+<span class="nc" id="L104">                return error(&quot;El ambiente no existe o no está disponible.&quot;, HttpStatus.NOT_FOUND);</span>
+            }
+<span class="nc bnc" id="L106" title="All 2 branches missed.">            if (&quot;usuario_no_encontrado&quot;.equals(resultado)) {</span>
+
+<span class="nc" id="L108">                return error(&quot;Inicie sesión para continuar.&quot;, HttpStatus.UNAUTHORIZED);</span>
+            }
+<span class="nc bnc" id="L110" title="All 2 branches missed.">            if (!&quot;asignado&quot;.equals(resultado)) {</span>
+
+<span class="nc" id="L112">                return error(&quot;No se pudo registrar la asignación. Intente nuevamente.&quot;,</span>
+<span class="nc" id="L113">                        HttpStatus.INTERNAL_SERVER_ERROR);</span>
+            }
+<span class="nc" id="L115">            return respuesta(true, &quot;Ambiente asignado exitosamente.&quot;, null, HttpStatus.OK);</span>
+
+<span class="nc" id="L117">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L119">            return errorInterno(&quot;No se pudo registrar la asignación. Intente nuevamente.&quot;, &quot;AsignacionAmbienteController: Error asignando ambiente&quot;, e);</span>
+        }
+    }
+
+    // GET /ambiente/mi-asignacion - Devuelve el ambiente que el instructor tiene sin entregar.
+    // data = null cuando no tiene ninguno; la vista usa esto para decidir qué pestaña mostrar.
+
+    @GetMapping(&quot;/ambiente/mi-asignacion&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarMiAsignacion(HttpSession session) {
+
+<span class="nc" id="L130">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarSesion(session);</span>
+
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (validacion != null) {</span>
+<span class="nc" id="L133">            return validacion;</span>
+        }
+
+<span class="nc" id="L136">        int userId = ((Number) session.getAttribute(&quot;user_id&quot;)).intValue();</span>
+
+        try {
+
+<span class="nc" id="L140">            Map&lt;String, Object&gt; asignacion = nuevoModeloAsignacion().consultarAsignacionActiva(userId);</span>
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">            if (asignacion == null) {</span>
+<span class="nc" id="L143">                return respuesta(true, &quot;No tiene un ambiente asignado.&quot;, null, HttpStatus.OK);</span>
+            }
+
+<span class="nc" id="L146">            return respuesta(true, &quot;Asignación consultada.&quot;, asignacion, HttpStatus.OK);</span>
+
+<span class="nc" id="L148">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L150">            return errorInterno(&quot;No se pudo consultar su asignación.&quot;, &quot;AsignacionAmbienteController: Error consultando asignación&quot;, e);</span>
+        }
+    }
+
+    // POST /ambiente/terminar - El instructor termina la clase y entrega el ambiente.
+    // La observación es opcional (máximo 500 caracteres) y la lee recepción.
+
+    @PostMapping(&quot;/ambiente/terminar&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; terminarAsignacion(
+
+            @RequestParam(value = &quot;observacion&quot;, required = false) String observacion,
+            HttpSession session) {
+
+<span class="nc" id="L164">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarSesion(session);</span>
+
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        if (validacion != null) {</span>
+<span class="nc" id="L167">            return validacion;</span>
+        }
+
+<span class="nc bnc" id="L170" title="All 4 branches missed.">        if (observacion != null &amp;&amp; observacion.length() &gt; 500) {</span>
+
+<span class="nc" id="L172">            return error(&quot;La observación no puede superar los 500 caracteres.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+<span class="nc" id="L175">        int userId = ((Number) session.getAttribute(&quot;user_id&quot;)).intValue();</span>
+
+        try {
+
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            if (!nuevoModeloAsignacion().terminarAsignacion(userId, observacion)) {</span>
+
+<span class="nc" id="L181">                return error(&quot;No tiene un ambiente en clase para entregar.&quot;, HttpStatus.CONFLICT);</span>
+            }
+
+<span class="nc" id="L184">            return respuesta(true, &quot;Entrega enviada. Recepción debe dar el visto bueno.&quot;, null, HttpStatus.OK);</span>
+
+<span class="nc" id="L186">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L188">            return errorInterno(&quot;No se pudo registrar la entrega. Intente nuevamente.&quot;, &quot;AsignacionAmbienteController: Error terminando asignación&quot;, e);</span>
+        }
+    }
+
+    // ---------------------------------------------------------------------
+    // Ambientes asignados (recepción y administrador)
+    // ---------------------------------------------------------------------
+
+    // GET /ambiente/asignaciones - Lista los ambientes en clase y las entregas pendientes.
+
+    @GetMapping(&quot;/ambiente/asignaciones&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarAsignaciones(HttpSession session) {
+
+<span class="nc" id="L202">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarRecepcion(session);</span>
+
+<span class="nc bnc" id="L204" title="All 2 branches missed.">        if (validacion != null) {</span>
+<span class="nc" id="L205">            return validacion;</span>
+        }
+
+        try {
+
+<span class="nc" id="L210">            List&lt;Map&lt;String, Object&gt;&gt; asignaciones = nuevoModeloAsignacion().consultarAsignaciones();</span>
+
+<span class="nc" id="L212">            return respuesta(true, &quot;Asignaciones consultadas.&quot;, asignaciones, HttpStatus.OK);</span>
+
+<span class="nc" id="L214">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L216">            return errorInterno(&quot;No se pudieron consultar los ambientes asignados.&quot;, &quot;AsignacionAmbienteController: Error consultando asignaciones&quot;, e);</span>
+        }
+    }
+
+    // GET /ambiente/asignaciones/aceptadas - Lista el historial de entregas aceptadas.
+    // Filtros opcionales: número del ambiente (exacto) e instructor (parte del nombre, máximo 255 caracteres).
+
+    @GetMapping(&quot;/ambiente/asignaciones/aceptadas&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarAsignacionesAceptadas(
+
+            @RequestParam(value = &quot;ambiente&quot;, required = false) String ambienteStr,
+            @RequestParam(value = &quot;instructor&quot;, required = false) String instructor,
+            HttpSession session) {
+
+<span class="nc" id="L231">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarRecepcion(session);</span>
+
+<span class="nc bnc" id="L233" title="All 2 branches missed.">        if (validacion != null) {</span>
+<span class="nc" id="L234">            return validacion;</span>
+        }
+
+<span class="nc" id="L237">        Integer numeroAmbiente = null;</span>
+
+<span class="nc bnc" id="L239" title="All 4 branches missed.">        if (ambienteStr != null &amp;&amp; !ambienteStr.isBlank()) {</span>
+
+            try {
+
+<span class="nc" id="L243">                numeroAmbiente = Integer.parseInt(ambienteStr.trim());</span>
+
+<span class="nc" id="L245">            } catch (NumberFormatException e) {</span>
+
+<span class="nc" id="L247">                return error(&quot;El número del ambiente debe ser un número válido.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+            }
+        }
+
+<span class="nc bnc" id="L251" title="All 4 branches missed.">        if (instructor != null &amp;&amp; instructor.length() &gt; 255) {</span>
+
+<span class="nc" id="L253">            return error(&quot;El nombre del instructor no puede superar los 255 caracteres.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+        try {
+
+<span class="nc" id="L258">            List&lt;Map&lt;String, Object&gt;&gt; asignaciones = nuevoModeloAsignacion().consultarAsignacionesAceptadas(numeroAmbiente, instructor);</span>
+
+<span class="nc" id="L260">            return respuesta(true, &quot;Asignaciones aceptadas consultadas.&quot;, asignaciones, HttpStatus.OK);</span>
+
+<span class="nc" id="L262">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L264">            return errorInterno(&quot;No se pudo consultar el historial de asignaciones aceptadas.&quot;, &quot;AsignacionAmbienteController: Error consultando asignaciones aceptadas&quot;, e);</span>
+        }
+    }
+
+    // POST /ambiente/asignaciones/aceptar - Recepción da el visto bueno a una entrega.
+    // Guarda el usuario de la sesión como quien recibió el ambiente.
+
+    @PostMapping(&quot;/ambiente/asignaciones/aceptar&quot;)
+
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; aceptarEntrega(
+
+            @RequestParam(value = &quot;assignmentId&quot;, required = false) String assignmentIdStr,
+            HttpSession session) {
+
+<span class="nc" id="L278">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion = validarRecepcion(session);</span>
+
+<span class="nc bnc" id="L280" title="All 2 branches missed.">        if (validacion != null) {</span>
+<span class="nc" id="L281">            return validacion;</span>
+        }
+
+        int assignmentId;
+
+        try {
+
+<span class="nc" id="L288">            assignmentId = Integer.parseInt(assignmentIdStr);</span>
+
+<span class="nc" id="L290">        } catch (NumberFormatException e) {</span>
+
+<span class="nc" id="L292">            return error(&quot;El ID de la asignación debe ser un número válido.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+<span class="nc" id="L295">        int recepcionUserId = ((Number) session.getAttribute(&quot;user_id&quot;)).intValue();</span>
+
+        try {
+
+<span class="nc bnc" id="L299" title="All 2 branches missed.">            if (!nuevoModeloAsignacion().aceptarEntrega(assignmentId, recepcionUserId)) {</span>
+
+<span class="nc" id="L301">                return error(&quot;La entrega no existe o el instructor aún no ha terminado la clase.&quot;,</span>
+<span class="nc" id="L302">                        HttpStatus.CONFLICT);</span>
+            }
+
+<span class="nc" id="L305">            return respuesta(true, &quot;Entrega aceptada. El ambiente quedó disponible.&quot;, null, HttpStatus.OK);</span>
+
+<span class="nc" id="L307">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L309">            return errorInterno(&quot;No se pudo aceptar la entrega. Intente nuevamente.&quot;, &quot;AsignacionAmbienteController: Error aceptando entrega&quot;, e);</span>
+        }
+    }
+
+    // Metodos de respuesta y validación de sesión.
+
+    // Valida que usuario tenga sesión activa.
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validarSesion(HttpSession session) {
+
+<span class="nc bnc" id="L319" title="All 2 branches missed.">        if (session.getAttribute(&quot;user_id&quot;) == null) {</span>
+
+<span class="nc" id="L321">            return error(&quot;Inicie sesión para continuar.&quot;, HttpStatus.UNAUTHORIZED);</span>
+        }
+
+<span class="nc" id="L324">        return null;</span>
+    }
+
+    // Valida que el usuario tenga sesión y sea Administrador (1) o Recepción (4).
+    // Mismos roles que el permiso 'ambientes.asignados' de Laravel (config/permisos.php).
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validarRecepcion(HttpSession session) {
+
+<span class="nc bnc" id="L332" title="All 2 branches missed.">        if (session.getAttribute(&quot;user_id&quot;) == null) {</span>
+
+<span class="nc" id="L334">            return error(&quot;Inicie sesión para continuar.&quot;, HttpStatus.UNAUTHORIZED);</span>
+        }
+
+<span class="nc" id="L337">        Object rol = session.getAttribute(&quot;user_role&quot;);</span>
+
+<span class="nc bnc" id="L339" title="All 6 branches missed.">        if (!(rol instanceof Number numero) || (numero.intValue() != 1 &amp;&amp; numero.intValue() != 4)) {</span>
+
+<span class="nc" id="L341">            return error(&quot;No tiene permiso para gestionar los ambientes asignados.&quot;, HttpStatus.FORBIDDEN);</span>
+        }
+
+<span class="nc" id="L344">        return null;</span>
+    }
+
+    // Construye respuesta JSON de éxito.
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; respuesta(
+
+            boolean success, String mensaje, Object datos, HttpStatus estado) {
+
+<span class="nc" id="L352">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+
+<span class="nc" id="L354">        body.put(&quot;success&quot;, success);</span>
+<span class="nc" id="L355">        body.put(&quot;message&quot;, mensaje);</span>
+<span class="nc" id="L356">        body.put(&quot;data&quot;, datos);</span>
+
+<span class="nc" id="L358">        return ResponseEntity.status(estado).body(body);</span>
+    }
+
+    // Construye respuesta JSON de error.
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; error(String mensaje, HttpStatus estado) {
+
+<span class="nc" id="L364">        return ResponseEntity.status(estado).body(Map.of(</span>
+
+<span class="nc" id="L366">                &quot;success&quot;, false,</span>
+<span class="nc" id="L367">                &quot;message&quot;, mensaje));</span>
+    }
+
+    // Registra el detalle técnico para /logerrores y responde solo un mensaje genérico con el código.
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; errorInterno(String mensaje, String origen, Exception e) {
+
+<span class="nc" id="L373">        String id = RegistroErrores.registrar(origen, e);</span>
+<span class="nc" id="L374">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(</span>
+<span class="nc" id="L375">                &quot;success&quot;, false,</span>
+<span class="nc" id="L376">                &quot;message&quot;, RegistroErrores.mensajeUsuario(mensaje, id),</span>
+<span class="nc" id="L377">                &quot;errorId&quot;, id));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

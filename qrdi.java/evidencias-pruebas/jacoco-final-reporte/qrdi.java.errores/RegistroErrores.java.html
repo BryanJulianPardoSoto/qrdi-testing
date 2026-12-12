@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>RegistroErrores.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.errores</a> &gt; <span class="el_source">RegistroErrores.java</span></div><h1>RegistroErrores.java</h1><pre class="source lang-java linenums">package qrdi.java.errores;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import jakarta.servlet.http.HttpServletRequest;
+import tools.jackson.databind.json.JsonMapper;
+
+// Registro técnico de errores para desarrolladores.
+//
+// Los controladores NO deben enviar e.getMessage() al navegador: llaman a registrar(),
+// que guarda el detalle completo (mensaje SQL, SQLSTATE, traza, ruta) en un archivo
+// JSON por línea y devuelve un código corto. Ese código sí se muestra al usuario para
+// que pueda reportarlo, y el desarrollador lo busca en la vista /logerrores.
+//
+// Laravel escribe en su propio archivo (qrdi.php/storage/logs/errores.log) con el mismo
+// formato, de modo que /logerrores muestra los errores de ambos sistemas.
+//
+// Es una clase estática porque los controladores y modelos se instancian también con
+// &quot;new&quot; en las pruebas; RegistroErroresConfig ajusta las rutas al iniciar Spring.
+public final class RegistroErrores {
+
+<span class="fc" id="L42">    private static final Logger LOG = LoggerFactory.getLogger(RegistroErrores.class);</span>
+<span class="fc" id="L43">    private static final JsonMapper JSON = JsonMapper.builder().build();</span>
+    private static final int MAX_TRAZA = 6000;
+    private static final int MAX_LINEAS_POR_ARCHIVO = 2000;
+
+<span class="fc" id="L47">    private static volatile Path archivoJava = Path.of(&quot;logs&quot;, &quot;errores.log&quot;);</span>
+<span class="fc" id="L48">    private static volatile Path archivoLaravel = Path.of(&quot;..&quot;, &quot;qrdi.php&quot;, &quot;storage&quot;, &quot;logs&quot;, &quot;errores.log&quot;);</span>
+
+    private RegistroErrores() {
+    }
+
+    static void configurar(Path java, Path laravel) {
+<span class="fc" id="L54">        archivoJava = java;</span>
+<span class="fc" id="L55">        archivoLaravel = laravel;</span>
+<span class="fc" id="L56">    }</span>
+
+    // Guarda el error y devuelve el código que se le muestra al usuario.
+    public static String registrar(String origen, Throwable error) {
+
+<span class="fc" id="L61">        String id = UUID.randomUUID().toString().substring(0, 8).toUpperCase();</span>
+
+<span class="fc" id="L63">        Map&lt;String, Object&gt; entrada = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L64">        entrada.put(&quot;id&quot;, id);</span>
+<span class="fc" id="L65">        entrada.put(&quot;fecha&quot;, OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));</span>
+<span class="fc" id="L66">        entrada.put(&quot;sistema&quot;, &quot;java&quot;);</span>
+<span class="fc" id="L67">        entrada.put(&quot;origen&quot;, origen);</span>
+
+<span class="fc" id="L69">        HttpServletRequest solicitud = solicitudActual();</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        entrada.put(&quot;metodo&quot;, solicitud == null ? null : solicitud.getMethod());</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        entrada.put(&quot;ruta&quot;, solicitud == null ? null : solicitud.getRequestURI());</span>
+
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        entrada.put(&quot;tipo&quot;, error == null ? null : error.getClass().getName());</span>
+<span class="fc bfc" id="L74" title="All 2 branches covered.">        entrada.put(&quot;codigo&quot;, error instanceof SQLException sql ? sql.getSQLState() : null);</span>
+<span class="pc bpc" id="L75" title="1 of 2 branches missed.">        entrada.put(&quot;mensaje&quot;, error == null ? null : error.getMessage());</span>
+<span class="fc" id="L76">        entrada.put(&quot;traza&quot;, traza(error));</span>
+
+<span class="fc" id="L78">        LOG.error(&quot;[{}] Error en {}&quot;, id, origen, error);</span>
+
+        try {
+<span class="fc" id="L81">            escribir(JSON.writeValueAsString(entrada));</span>
+<span class="pc" id="L82">        } catch (RuntimeException | IOException e) {</span>
+<span class="nc" id="L83">            LOG.warn(&quot;No se pudo escribir en el registro de errores {}&quot;, archivoJava, e);</span>
+        }
+
+<span class="fc" id="L86">        return id;</span>
+    }
+
+    // Texto para el usuario: mensaje genérico + código para reportar el fallo.
+    public static String mensajeUsuario(String mensaje, String id) {
+<span class="fc" id="L91">        return mensaje + &quot; Código de error: &quot; + id;</span>
+    }
+
+    // Lee los errores de Java y Laravel, del más reciente al más antiguo.
+    public static List&lt;Map&lt;String, Object&gt;&gt; leer() {
+
+<span class="fc" id="L97">        List&lt;Map&lt;String, Object&gt;&gt; errores = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L98">        leerArchivo(archivoJava, errores);</span>
+<span class="fc" id="L99">        leerArchivo(archivoLaravel, errores);</span>
+
+<span class="fc" id="L101">        errores.sort(Comparator.comparing(</span>
+<span class="fc" id="L102">                (Map&lt;String, Object&gt; e) -&gt; String.valueOf(e.getOrDefault(&quot;fecha&quot;, &quot;&quot;))).reversed());</span>
+<span class="fc" id="L103">        return errores;</span>
+    }
+
+    public static Path archivoJava() {
+<span class="fc" id="L107">        return archivoJava.toAbsolutePath().normalize();</span>
+    }
+
+    public static Path archivoLaravel() {
+<span class="fc" id="L111">        return archivoLaravel.toAbsolutePath().normalize();</span>
+    }
+
+    private static synchronized void escribir(String linea) throws IOException {
+
+<span class="fc" id="L116">        Path padre = archivoJava.toAbsolutePath().getParent();</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">        if (padre != null) {</span>
+<span class="fc" id="L118">            Files.createDirectories(padre);</span>
+        }
+<span class="fc" id="L120">        Files.writeString(archivoJava, linea + System.lineSeparator(), StandardCharsets.UTF_8,</span>
+<span class="fc" id="L121">                StandardOpenOption.CREATE, StandardOpenOption.APPEND);</span>
+<span class="fc" id="L122">    }</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    private static void leerArchivo(Path archivo, List&lt;Map&lt;String, Object&gt;&gt; destino) {
+
+<span class="fc bfc" id="L127" title="All 2 branches covered.">        if (!Files.isReadable(archivo)) {</span>
+<span class="fc" id="L128">            return;</span>
+        }
+
+        try {
+<span class="fc" id="L132">            List&lt;String&gt; lineas = Files.readAllLines(archivo, StandardCharsets.UTF_8);</span>
+<span class="fc" id="L133">            int inicio = Math.max(0, lineas.size() - MAX_LINEAS_POR_ARCHIVO);</span>
+
+<span class="fc bfc" id="L135" title="All 2 branches covered.">            for (String linea : lineas.subList(inicio, lineas.size())) {</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">                if (linea.isBlank()) {</span>
+<span class="nc" id="L137">                    continue;</span>
+                }
+                try {
+<span class="fc" id="L140">                    destino.add(JSON.readValue(linea, LinkedHashMap.class));</span>
+<span class="fc" id="L141">                } catch (RuntimeException e) {</span>
+                    // Línea dañada o escrita a medias: se muestra cruda para no perderla.
+<span class="fc" id="L143">                    Map&lt;String, Object&gt; cruda = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L144">                    cruda.put(&quot;sistema&quot;, &quot;desconocido&quot;);</span>
+<span class="fc" id="L145">                    cruda.put(&quot;mensaje&quot;, linea);</span>
+<span class="fc" id="L146">                    destino.add(cruda);</span>
+                }
+            }
+<span class="pc" id="L149">        } catch (IOException e) {</span>
+<span class="nc" id="L150">            LOG.warn(&quot;No se pudo leer el registro de errores {}&quot;, archivo, e);</span>
+        }
+<span class="fc" id="L152">    }</span>
+
+    private static HttpServletRequest solicitudActual() {
+
+<span class="fc bfc" id="L156" title="All 2 branches covered.">        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes atributos) {</span>
+<span class="fc" id="L157">            return atributos.getRequest();</span>
+        }
+<span class="fc" id="L159">        return null;</span>
+    }
+
+    private static String traza(Throwable error) {
+
+<span class="pc bpc" id="L164" title="1 of 2 branches missed.">        if (error == null) {</span>
+<span class="nc" id="L165">            return null;</span>
+        }
+<span class="fc" id="L167">        StringWriter texto = new StringWriter();</span>
+<span class="fc" id="L168">        error.printStackTrace(new PrintWriter(texto));</span>
+<span class="fc" id="L169">        String traza = texto.toString();</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">        return traza.length() &gt; MAX_TRAZA ? traza.substring(0, MAX_TRAZA) + &quot;\n...&quot; : traza;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

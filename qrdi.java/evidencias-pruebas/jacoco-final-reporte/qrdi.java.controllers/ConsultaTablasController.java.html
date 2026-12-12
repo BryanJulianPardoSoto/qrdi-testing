@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ConsultaTablasController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">ConsultaTablasController.java</span></div><h1>ConsultaTablasController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+// Importar librerias necesarias.
+
+import java.net.URI;
+import java.sql.SQLException;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.errores.RegistroErrores;
+import qrdi.java.models.ConsultaTablasModel;
+
+@Controller
+
+<span class="fc" id="L22">public class ConsultaTablasController {</span>
+
+    // Inyección de librerias, para establecer valores de base de datos:
+
+    @Value(&quot;${spring.datasource.url}&quot;)
+    private String url;
+
+    @Value(&quot;${spring.datasource.username}&quot;)
+    private String usuarioBd;
+
+    @Value(&quot;${spring.datasource.password:}&quot;)
+    private String claveBd;
+
+    @Value(&quot;${qrdi.laravel.url:http://localhost:8000}&quot;)
+<span class="fc" id="L36">    private String laravelUrl = &quot;http://localhost:8000&quot;;</span>
+
+    // Configuración de parametros de base de datos:
+
+    private ConsultaTablasModel nuevoModelo() {
+
+<span class="fc" id="L42">        ConsultaTablasModel modelo = new ConsultaTablasModel();</span>
+<span class="fc" id="L43">        modelo.configurarConexion(url, usuarioBd, claveBd);</span>
+<span class="fc" id="L44">        return modelo;</span>
+    }
+
+    // Redericcionamiento a la vista Consultar Tablas:
+
+    @GetMapping(&quot;/consultaTablas&quot;)
+    public String consultarTablas(HttpSession session, HttpServletRequest request, Model model) {
+
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">        if (validarAdministrador(session) != null) {</span>
+
+<span class="nc" id="L54">            return &quot;redirect:/&quot;;</span>
+
+        }
+
+<span class="fc" id="L58">        URI laravelBase = URI.create(laravelUrl);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">        String port = laravelBase.getPort() &lt; 0 ? &quot;&quot; : &quot;:&quot; + laravelBase.getPort();</span>
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        String path = laravelBase.getPath() == null ? &quot;&quot; : laravelBase.getPath();</span>
+
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">        if (path.endsWith(&quot;/&quot;)) {</span>
+
+<span class="nc" id="L64">            path = path.substring(0, path.length() - 1);</span>
+        }
+<span class="fc" id="L66">        model.addAttribute(&quot;phpBaseUrl&quot;,</span>
+<span class="fc" id="L67">                laravelBase.getScheme() + &quot;://&quot; + request.getServerName() + port + path);</span>
+<span class="fc" id="L68">        return &quot;consultaTablasGeneral&quot;;</span>
+    }
+
+    // Valida si el usuario tiene privilegios de administrador
+
+    @GetMapping(&quot;/consultaTablas/api/tablas&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarTablasDisponibles(HttpSession session) {
+
+<span class="nc" id="L76">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+         
+
+        // Si el acceso no es nulo, significa que el usuario no tiene privilegios de administrador
+        // En ese caso, se retorna la respuesta de acceso denegado
+
+<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (acceso != null) {</span>
+            
+<span class="nc" id="L84">            return acceso;</span>
+        }
+
+        // Consulta al modelo y trae los nombres de las tablas:
+
+        try {
+
+<span class="nc" id="L91">            return respuesta(&quot;Tablas consultadas correctamente&quot;, &quot;tablas&quot;,</span>
+
+<span class="nc" id="L93">                    nuevoModelo().consultarTablasDisponibles(), HttpStatus.OK);</span>
+
+<span class="nc" id="L95">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L97">            return errorInterno(&quot;No fue posible consultar las tablas.&quot;, &quot;ConsultaTablasController.consultarTablasDisponibles&quot;, e);</span>
+        }
+    }
+
+    // 
+
+    @GetMapping(&quot;/consultaTablas/api/columnas&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarColumnas(
+
+            @RequestParam(value = &quot;tabla&quot;, required = false) String tabla,
+
+            HttpSession session) {
+
+<span class="fc" id="L110">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="pc bpc" id="L112" title="1 of 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L114">            return acceso;</span>
+        }
+
+        // En caso de no seleccionar una tabla lanza un error:
+
+<span class="pc bpc" id="L119" title="2 of 4 branches missed.">        if (tabla == null || tabla.isBlank()) {</span>
+
+<span class="nc" id="L121">            return error(&quot;El nombre de la tabla es obligatorio.&quot;, HttpStatus.UNPROCESSABLE_CONTENT);</span>
+        }
+
+        try {
+
+<span class="fc" id="L126">            var columnas = nuevoModelo().consultarColumnasDinamica(tabla);</span>
+
+<span class="pc bpc" id="L128" title="1 of 2 branches missed.">            if (columnas == null) {</span>
+
+<span class="fc" id="L130">                return error(&quot;La tabla no existe.&quot;, HttpStatus.NOT_FOUND);</span>
+            }
+
+<span class="nc" id="L133">            return respuesta(&quot;Columnas consultadas correctamente&quot;, &quot;columnas&quot;, columnas, HttpStatus.OK);</span>
+
+<span class="nc" id="L135">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L137">            return errorInterno(&quot;No fue posible consultar las columnas.&quot;, &quot;ConsultaTablasController.consultarColumnas&quot;, e);</span>
+        }
+    }
+
+    @GetMapping(&quot;/consultaTablas/api/consultar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarValores(
+
+            @RequestParam(value = &quot;tabla&quot;, required = false) String tabla,
+            @RequestParam(value = &quot;columna&quot;, required = false) String columna,
+            @RequestParam(value = &quot;valor&quot;, required = false) String valor,
+            HttpSession session) {
+
+<span class="fc" id="L149">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="fc bfc" id="L151" title="All 2 branches covered.">        if (acceso != null) {</span>
+
+<span class="fc" id="L153">            return acceso;</span>
+        }
+
+        // Solo la tabla es obligatoria. La columna y el valor son opcionales:
+        // sin valor se consulta toda la tabla; sin columna el valor se busca en todas las columnas.
+
+<span class="pc bpc" id="L159" title="3 of 4 branches missed.">        if (tabla == null || tabla.isBlank()) {</span>
+
+<span class="fc" id="L161">            return error(&quot;Seleccione una tabla.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+<span class="nc bnc" id="L164" title="All 4 branches missed.">        if (valor != null &amp;&amp; valor.length() &gt; 255) {</span>
+
+<span class="nc" id="L166">            return error(&quot;El valor a buscar puede tener hasta 255 caracteres.&quot;, HttpStatus.UNPROCESSABLE_ENTITY);</span>
+        }
+
+        // Manejo de excepciones con dos posibles errores.
+
+        try {
+
+<span class="nc" id="L173">            return respuesta(&quot;Consulta realizada correctamente&quot;, &quot;resultados&quot;,</span>
+            
+<span class="nc" id="L175">                    nuevoModelo().consultarValores(tabla, columna, valor), HttpStatus.OK);</span>
+
+<span class="nc" id="L177">        } catch (IllegalArgumentException e) {</span>
+
+<span class="nc bnc" id="L179" title="All 2 branches missed.">            HttpStatus estado = e.getMessage().contains(&quot;tabla&quot;)</span>
+<span class="nc" id="L180">                    ? HttpStatus.NOT_FOUND</span>
+<span class="nc" id="L181">                    : HttpStatus.UNPROCESSABLE_CONTENT;</span>
+        
+<span class="nc" id="L183">            return error(e.getMessage(), estado);</span>
+
+<span class="nc" id="L185">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L187">            return errorInterno(&quot;No fue posible realizar la consulta.&quot;, &quot;ConsultaTablasController.consultarValores&quot;, e);</span>
+        }
+    }
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validarAdministrador(HttpSession session) {
+
+        // Validación de la sesión y privilegios de administrador.
+
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (session.getAttribute(&quot;user_id&quot;) == null) {</span>
+
+            // en caso de no contar con una sesión activa, se retorna un error de autorización
+
+<span class="fc" id="L199">            return error(&quot;Inicie sesión para continuar.&quot;, HttpStatus.UNAUTHORIZED);</span>
+        }
+
+<span class="fc" id="L202">        Object rol = session.getAttribute(&quot;user_role&quot;);</span>
+
+<span class="pc bpc" id="L204" title="1 of 4 branches missed.">        if (!(rol instanceof Number numero) || numero.intValue() != 1) {</span>
+
+<span class="fc" id="L206">            return error(&quot;No tiene permiso para consultar estas tablas.&quot;, HttpStatus.FORBIDDEN);</span>
+
+        }
+
+<span class="fc" id="L210">        return null;</span>
+    }
+
+    // Metodo de lanzamiento de respuestas:
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; respuesta(
+
+            String mensaje, String clave, Object datos, HttpStatus estado) {
+
+<span class="nc" id="L219">        return ResponseEntity.status(estado).body(Map.of(</span>
+
+<span class="nc" id="L221">                &quot;success&quot;, true,</span>
+<span class="nc" id="L222">                &quot;message&quot;, mensaje,</span>
+<span class="nc" id="L223">                clave, datos));</span>
+    }
+
+    // Metodo de lanzamiento de errores.
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; error(String mensaje, HttpStatus estado) {
+
+<span class="fc" id="L230">        return ResponseEntity.status(estado).body(Map.of(</span>
+
+<span class="fc" id="L232">                &quot;success&quot;, false,</span>
+<span class="fc" id="L233">                &quot;message&quot;, mensaje));</span>
+    }
+
+    // Registra el detalle técnico para /logerrores y responde solo un mensaje genérico con el código.
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; errorInterno(String mensaje, String origen, Exception e) {
+
+<span class="nc" id="L239">        String id = RegistroErrores.registrar(origen, e);</span>
+<span class="nc" id="L240">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of(</span>
+<span class="nc" id="L241">                &quot;success&quot;, false,</span>
+<span class="nc" id="L242">                &quot;message&quot;, RegistroErrores.mensajeUsuario(mensaje, id),</span>
+<span class="nc" id="L243">                &quot;errorId&quot;, id));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

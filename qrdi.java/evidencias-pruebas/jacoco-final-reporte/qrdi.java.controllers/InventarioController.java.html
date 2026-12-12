@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InventarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">InventarioController.java</span></div><h1>InventarioController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+import java.net.URI;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.models.InventarioModel;
+
+// Controlador del módulo de inventario (solo administrador, rol 1).
+// Sirve la vista /inventario y la API /inventario/api/... de consultas, edición y eliminación.
+// El catálogo de productos está en ProductosController; lo común (conexión, sesión,
+// respuestas JSON y errores) se hereda de InventarioBaseController.
+//
+// Flujo de cada endpoint: validar sesión y rol -&gt; validar datos -&gt; llamar al modelo
+// -&gt; responder JSON. Si el modelo lanza SQLException, se convierte en 422 (error de negocio)
+// o 500 (error técnico registrado en /logerrores).
+//
+// El registro de inventario lo hace Laravel (POST /inventario/registrar), no este controlador.
+
+@Controller
+<span class="fc" id="L35">public class InventarioController extends InventarioBaseController {</span>
+
+    // Límites de los campos editables (iguales a las columnas de INVENTORIES).
+
+    private static final int CANTIDAD_MAXIMA = 50;
+    private static final int DESCRIPCION_MAXIMA = 1000;
+
+    @Value(&quot;${qrdi.laravel.url:http://localhost:8000}&quot;)
+<span class="fc" id="L43">    private String laravelUrl = &quot;http://localhost:8000&quot;;</span>
+
+    // Crea el modelo de inventario configurado para esta solicitud HTTP.
+
+    private InventarioModel nuevoModelo() {
+
+<span class="fc" id="L49">        return configurar(new InventarioModel());</span>
+    }
+
+    // ===================================================================
+    // Vista
+    // ===================================================================
+
+    // GET /inventario - Muestra la plantilla inventario.html.
+    // phpBaseUrl arma los enlaces del panel lateral hacia las vistas de Laravel.
+    // Los datos se cargan después con fetch desde inventario.js.
+
+    @GetMapping(&quot;/inventario&quot;)
+    public String mostrarInventario(HttpSession session, HttpServletRequest request, Model model) {
+
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (validarAdministrador(session) != null) {</span>
+
+<span class="fc" id="L65">            return &quot;redirect:/&quot;;</span>
+        }
+
+<span class="fc" id="L68">        URI laravelBase = URI.create(laravelUrl);</span>
+<span class="pc bpc" id="L69" title="1 of 2 branches missed.">        String port = laravelBase.getPort() &lt; 0 ? &quot;&quot; : &quot;:&quot; + laravelBase.getPort();</span>
+<span class="pc bpc" id="L70" title="1 of 2 branches missed.">        String path = laravelBase.getPath() == null ? &quot;&quot; : laravelBase.getPath();</span>
+
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        if (path.endsWith(&quot;/&quot;)) {</span>
+
+<span class="nc" id="L74">            path = path.substring(0, path.length() - 1);</span>
+        }
+
+<span class="fc" id="L77">        model.addAttribute(&quot;phpBaseUrl&quot;,</span>
+<span class="fc" id="L78">                laravelBase.getScheme() + &quot;://&quot; + request.getServerName() + port + path);</span>
+<span class="fc" id="L79">        return &quot;inventario&quot;;</span>
+    }
+
+    // ===================================================================
+    // API de consultas
+    // ===================================================================
+
+    // GET /inventario/api/ambientes - Lista de ambientes (ID y número).
+    // inventario.js la usa para sugerir números en &quot;N° de ambiente&quot; y para traducir
+    // el número escrito al ambienteId que se envía a /consultar-ambiente.
+
+    @GetMapping(&quot;/inventario/api/ambientes&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarAmbientes(HttpSession session) {
+
+<span class="fc" id="L93">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L97">            return acceso;</span>
+        }
+
+        try {
+
+<span class="fc" id="L102">            ArrayList&lt;Map&lt;String, Object&gt;&gt; ambientes = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L104" title="All 2 branches covered.">            for (Object[] ambiente : nuevoModelo().consultarAmbientes()) {</span>
+
+<span class="fc" id="L106">                Map&lt;String, Object&gt; ambienteJson = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L107">                ambienteJson.put(&quot;ambienteId&quot;, ambiente[0]);</span>
+<span class="fc" id="L108">                ambienteJson.put(&quot;numeroAmbiente&quot;, ambiente[1]);</span>
+<span class="fc" id="L109">                ambientes.add(ambienteJson);</span>
+            }
+
+<span class="fc" id="L112">            return respuesta(&quot;Ambientes consultados correctamente&quot;, &quot;ambientes&quot;, ambientes);</span>
+
+<span class="nc" id="L114">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L116">            return errorInterno(&quot;No fue posible consultar los ambientes.&quot;,</span>
+<span class="nc" id="L117">                    &quot;InventarioController.consultarAmbientes&quot;, e);</span>
+        }
+    }
+
+    // GET /inventario/api/consultar - Todos los inventarios activos (botón &quot;Consultar todos&quot;).
+
+    @GetMapping(&quot;/inventario/api/consultar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarInventarios(HttpSession session) {
+
+<span class="fc" id="L126">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="fc bfc" id="L128" title="All 2 branches covered.">        if (acceso != null) {</span>
+
+<span class="fc" id="L130">            return acceso;</span>
+        }
+
+        try {
+
+<span class="fc" id="L135">            return respuestaInventarios(nuevoModelo().consultarInventario());</span>
+
+<span class="fc" id="L137">        } catch (SQLException e) {</span>
+
+<span class="fc" id="L139">            return errorInterno(&quot;No fue posible consultar los inventarios.&quot;,</span>
+<span class="fc" id="L140">                    &quot;InventarioController.consultarInventarios&quot;, e);</span>
+        }
+    }
+
+    // GET /inventario/api/consultar-especifico?inventoryId= - Un inventario por su ID (&quot;Consultar ID&quot;).
+    // Long (y no long) permite recibir null cuando el parámetro no llega.
+
+    @GetMapping(&quot;/inventario/api/consultar-especifico&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarInventarioEspecifico(
+            @RequestParam(value = &quot;inventoryId&quot;, required = false) Long inventoryId,
+            HttpSession session) {
+
+<span class="fc" id="L152">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L156">            return acceso;</span>
+        }
+
+<span class="fc bfc" id="L159" title="All 4 branches covered.">        if (inventoryId == null || inventoryId &lt; 1) {</span>
+
+<span class="fc" id="L161">            return invalido(&quot;Ingrese un ID de inventario válido.&quot;);</span>
+        }
+
+        try {
+
+<span class="fc" id="L166">            ArrayList&lt;Object[]&gt; inventarios = nuevoModelo().consultarInventarioEspecifico(inventoryId);</span>
+
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (inventarios.isEmpty()) {</span>
+
+<span class="fc" id="L170">                return error(&quot;No se encontró un inventario activo con ese ID.&quot;, HttpStatus.NOT_FOUND);</span>
+            }
+
+<span class="fc" id="L173">            return respuestaInventarios(inventarios);</span>
+
+<span class="nc" id="L175">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L177">            return errorInterno(&quot;No fue posible consultar el inventario.&quot;,</span>
+<span class="nc" id="L178">                    &quot;InventarioController.consultarInventarioEspecifico&quot;, e);</span>
+        }
+    }
+
+    // GET /inventario/api/consultar-ambiente?ambienteId= - Inventario de un ambiente.
+
+    @GetMapping(&quot;/inventario/api/consultar-ambiente&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarInventarioPorAmbiente(
+            @RequestParam(value = &quot;ambienteId&quot;, required = false) Integer ambienteId,
+            HttpSession session) {
+
+<span class="fc" id="L189">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L193">            return acceso;</span>
+        }
+
+<span class="pc bpc" id="L196" title="1 of 4 branches missed.">        if (ambienteId == null || ambienteId &lt; 1) {</span>
+
+<span class="fc" id="L198">            return invalido(&quot;Seleccione un ambiente válido.&quot;);</span>
+        }
+
+        try {
+
+<span class="fc" id="L203">            return respuestaInventarios(nuevoModelo().consultarInventarioPorAmbiente(ambienteId));</span>
+
+<span class="nc" id="L205">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L207">            return errorInterno(&quot;No fue posible consultar el inventario del ambiente.&quot;,</span>
+<span class="nc" id="L208">                    &quot;InventarioController.consultarInventarioPorAmbiente&quot;, e);</span>
+        }
+    }
+
+    // GET /inventario/api/consultar-producto?productId= - Ambientes donde está un producto.
+
+    @GetMapping(&quot;/inventario/api/consultar-producto&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarInventarioPorProducto(
+            @RequestParam(value = &quot;productId&quot;, required = false) Long productId,
+            HttpSession session) {
+
+<span class="fc" id="L219">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="pc bpc" id="L221" title="1 of 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L223">            return acceso;</span>
+        }
+
+<span class="pc bpc" id="L226" title="1 of 4 branches missed.">        if (productId == null || productId &lt; 1) {</span>
+
+<span class="fc" id="L228">            return invalido(&quot;Seleccione un producto válido.&quot;);</span>
+        }
+
+        try {
+
+<span class="fc" id="L233">            return respuestaInventarios(nuevoModelo().consultarInventarioPorProducto(productId));</span>
+
+<span class="nc" id="L235">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L237">            return errorInterno(&quot;No fue posible consultar el inventario del producto.&quot;,</span>
+<span class="nc" id="L238">                    &quot;InventarioController.consultarInventarioPorProducto&quot;, e);</span>
+        }
+    }
+
+    // ===================================================================
+    // API de escritura
+    // ===================================================================
+
+    // POST /inventario/api/actualizar - Guarda cantidad, descripción y estado (modal &quot;Editar&quot;).
+    // Ambiente y producto no se reciben porque no se pueden cambiar.
+    // Se valida también aquí porque los límites del formulario se pueden saltar desde el navegador.
+    // El editor se toma de la sesión, nunca del formulario.
+
+    @PostMapping(&quot;/inventario/api/actualizar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; modificarInventario(
+            @RequestParam(&quot;inventoryId&quot;) long inventoryId,
+            @RequestParam(&quot;quantity&quot;) int quantity,
+            @RequestParam(value = &quot;productDescription&quot;, required = false) String productDescription,
+            @RequestParam(&quot;productState&quot;) String productState,
+            HttpSession session) {
+
+<span class="fc" id="L259">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="fc bfc" id="L261" title="All 2 branches covered.">        if (acceso != null) {</span>
+
+<span class="fc" id="L263">            return acceso;</span>
+        }
+
+<span class="fc bfc" id="L266" title="All 4 branches covered.">        if (quantity &lt; 1 || quantity &gt; CANTIDAD_MAXIMA) {</span>
+
+<span class="fc" id="L268">            return invalido(&quot;La cantidad debe estar entre 1 y &quot; + CANTIDAD_MAXIMA + &quot;.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L271" title="All 4 branches covered.">        if (productDescription != null &amp;&amp; productDescription.length() &gt; DESCRIPCION_MAXIMA) {</span>
+
+<span class="fc" id="L273">            return invalido(&quot;La descripción no puede superar los &quot; + DESCRIPCION_MAXIMA + &quot; caracteres.&quot;);</span>
+        }
+
+<span class="fc bfc" id="L276" title="All 4 branches covered.">        if (!&quot;Buen estado&quot;.equals(productState) &amp;&amp; !&quot;Mal estado&quot;.equals(productState)) {</span>
+
+<span class="fc" id="L278">            return invalido(&quot;Seleccione un estado válido.&quot;);</span>
+        }
+
+        try {
+
+<span class="fc" id="L283">            nuevoModelo().modificarInventario(</span>
+<span class="fc" id="L284">                    inventoryId, usuarioSesion(session), quantity, productDescription, productState);</span>
+<span class="fc" id="L285">            return exito(&quot;Inventario modificado exitosamente&quot;);</span>
+
+<span class="fc" id="L287">        } catch (SQLException e) {</span>
+
+<span class="fc" id="L289">            return errorEscritura(&quot;No fue posible modificar el inventario.&quot;,</span>
+<span class="fc" id="L290">                    &quot;InventarioController.modificarInventario&quot;, e);</span>
+        }
+    }
+
+    // POST /inventario/api/eliminar - Desactiva el inventario (soft delete) después de confirmar en la modal.
+
+    @PostMapping(&quot;/inventario/api/eliminar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; eliminarInventario(
+            @RequestParam(&quot;inventoryId&quot;) long inventoryId,
+            HttpSession session) {
+
+<span class="fc" id="L301">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="fc bfc" id="L303" title="All 2 branches covered.">        if (acceso != null) {</span>
+
+<span class="fc" id="L305">            return acceso;</span>
+        }
+
+        try {
+
+<span class="fc" id="L310">            nuevoModelo().eliminarInventario(inventoryId, usuarioSesion(session));</span>
+<span class="fc" id="L311">            return exito(&quot;Inventario desactivado exitosamente&quot;);</span>
+
+<span class="fc" id="L313">        } catch (SQLException e) {</span>
+
+<span class="fc" id="L315">            return errorEscritura(&quot;No fue posible desactivar el inventario.&quot;,</span>
+<span class="fc" id="L316">                    &quot;InventarioController.eliminarInventario&quot;, e);</span>
+        }
+    }
+
+    // ===================================================================
+    // Apoyo
+    // ===================================================================
+
+    // Traduce cada Object[] del modelo (orden fijo de InventarioModel.leerInventario)
+    // a un objeto JSON con nombres legibles para inventario.js.
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; respuestaInventarios(ArrayList&lt;Object[]&gt; filas) {
+
+<span class="fc" id="L329">        List&lt;Map&lt;String, Object&gt;&gt; inventarios = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L331" title="All 2 branches covered.">        for (Object[] fila : filas) {</span>
+
+<span class="fc" id="L333">            Map&lt;String, Object&gt; inventario = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L334">            inventario.put(&quot;inventoryId&quot;, fila[0]);</span>
+<span class="fc" id="L335">            inventario.put(&quot;createdByUserId&quot;, fila[1]);</span>
+<span class="fc" id="L336">            inventario.put(&quot;createdByUserName&quot;, fila[2]);</span>
+<span class="fc" id="L337">            inventario.put(&quot;updatedByUserId&quot;, fila[3]);</span>
+<span class="fc" id="L338">            inventario.put(&quot;updatedByUserName&quot;, fila[4]);</span>
+<span class="fc" id="L339">            inventario.put(&quot;ambienteId&quot;, fila[5]);</span>
+<span class="fc" id="L340">            inventario.put(&quot;productId&quot;, fila[6]);</span>
+<span class="fc" id="L341">            inventario.put(&quot;productName&quot;, fila[7]);</span>
+<span class="fc" id="L342">            inventario.put(&quot;productType&quot;, fila[8]);</span>
+<span class="fc" id="L343">            inventario.put(&quot;quantity&quot;, fila[9]);</span>
+<span class="fc" id="L344">            inventario.put(&quot;productDescription&quot;, fila[10]);</span>
+<span class="fc" id="L345">            inventario.put(&quot;productState&quot;, fila[11]);</span>
+<span class="fc" id="L346">            inventario.put(&quot;createdAt&quot;, fila[12]);</span>
+<span class="fc" id="L347">            inventario.put(&quot;updatedAt&quot;, fila[13]);</span>
+<span class="fc" id="L348">            inventarios.add(inventario);</span>
+        }
+
+<span class="fc" id="L351">        return respuesta(&quot;Inventarios consultados correctamente&quot;, &quot;inventarios&quot;, inventarios);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CorreosController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">CorreosController.java</span></div><h1>CorreosController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+import java.security.SecureRandom;
+import java.sql.SQLException;
+import java.util.Base64;
+import java.util.Locale;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.errores.RegistroErrores;
+import qrdi.java.models.CorreosModel;
+
+@RestController
+
+<span class="fc" id="L23">public class CorreosController {</span>
+
+<span class="fc" id="L25">    private final SecureRandom aleatorio = new SecureRandom();</span>
+<span class="fc" id="L26">    private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder(12);</span>
+
+    @Value(&quot;${spring.datasource.url}&quot;)
+    private String url;
+    @Value(&quot;${spring.datasource.username}&quot;)
+    private String usuarioBd;
+    @Value(&quot;${spring.datasource.password:}&quot;)
+    private String claveBd;
+
+    CorreosModel nuevoModelo() {
+
+<span class="nc" id="L37">        CorreosModel modelo = new CorreosModel();</span>
+<span class="nc" id="L38">        modelo.configurarConexion(url, usuarioBd, claveBd);</span>
+<span class="nc" id="L39">        return modelo;</span>
+    }
+
+    private void limpiarRecuperacion(HttpSession session) {
+
+<span class="nc" id="L44">        session.removeAttribute(&quot;recuperacion_correo&quot;);</span>
+<span class="nc" id="L45">        session.removeAttribute(&quot;recuperacion_token&quot;);</span>
+<span class="nc" id="L46">        session.removeAttribute(&quot;recuperacion_intentos&quot;);</span>
+<span class="nc" id="L47">    }</span>
+
+    // El primer modal entrega el correo; el modelo busca al usuario, registra
+    // el código y envía el mensaje con su nombre.
+    @PostMapping(&quot;/recuperar_contrasena&quot;)
+
+    public ResponseEntity&lt;String&gt; recuperarContrasena(
+
+            @RequestParam(value = &quot;correo&quot;, required = false) String correo, HttpSession session) {
+
+<span class="nc" id="L57">        limpiarRecuperacion(session);</span>
+
+<span class="nc bnc" id="L59" title="All 6 branches missed.">        if (correo == null || correo.isBlank() || correo.trim().length() &gt; 100) {</span>
+
+<span class="nc" id="L61">            return ResponseEntity.badRequest().body(&quot;Ingrese un correo electrónico válido.&quot;);</span>
+        }
+<span class="nc" id="L63">        correo = correo.trim();</span>
+
+        try {
+
+<span class="nc" id="L67">            InternetAddress direccion = new InternetAddress(correo, true);</span>
+
+<span class="nc" id="L69">            direccion.validate();</span>
+
+<span class="nc bnc" id="L71" title="All 4 branches missed.">            if (!correo.equals(direccion.getAddress()) || !correo.contains(&quot;@&quot;)) {</span>
+
+<span class="nc" id="L73">                return ResponseEntity.badRequest().body(&quot;Ingrese un correo electrónico válido.&quot;);</span>
+            }
+
+<span class="nc" id="L76">            CorreosModel modelo = nuevoModelo();</span>
+<span class="nc" id="L77">            modelo.inicializarUsuario(correo);</span>
+
+<span class="nc" id="L79">            String[] usuario = modelo.CorrreoSolicitado();</span>
+
+<span class="nc bnc" id="L81" title="All 2 branches missed.">            if (usuario != null) {</span>
+
+<span class="nc" id="L83">                String codigo = String.format(Locale.ROOT, &quot;%06d&quot;, aleatorio.nextInt(1000000));</span>
+<span class="nc" id="L84">                modelo.insertarToken(Integer.parseInt(usuario[0]), codigo);</span>
+<span class="nc" id="L85">                modelo.EnviarCorreo(usuario[1], usuario[2], codigo);</span>
+            }
+
+<span class="nc" id="L88">            session.setAttribute(&quot;recuperacion_correo&quot;, correo);</span>
+<span class="nc" id="L89">            session.setAttribute(&quot;recuperacion_intentos&quot;, 0);</span>
+
+<span class="nc" id="L91">            return ResponseEntity.ok(&quot;Si el correo está registrado, recibirás un código de recuperación.&quot;);</span>
+
+<span class="nc" id="L93">        } catch (AddressException exception) {</span>
+
+<span class="nc" id="L95">            return ResponseEntity.badRequest().body(&quot;Ingrese un correo electrónico válido.&quot;);</span>
+
+<span class="nc" id="L97">        } catch (SQLException | IllegalStateException exception) {</span>
+
+<span class="nc" id="L99">            String id = RegistroErrores.registrar(&quot;CorreosController.recuperarContrasena&quot;, exception);</span>
+
+<span class="nc" id="L101">            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)</span>
+<span class="nc" id="L102">                    .body(RegistroErrores.mensajeUsuario(&quot;No fue posible iniciar la recuperación. Inténtelo más tarde.&quot;, id));</span>
+        }
+    }
+
+    // El token de autorización permanece en la sesión, no se envía al navegador.
+
+    @PostMapping(&quot;/recuperar_contrasena/verificar&quot;)
+
+    public ResponseEntity&lt;String&gt; verificarCodigo(
+
+            @RequestParam(value = &quot;codigo&quot;, required = false) String codigo, HttpSession session) {
+
+<span class="nc" id="L114">        String correo = (String) session.getAttribute(&quot;recuperacion_correo&quot;);</span>
+
+<span class="nc bnc" id="L116" title="All 4 branches missed.">        if (correo == null || session.getAttribute(&quot;recuperacion_token&quot;) != null) {</span>
+
+<span class="nc" id="L118">            return ResponseEntity.badRequest().body(&quot;Solicite un nuevo código de recuperación.&quot;);</span>
+        }
+<span class="nc bnc" id="L120" title="All 4 branches missed.">        if (codigo == null || !codigo.matches(&quot;[0-9]{6}&quot;)) {</span>
+
+<span class="nc" id="L122">            return ResponseEntity.badRequest().body(&quot;Ingrese un código de seis dígitos.&quot;);</span>
+        }
+        try {
+
+<span class="nc" id="L126">            byte[] bytes = new byte[32];</span>
+<span class="nc" id="L127">            aleatorio.nextBytes(bytes);</span>
+<span class="nc" id="L128">            String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);</span>
+
+<span class="nc bnc" id="L130" title="All 2 branches missed.">            if (nuevoModelo().verificarCodigo(correo, codigo, token)) {</span>
+
+<span class="nc" id="L132">                session.setAttribute(&quot;recuperacion_token&quot;, token);</span>
+<span class="nc" id="L133">                return ResponseEntity.ok(&quot;Código verificado.&quot;);</span>
+            }
+
+<span class="nc" id="L136">            Object intentosGuardados = session.getAttribute(&quot;recuperacion_intentos&quot;);</span>
+
+<span class="nc bnc" id="L138" title="All 2 branches missed.">            if (!(intentosGuardados instanceof Integer)) {</span>
+
+<span class="nc" id="L140">                return ResponseEntity.badRequest().body(&quot;Solicite un nuevo código de recuperación.&quot;);</span>
+            }
+
+<span class="nc" id="L143">            int intentos = (int) intentosGuardados + 1;</span>
+
+<span class="nc bnc" id="L145" title="All 2 branches missed.">            if (intentos &gt;= 5) {</span>
+
+<span class="nc" id="L147">                limpiarRecuperacion(session);</span>
+<span class="nc" id="L148">                return ResponseEntity.badRequest().body(&quot;Demasiados intentos. Solicite un nuevo código.&quot;);</span>
+            }
+
+<span class="nc" id="L151">            session.setAttribute(&quot;recuperacion_intentos&quot;, intentos);</span>
+
+<span class="nc" id="L153">            return ResponseEntity.badRequest().body(&quot;El código es incorrecto o ha vencido.&quot;);</span>
+
+<span class="nc" id="L155">        } catch (SQLException exception) {</span>
+
+<span class="nc" id="L157">            String id = RegistroErrores.registrar(&quot;CorreosController.verificarCodigo&quot;, exception);</span>
+<span class="nc" id="L158">            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)</span>
+<span class="nc" id="L159">                    .body(RegistroErrores.mensajeUsuario(&quot;No fue posible verificar el código. Inténtelo más tarde.&quot;, id));</span>
+        }
+    }
+
+    // El último modal envía la contraseña; el procedimiento consume el token
+    // verificado y guarda el hash compatible con el inicio de sesión.
+
+    @PostMapping(&quot;/recuperar_contrasena/cambiar&quot;)
+
+    public ResponseEntity&lt;String&gt; cambiarContrasena(
+
+        @RequestParam(value = &quot;contrasena&quot;, required = false) String contrasena, HttpSession session) {
+
+<span class="nc" id="L172">        String token = (String) session.getAttribute(&quot;recuperacion_token&quot;);</span>
+
+<span class="nc bnc" id="L174" title="All 2 branches missed.">        if (token == null) {</span>
+
+<span class="nc" id="L176">            return ResponseEntity.badRequest().body(&quot;Verifique un código de recuperación primero.&quot;);</span>
+        }
+        
+<span class="nc bnc" id="L179" title="All 6 branches missed.">        if (contrasena == null || contrasena.length() &lt; 8 || contrasena.length() &gt; 12</span>
+
+<span class="nc bnc" id="L181" title="All 4 branches missed.">                || !contrasena.matches(&quot;.*[A-Z].*&quot;) || !contrasena.matches(&quot;.*[a-z].*&quot;)</span>
+<span class="nc bnc" id="L182" title="All 4 branches missed.">                || !contrasena.matches(&quot;.*[0-9].*&quot;) || !contrasena.matches(&quot;.*[^A-Za-z0-9].*&quot;)) {</span>
+
+<span class="nc" id="L184">            return ResponseEntity.badRequest().body(</span>
+                
+<span class="nc" id="L186">                    &quot;La contraseña debe tener entre 8 y 12 caracteres, mayúscula, minúscula, número y símbolo.&quot;);</span>
+        }
+
+        try {
+            
+<span class="nc bnc" id="L191" title="All 2 branches missed.">            if (!nuevoModelo().actualizarContrasena(token, passwordEncoder.encode(contrasena))) {</span>
+<span class="nc" id="L192">                limpiarRecuperacion(session);</span>
+<span class="nc" id="L193">                return ResponseEntity.badRequest().body(&quot;La recuperación venció. Solicite un nuevo código.&quot;);</span>
+            }
+<span class="nc" id="L195">            limpiarRecuperacion(session);</span>
+<span class="nc" id="L196">            return ResponseEntity.ok(&quot;Contraseña actualizada. Ya puede iniciar sesión.&quot;);</span>
+<span class="nc" id="L197">        } catch (SQLException exception) {</span>
+<span class="nc" id="L198">            String id = RegistroErrores.registrar(&quot;CorreosController.cambiarContrasena&quot;, exception);</span>
+<span class="nc" id="L199">            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)</span>
+<span class="nc" id="L200">                    .body(RegistroErrores.mensajeUsuario(&quot;No fue posible cambiar la contraseña. Inténtelo más tarde.&quot;, id));</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

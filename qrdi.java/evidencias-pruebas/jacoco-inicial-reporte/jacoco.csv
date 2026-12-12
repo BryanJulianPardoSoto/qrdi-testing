@@ -1,0 +1,26 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+java,qrdi.java,JavaApplication,5,3,0,0,2,1,1,1,1,1
+java,qrdi.java.models,AmbientesModel,7,210,3,5,1,43,3,8,0,7
+java,qrdi.java.models,AsignarAmbienteModel,283,165,19,9,50,33,16,7,2,7
+java,qrdi.java.models,ProductosModel,108,0,2,0,19,0,5,0,4,0
+java,qrdi.java.models,Rol,15,0,0,0,6,0,3,0,3,0
+java,qrdi.java.models,ConsultaTablasModel,12,331,4,42,3,74,4,27,0,8
+java,qrdi.java.models,CorreosModel,454,0,32,0,103,0,27,0,11,0
+java,qrdi.java.models,LoginModel,265,0,22,0,73,0,22,0,11,0
+java,qrdi.java.models,CorreosModel.new Authenticator() {...},20,0,0,0,2,0,2,0,2,0
+java,qrdi.java.models,InventarioModel,327,0,10,0,57,0,20,0,15,0
+java,qrdi.java.security,LaravelSessionBridge,204,24,18,2,52,8,13,2,3,2
+java,qrdi.java.errores,RegistroErrores,30,314,9,15,5,60,9,15,0,12
+java,qrdi.java.errores,ManejoErroresApi,18,3,0,0,5,1,3,1,3,1
+java,qrdi.java.errores,RegistroErroresConfig,0,12,0,0,0,3,0,1,0,1
+java,qrdi.java.config,LaravelEnvEnvironmentPostProcessor,36,223,17,17,6,47,14,7,0,4
+java,qrdi.java.controllers,ProductosController,218,8,30,0,54,3,20,2,5,2
+java,qrdi.java.controllers,CorreosController,310,14,44,0,72,3,27,1,5,1
+java,qrdi.java.controllers,ConsultaTablasController,138,136,20,16,34,33,18,10,3,7
+java,qrdi.java.controllers,LogErroresController,0,55,0,0,0,13,0,3,0,3
+java,qrdi.java.controllers,InventarioBaseController,113,3,8,0,26,1,13,1,9,1
+java,qrdi.java.controllers,AmbientesController,69,291,10,12,18,61,11,9,1,8
+java,qrdi.java.controllers,ejemploController,5,0,0,0,2,0,2,0,2,0
+java,qrdi.java.controllers,LoginController,348,6,24,0,91,3,22,1,10,1
+java,qrdi.java.controllers,AsignacionAmbienteController,426,3,54,0,102,1,39,1,12,1
+java,qrdi.java.controllers,InventarioController,464,6,52,0,103,2,36,1,10,1

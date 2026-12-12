@@ -1,0 +1,76 @@
+/* Estilos propios de la vista de inventario.
+   Botones, tablas y alertas usan las clases y variables de dashboard_styles.css
+   (--qrdi-verde, --qrdi-verde-oscuro, --qrdi-verde-claro, .btn-success, .ambientes-table-card)
+   para que la vista se vea igual que Usuarios y Ambientes. Aquí solo va lo que no existe allá. */
+
+.inventario-subtitulo {
+  color: var(--qrdi-verde-oscuro);
+  font-weight: 700;
+}
+
+/* Un ID de inventario tiene pocos dígitos: el campo no necesita más ancho. */
+.inventario-id {
+  width: 6.5rem;
+}
+
+/* El campo de número de ambiente no necesita el ancho completo. */
+.inventario-numero {
+  width: 9rem;
+}
+
+/* Un solo verde en toda la vista (contenido y modales), relleno o con borde.
+   Bootstrap trae su propio verde para btn-outline-success; aquí se reemplaza por el del
+   proyecto (--qrdi-verde) y el hover por --qrdi-verde-oscuro. El panel lateral no se toca. */
+.admin-content .btn-success,
+.modal .btn-success {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--qrdi-verde);
+  --bs-btn-border-color: var(--qrdi-verde);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--qrdi-verde-oscuro);
+  --bs-btn-hover-border-color: var(--qrdi-verde-oscuro);
+  --bs-btn-active-bg: var(--qrdi-verde-oscuro);
+  --bs-btn-active-border-color: var(--qrdi-verde-oscuro);
+  --bs-btn-disabled-bg: var(--qrdi-verde);
+  --bs-btn-disabled-border-color: var(--qrdi-verde);
+}
+
+.admin-content .btn-outline-success,
+.modal .btn-outline-success {
+  --bs-btn-color: var(--qrdi-verde);
+  --bs-btn-border-color: var(--qrdi-verde);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--qrdi-verde);
+  --bs-btn-hover-border-color: var(--qrdi-verde);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--qrdi-verde-oscuro);
+  --bs-btn-active-border-color: var(--qrdi-verde-oscuro);
+}
+
+/* Encabezado verde oscuro de la tabla principal, igual que la tabla de Ambientes. */
+.ambientes-table-card .table thead th {
+  background-color: var(--qrdi-verde-oscuro);
+  color: #fff;
+}
+
+/* Catálogo de productos: un título por tipo (Mobiliario, Tecnología...)
+   y debajo sus columnas Nombre | Descripción | Acciones. */
+.catalogo-tabla .catalogo-tipo th {
+  background-color: var(--qrdi-verde-oscuro);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.catalogo-tabla .catalogo-columnas th {
+  background-color: var(--qrdi-verde-claro);
+  color: var(--qrdi-verde-oscuro);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Separación entre un grupo de tipo y el siguiente. */
+.catalogo-tabla .catalogo-tipo:not(:first-child) th {
+  border-top: 0.75rem solid var(--bg-color, #fff);
+}

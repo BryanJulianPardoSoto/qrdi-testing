@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asignación de Ambientes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f8f7; --surface:#ffffff; --surface-2:#f0f4f2; --text:#1b2420; --muted:#5d6b64;
+  --border:#dce4e0; --brand:#198754; --brand-soft:#e3f3ea; --brand-text:#11663e;
+  --warn:#b45309; --warn-soft:#fdf1e3; --danger:#b42318; --danger-soft:#fdecea;
+  --info:#1d4ed8; --info-soft:#e7eefc; --code-bg:#f3f5f4; --shadow:0 1px 2px rgba(16,24,20,.06),0 4px 16px rgba(16,24,20,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1412; --surface:#161d1a; --surface-2:#1c2521; --text:#e4ebe7; --muted:#9aaba3;
+    --border:#2a3630; --brand:#3ccf8a; --brand-soft:#16352a; --brand-text:#7ee2b0;
+    --warn:#f5b35c; --warn-soft:#3a2a14; --danger:#f2867c; --danger-soft:#3a1a17;
+    --info:#8fb0ff; --info-soft:#1a2440; --code-bg:#1c2521; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1412; --surface:#161d1a; --surface-2:#1c2521; --text:#e4ebe7; --muted:#9aaba3;
+  --border:#2a3630; --brand:#3ccf8a; --brand-soft:#16352a; --brand-text:#7ee2b0;
+  --warn:#f5b35c; --warn-soft:#3a2a14; --danger:#f2867c; --danger-soft:#3a1a17;
+  --info:#8fb0ff; --info-soft:#1a2440; --code-bg:#1c2521; --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Inter,system-ui,sans-serif}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--code-bg);padding:.1em .4em;border-radius:4px}
+a{color:var(--brand-text)}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1240px;margin:0 auto;gap:32px;padding:0 16px}
+nav.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:32px 0}
+nav.toc .brand{display:flex;align-items:center;gap:10px;font-weight:700;margin-bottom:24px}
+nav.toc .logo{width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px}
+nav.toc a{display:block;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--muted);font-size:14px}
+nav.toc a:hover{background:var(--surface-2);color:var(--text)}
+nav.toc .theme{margin-top:20px;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:6px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+main{padding:32px 0 80px;min-width:0}
+header.hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;box-shadow:var(--shadow);margin-bottom:28px}
+header.hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-.01em}
+header.hero p{margin:0;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.chip.brand{background:var(--brand-soft);color:var(--brand-text);border-color:transparent}
+section{margin-top:40px;scroll-margin-top:16px}
+h2{font-size:21px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+h2 .n{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+h3{font-size:16px;margin:24px 0 8px}
+.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--shadow)}
+.diagram{overflow-x:auto;text-align:center}
+.diagram .mermaid{margin:0;display:inline-block;min-width:100%}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--surface-2);font-weight:600;font-size:13px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.issue{border-left:4px solid var(--danger);}
+.issue .tag{display:inline-block;font-weight:700;font-size:12px;background:var(--danger-soft);color:var(--danger);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.issue.warn{border-left-color:var(--warn)} .issue.warn .tag{background:var(--warn-soft);color:var(--warn)}
+.issue h4{margin:0 0 6px;font-size:15px}
+.issue p{margin:6px 0 0;font-size:14px}
+.issue .fix{color:var(--brand-text)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px}
+.pill.ok{background:var(--brand-soft);color:var(--brand-text)}
+.pill.new{background:var(--info-soft);color:var(--info)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.no{background:var(--danger-soft);color:var(--danger)}
+.method{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600;padding:2px 6px;border-radius:4px}
+.get{background:var(--info-soft);color:var(--info)} .post{background:var(--brand-soft);color:var(--brand-text)}
+.callout{background:var(--brand-soft);color:var(--brand-text);border-radius:10px;padding:12px 16px;font-size:14px;margin-top:16px}
+/* Mockups */
+.mock{border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden;font-size:13px}
+.mock-cap{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.m-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.m-head b{font-size:15px}
+.m-body{padding:14px 16px}
+.m-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.btn{border-radius:6px;padding:6px 12px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--surface);color:var(--text);white-space:nowrap}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.w{border-color:var(--warn);color:var(--warn)}
+.btn.d{border-color:var(--danger);color:var(--danger)}
+.btn.dis{opacity:.45}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);padding:0 12px;background:var(--surface-2)}
+.tab{padding:10px 12px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.tab.on{color:var(--brand-text);border-bottom-color:var(--brand)}
+.badge{background:var(--danger);color:#fff;border-radius:999px;font-size:10px;padding:1px 6px;margin-left:4px}
+.mini td,.mini th{padding:6px 8px;font-size:12px}
+.diff td{background:var(--danger-soft);color:var(--danger);font-weight:600}
+.box{border:1px solid var(--border);border-radius:10px;padding:14px;display:grid;gap:8px}
+.box .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.stack{display:grid;gap:8px}
+/* Timeline */
+.phases{display:grid;gap:12px}
+.phase{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.phase .dot{width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand-text);display:grid;place-items:center;font-weight:700}
+.phase.future .dot{background:var(--surface-2);color:var(--muted)}
+.phase h4{margin:2px 0 4px;font-size:15px}
+.phase p{margin:0;font-size:14px;color:var(--muted)}
+.dep{font-size:12px;color:var(--muted);margin-top:4px}
+footer{margin-top:56px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);padding-top:16px}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr;gap:0}
+  nav.toc{position:static;height:auto;padding:20px 0 0}
+  nav.toc .links{display:flex;flex-wrap:wrap;gap:4px}
+  main{padding-top:16px}
+  header.hero{padding:20px}
+  header.hero h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Contenido">
+    <div class="brand"><span class="logo">QR</span> QRDI · Análisis</div>
+    <div class="links">
+      <a href="#actual">1. Estado actual</a>
+      <a href="#problemas">2. Problemas a corregir</a>
+      <a href="#ciclo">3. Ciclo de vida</a>
+      <a href="#bd">4. Base de datos</a>
+      <a href="#endpoints">5. Endpoints</a>
+      <a href="#pantallas">6. Pantallas</a>
+      <a href="#fases">7. Plan por fases</a>
+      <a href="#decisiones">8. Decisiones</a>
+    </div>
+    <button class="theme" id="themeBtn" type="button">Cambiar tema</button>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Asignación de ambientes a instructores</h1>
+      <p>Análisis del estado actual y propuesta para la entrega de ambientes, la revisión por recepción y la auditoría de inventario.</p>
+      <div class="chips">
+        <span class="chip brand">Propuesta para revisión</span>
+        <span class="chip">2026-11-23</span>
+        <span class="chip">Java (Spring) + Laravel</span>
+        <span class="chip">Sin cambios de código todavía</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="actual">
+      <h2><span class="n">1</span>Estado actual</h2>
+      <p class="lead">El instructor (rol 5) escanea el QR, ve el ambiente y su inventario, y acepta la asignación. Si ya tiene un ambiente asignado, el escaneo se rechaza.</p>
+      <div class="card diagram">
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor I as Instructor
+    participant V as ambiente.blade + lector.js
+    participant L as Laravel
+    participant J as Java
+    participant DB as MySQL
+    I->>V: Abre /ambiente y apunta la cámara
+    V->>L: GET /ambiente/consultar-qr?qr=...
+    L->>J: Reenvía con cookie JSESSIONID
+    J->>DB: ¿Instructor con asignación activa?
+    alt Ya tiene ambiente
+        J-->>V: 409 ya tiene un ambiente asignado
+    else No tiene
+        J->>DB: CLASSROOMS + QRCODE (STATE=1)
+        J->>DB: INVENTORIES del ambiente
+        J-->>V: 200 ambiente + inventario
+        V->>I: Modal ¿Ver información? y tabla bajo el lector
+        I->>V: Aceptar asignación
+        V->>L: POST /ambiente/asignar (classroomId)
+        L->>J: Reenvía
+        Note over J,DB: Transacción con FOR UPDATE e INSERT ... ON DUPLICATE KEY UPDATE
+        J-->>V: 200 Ambiente asignado
+    end
+</pre>
+      </div>
+      <h3>Archivos involucrados</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Capa</th><th>Archivo</th></tr></thead>
+        <tbody>
+          <tr><td>Vista</td><td><code>qrdi.php/resources/views/ambiente.blade.php</code></td></tr>
+          <tr><td>JS del lector</td><td><code>qrdi.php/public/js/ambientes/lector.js</code></td></tr>
+          <tr><td>Proxy Laravel → Java</td><td><code>qrdi.php/app/Http/Controllers/AmbientesController.php</code></td></tr>
+          <tr><td>Rutas</td><td><code>qrdi.php/routes/web.php</code> (grupo <code>permiso:ambientes.escanear</code>)</td></tr>
+          <tr><td>Controlador Java</td><td><code>qrdi.java/.../controllers/AmbientesController.java</code></td></tr>
+          <tr><td>Modelo Java</td><td><code>qrdi.java/.../models/AmbientesModel.java</code></td></tr>
+          <tr><td>Permisos</td><td><code>qrdi.php/config/permisos.php</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 2 -->
+    <section id="problemas">
+      <h2><span class="n">2</span>Problemas a corregir antes de avanzar</h2>
+      <p class="lead">Tres afectan la lógica o la seguridad y uno la organización del repositorio.</p>
+      <div class="grid c2">
+        <div class="card issue">
+          <span class="tag">A · Lógica</span>
+          <h4>Un ambiente puede quedar asignado a dos instructores</h4>
+          <p>Solo se valida que el instructor no tenga otro ambiente, no que el ambiente esté libre (<code>AmbientesModel.java:162-177</code>).</p>
+          <p class="fix">→ Revisar, dentro de la misma transacción, que no haya otra asignación activa para ese <code>Classroom_ID</code>.</p>
+        </div>
+        <div class="card issue">
+          <span class="tag">B · Datos</span>
+          <h4>El historial se sobrescribe</h4>
+          <p><code>UNIQUE (User_ID, Classroom_ID)</code> junto con <code>ON DUPLICATE KEY UPDATE</code> reutiliza la misma fila cada vez. La auditoría de cierre necesita una fila por cada uso.</p>
+          <p class="fix">→ Eliminar el índice único.</p>
+        </div>
+        <div class="card issue">
+          <span class="tag">C · Seguridad</span>
+          <h4>El ID del ambiente llega desde el navegador</h4>
+          <p><code>/ambiente/asignar</code> no comprueba que el <code>classroomId</code> corresponda al QR escaneado. Se puede asignar un ambiente sin estar en él.</p>
+          <p class="fix">→ Enviar el código <code>qr</code> y resolver el ambiente en Java.</p>
+        </div>
+        <div class="card issue warn">
+          <span class="tag">D · Organización</span>
+          <h4>Dos carpetas de scripts SQL</h4>
+          <p>Existen <code>qrdi.java/Scripts_BD/</code> y <code>sql/</code> al mismo tiempo.</p>
+          <p class="fix">→ Acordar una sola carpeta antes de crear la migración nueva.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="ciclo">
+      <h2><span class="n">3</span>Ciclo de vida propuesto</h2>
+      <p class="lead">Una asignación pasa por tres estados. El ambiente se libera solo cuando recepción acepta la entrega.</p>
+      <div class="card diagram">
+<pre class="mermaid">
+stateDiagram-v2
+    direction LR
+    [*] --> ASSIGNED: Escanea y acepta (inventario de apertura)
+    ASSIGNED --> RETURN_PENDING: Entregar ambiente (inventario de cierre)
+    RETURN_PENDING --> COMPLETED: Recepción acepta
+    RETURN_PENDING --> ASSIGNED: Recepción rechaza con observación
+    COMPLETED --> [*]: Ambiente libre
+</pre>
+      </div>
+      <div class="tbl" style="margin-top:16px"><table>
+        <thead><tr><th>Estado</th><th>Significado</th><th>¿Ambiente bloqueado?</th><th>¿Instructor puede escanear otro?</th></tr></thead>
+        <tbody>
+          <tr><td><code>assigned</code></td><td>En clase</td><td><span class="pill no">Sí</span></td><td><span class="pill no">No</span></td></tr>
+          <tr><td><code>return_pending</code></td><td>Entrega en revisión por recepción</td><td><span class="pill no">Sí</span></td><td><span class="pill no">No</span></td></tr>
+          <tr><td><code>completed</code></td><td>Entrega aceptada</td><td><span class="pill ok">No</span></td><td><span class="pill ok">Sí</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout"><b>Recomendación:</b> mantener el ambiente y el instructor bloqueados hasta que recepción acepte. Así un rechazo devuelve la asignación al mismo instructor sin conflictos.</div>
+    </section>
+
+    <!-- 4 -->
+    <section id="bd">
+      <h2><span class="n">4</span>Cambios en la base de datos</h2>
+      <p class="lead">Se modifica la tabla de asignaciones y se agrega una tabla para las fotos de inventario de apertura y cierre.</p>
+      <div class="card diagram">
+<pre class="mermaid">
+erDiagram
+    USERS ||--o{ INSTRUCTOR_CLASSROOM_ASSIGNMENTS : "instructor / recepción"
+    CLASSROOMS ||--o{ INSTRUCTOR_CLASSROOM_ASSIGNMENTS : "se asigna"
+    INSTRUCTOR_CLASSROOM_ASSIGNMENTS ||--o{ ASSIGNMENT_INVENTORY_CHECKS : "apertura y cierre"
+    INVENTORIES ||--o{ ASSIGNMENT_INVENTORY_CHECKS : "artículo"
+    INSTRUCTOR_CLASSROOM_ASSIGNMENTS {
+        int Assignment_ID PK
+        smallint User_ID FK
+        smallint Classroom_ID FK
+        bool Is_Active
+        enum Assignment_Status
+        datetime Assigned_At "nuevo"
+        datetime Return_Requested_At "nuevo"
+        datetime Completed_At "nuevo"
+        smallint Received_By_User_ID FK "nuevo"
+        varchar Return_Observation "nuevo"
+    }
+    ASSIGNMENT_INVENTORY_CHECKS {
+        int Check_ID PK
+        int Assignment_ID FK
+        bigint Inventory_ID FK
+        enum Check_Type "apertura o cierre"
+        int Expected_Quantity
+        int Reported_Quantity
+        enum Reported_State
+        varchar Observation
+        timestamp Created_At
+    }
+</pre>
+      </div>
+      <div class="grid c2" style="margin-top:16px">
+        <div class="card">
+          <h3 style="margin-top:0">INSTRUCTOR_CLASSROOM_ASSIGNMENTS <span class="pill warn">modificar</span></h3>
+          <ul style="margin:0;padding-left:18px;font-size:14px">
+            <li>Eliminar <code>UNIQUE unique_instructor_classroom</code> (problema B).</li>
+            <li><code>Assignment_Status</code>: <code>pending | assigned | return_pending | completed</code>.</li>
+            <li>Agregar fechas, <code>Received_By_User_ID</code> y <code>Return_Observation</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">ASSIGNMENT_INVENTORY_CHECKS <span class="pill new">nueva</span></h3>
+          <ul style="margin:0;padding-left:18px;font-size:14px">
+            <li><b>Apertura:</b> se guarda automáticamente al aceptar la asignación.</li>
+            <li><b>Cierre:</b> lo llena el instructor al entregar.</li>
+            <li>Con las dos fotos se puede comparar aunque el inventario cambie mientras el ambiente está en uso.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Procedimientos almacenados · carpeta <code>asignacion_ambientes/</code></h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Procedimiento</th><th>Uso</th></tr></thead>
+        <tbody>
+          <tr><td><code>ASIGNACION_REGISTRAR</code></td><td>Crea la asignación y la foto de apertura en una sola transacción (incluye A y C).</td></tr>
+          <tr><td><code>ASIGNACION_CONSULTAR_ACTIVA</code></td><td>Asignación activa del instructor, con su estado e inventario.</td></tr>
+          <tr><td><code>ASIGNACION_SOLICITAR_ENTREGA</code></td><td>Pasa a <code>return_pending</code> y registra el inventario de cierre.</td></tr>
+          <tr><td><code>ASIGNACION_LISTAR</code></td><td>Listado para recepción, filtrado por estado.</td></tr>
+          <tr><td><code>ASIGNACION_ACEPTAR_ENTREGA</code></td><td>Pasa a <code>completed</code>, <code>Is_Active = 0</code> y registra quién recibió.</td></tr>
+          <tr><td><code>ASIGNACION_RECHAZAR_ENTREGA</code></td><td>Vuelve a <code>assigned</code> con la observación de recepción.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <!-- 5 -->
+    <section id="endpoints">
+      <h2><span class="n">5</span>Endpoints</h2>
+      <p class="lead">Se implementan en Java y se consumen a través del proxy de Laravel, igual que los actuales.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Rol</th><th>Ruta</th><th>Estado</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>Instructor</td><td><span class="method get">GET</span> <code>/ambiente/consultar-qr</code></td><td><span class="pill ok">Existe</span></td><td>Agregar la validación A.</td></tr>
+          <tr><td>Instructor</td><td><span class="method post">POST</span> <code>/ambiente/asignar</code></td><td><span class="pill ok">Existe</span></td><td>Recibir <code>qr</code> en lugar de <code>classroomId</code> (C).</td></tr>
+          <tr><td>Instructor</td><td><span class="method get">GET</span> <code>/ambiente/mi-asignacion</code></td><td><span class="pill new">Nuevo</span></td><td>Se llama al cargar la vista para decidir qué pestaña mostrar.</td></tr>
+          <tr><td>Instructor</td><td><span class="method post">POST</span> <code>/ambiente/entregar</code></td><td><span class="pill new">Nuevo</span></td><td><code>{ items: [{ inventoryId, cantidad, estado, observacion }], observacion }</code></td></tr>
+          <tr><td>Recepción</td><td><span class="method get">GET</span> <code>/recepcion/asignaciones?estado=</code></td><td><span class="pill new">Nuevo</span></td><td><code>assigned</code> (en uso) o <code>return_pending</code> (por revisar).</td></tr>
+          <tr><td>Recepción</td><td><span class="method get">GET</span> <code>/recepcion/asignaciones/{id}</code></td><td><span class="pill new">Nuevo</span></td><td>Detalle con la comparación apertura vs cierre.</td></tr>
+          <tr><td>Recepción</td><td><span class="method post">POST</span> <code>/recepcion/asignaciones/{id}/aceptar</code></td><td><span class="pill new">Nuevo</span></td><td>Acepta la entrega.</td></tr>
+          <tr><td>Recepción</td><td><span class="method post">POST</span> <code>/recepcion/asignaciones/{id}/rechazar</code></td><td><span class="pill new">Nuevo</span></td><td><code>{ observacion }</code></td></tr>
+        </tbody>
+      </table></div>
+      <h3>Permisos nuevos en <code>config/permisos.php</code></h3>
+      <div class="card mono" style="white-space:pre;overflow-x:auto">'ambientes.entregar'  => [5],     // Instructor
+'ambientes.asignados' => [1, 4],  // Administrador, Recepción</div>
+    </section>
+
+    <!-- 6 -->
+    <section id="pantallas">
+      <h2><span class="n">6</span>Pantallas</h2>
+      <p class="lead">Bocetos de referencia con el estilo Bootstrap verde actual. No son diseño final.</p>
+
+      <div class="grid c2">
+        <div>
+          <p class="mock-cap">6.1 · Modal al escanear (reemplaza la tabla bajo el lector)</p>
+          <div class="mock">
+            <div class="m-head"><b>🏫 Ambiente 204</b><span class="pill ok">● Disponible</span></div>
+            <div class="m-body stack">
+              <div style="color:var(--muted)">Capacidad 30 · Obs: Proyector nuevo</div>
+              <b>Inventario (12)</b>
+              <table class="mini">
+                <thead><tr><th>Artículo</th><th>Cant.</th><th>Estado</th></tr></thead>
+                <tbody>
+                  <tr><td>Silla</td><td>30</td><td>Buen estado</td></tr>
+                  <tr><td>Mesa</td><td>15</td><td>Buen estado</td></tr>
+                  <tr><td>Proyector</td><td>1</td><td>Buen estado</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="m-foot"><span class="btn">Cancelar</span><span class="btn p">✓ Aceptar asignación</span></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="mock-cap">6.2 · Vista del instructor con pestañas</p>
+          <div class="mock">
+            <div class="tabs"><span class="tab">Escanear QR</span><span class="tab on">Mi ambiente ●</span></div>
+            <div class="m-body">
+              <div class="box">
+                <div class="row"><b style="font-size:15px">Ambiente 204</b><span class="pill ok">● En clase</span></div>
+                <div style="color:var(--muted)">Desde 07:02 · 12 artículos</div>
+                <div class="row" style="justify-content:flex-start">
+                  <span class="btn">Ver inventario</span>
+                  <span class="btn w dis" title="Módulo futuro">⚠ Reportar novedad</span>
+                  <span class="btn p">⇥ Entregar ambiente</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tbl" style="margin-top:12px"><table class="mini">
+            <thead><tr><th>Al cargar la vista</th><th>Resultado</th></tr></thead>
+            <tbody>
+              <tr><td>Sin asignación</td><td>Pestaña "Escanear QR" con la cámara encendida</td></tr>
+              <tr><td><code>assigned</code></td><td>Pestaña "Mi ambiente"; la cámara no se enciende</td></tr>
+              <tr><td><code>return_pending</code></td><td>"Entrega en revisión por recepción", sin botones</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+
+        <div>
+          <p class="mock-cap">6.3 · Modal "Entregar ambiente" (inventario de cierre)</p>
+          <div class="mock">
+            <div class="m-head"><b>Entregar ambiente 204</b></div>
+            <div class="m-body stack">
+              <table class="mini">
+                <thead><tr><th>Artículo</th><th>Esperado</th><th>Real</th><th>Estado</th><th>Obs.</th></tr></thead>
+                <tbody>
+                  <tr><td>Silla</td><td>30</td><td><span class="btn">29</span></td><td>Mal estado</td><td>1 rota</td></tr>
+                  <tr><td>Proyector</td><td>1</td><td><span class="btn">1</span></td><td>Buen estado</td><td>—</td></tr>
+                </tbody>
+              </table>
+              <div style="color:var(--muted)">Observación general…</div>
+            </div>
+            <div class="m-foot"><span class="btn">Cancelar</span><span class="btn p">Enviar entrega</span></div>
+          </div>
+        </div>
+
+        <div>
+          <p class="mock-cap">6.4 · Recepción: "Ambientes asignados" (botón nuevo en el panel izquierdo)</p>
+          <div class="mock">
+            <div class="tabs"><span class="tab">En uso</span><span class="tab on">Entregas por revisar <span class="badge">3</span></span></div>
+            <div class="m-body">
+              <table class="mini">
+                <thead><tr><th>Ambiente</th><th>Instructor</th><th>Desde</th><th>Entregado</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>204</td><td>Ana Gómez</td><td>07:02</td><td>12:58</td><td><span class="btn">Ver</span></td></tr>
+                  <tr><td>310</td><td>Luis Rojas</td><td>08:15</td><td>13:05</td><td><span class="btn">Ver</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mock-cap" style="margin-top:20px">6.5 · Recepción: modal "Revisar entrega" (las diferencias se resaltan)</p>
+      <div class="mock">
+        <div class="m-head"><b>Revisar entrega · Ambiente 204</b><span class="pill warn">return_pending</span></div>
+        <div class="m-body stack">
+          <div class="tbl"><table class="mini">
+            <thead><tr><th>Artículo</th><th>Apertura</th><th>Cierre</th><th>Estado</th><th>Observación</th></tr></thead>
+            <tbody>
+              <tr class="diff"><td>Silla</td><td>30</td><td>29</td><td>Mal estado</td><td>1 rota</td></tr>
+              <tr><td>Mesa</td><td>15</td><td>15</td><td>Buen estado</td><td>—</td></tr>
+              <tr><td>Proyector</td><td>1</td><td>1</td><td>Buen estado</td><td>—</td></tr>
+            </tbody>
+          </table></div>
+          <div style="color:var(--muted)">Observación del instructor: “Se reportó la silla dañada en clase.”</div>
+        </div>
+        <div class="m-foot"><span class="btn d">Rechazar con observación</span><span class="btn p">✓ Aceptar entrega</span></div>
+      </div>
+
+      <h3>Flujo completo</h3>
+      <div class="card diagram">
+<pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor I as Instructor
+    participant S as Sistema
+    actor R as Recepción
+    I->>S: Escanea QR y ve el modal del ambiente
+    I->>S: Acepta asignación
+    S->>S: assigned + foto de APERTURA
+    S-->>I: Pestaña Mi ambiente
+    Note over I: Clase en curso (futuro: reportar novedades)
+    I->>S: Entregar ambiente + inventario de CIERRE
+    S->>S: return_pending
+    S-->>R: Aparece en Entregas por revisar
+    R->>S: Compara apertura vs cierre
+    alt Acepta
+        R->>S: Aceptar entrega
+        S->>S: completed, Is_Active = 0
+        S-->>I: Puede escanear otro ambiente
+    else Rechaza
+        R->>S: Rechazar con observación
+        S->>S: Vuelve a assigned
+        S-->>I: Ve la observación y vuelve a entregar
+    end
+</pre>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section id="fases">
+      <h2><span class="n">7</span>Plan de trabajo por fases</h2>
+      <p class="lead">Cada fase se puede entregar y probar por separado.</p>
+      <div class="card phases">
+        <div class="phase"><div class="dot">0</div><div><h4>Base</h4><p>Correcciones A, B y C. Migración <code>004</code> con los cambios de tablas. Procedimientos de <code>asignacion_ambientes/</code>.</p><div class="dep">Depende de: decisión sobre la carpeta de scripts</div></div></div>
+        <div class="phase"><div class="dot">1</div><div><h4>Modal de escaneo</h4><p>Modal nuevo con ambiente, inventario y "Aceptar asignación". Solo frontend.</p><div class="dep">Sin dependencias</div></div></div>
+        <div class="phase"><div class="dot">2</div><div><h4>Pestañas del instructor</h4><p><code>GET /ambiente/mi-asignacion</code> y pestañas "Escanear QR" / "Mi ambiente".</p><div class="dep">Depende de: fase 0</div></div></div>
+        <div class="phase"><div class="dot">3</div><div><h4>Entrega con inventario de cierre</h4><p><code>POST /ambiente/entregar</code> y su modal.</p><div class="dep">Depende de: fases 0 y 2</div></div></div>
+        <div class="phase"><div class="dot">4</div><div><h4>Recepción</h4><p>Permiso, botón en el panel izquierdo, vista, listado, aceptar y rechazar.</p><div class="dep">Depende de: fases 0 y 3</div></div></div>
+        <div class="phase future"><div class="dot">5</div><div><h4>Reportar novedades (futuro)</h4><p>Puede reutilizar la tabla <code>REPORTS</code> agregando <code>Assignment_ID</code>.</p><div class="dep">Depende de: fase 2</div></div></div>
+      </div>
+      <p style="font-size:14px;color:var(--muted)">En cada fase se amplían los tests existentes: <code>AmbientesModelTest</code>, <code>AmbientesControllerTest</code> (Java) y <code>AmbienteRutaTest</code> (Laravel).</p>
+    </section>
+
+    <!-- 8 -->
+    <section id="decisiones">
+      <h2><span class="n">8</span>Decisiones pendientes</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>#</th><th>Pregunta</th><th>Recomendación</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>¿Recepción puede corregir las cantidades al recibir, o solo aceptar o rechazar?</td><td>Solo aceptar o rechazar con observación. Las correcciones se hacen desde el módulo de inventario.</td></tr>
+          <tr><td>2</td><td>¿Qué carpeta de scripts SQL queda como oficial: <code>sql/</code> o <code>qrdi.java/Scripts_BD/</code>?</td><td>Una sola, compartida por Java y Laravel, porque ambos usan la misma base.</td></tr>
+          <tr><td>3</td><td>¿El ambiente y el instructor siguen bloqueados mientras la entrega está en revisión?</td><td>Sí, hasta que recepción acepte.</td></tr>
+          <tr><td>4</td><td>¿El administrador también ve "Ambientes asignados"?</td><td>Sí: <code>'ambientes.asignados' =&gt; [1, 4]</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <footer>QRDI · Análisis de asignación de ambientes · Versión en Markdown: <code>docs/analisis_asignacion_ambientes.md</code></footer>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('themeBtn');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  var sources = [];
+  document.querySelectorAll('.mermaid').forEach(function (el) { sources.push(el.textContent); });
+  function render() {
+    if (!window.mermaid) return;
+    var dark = isDark();
+    mermaid.initialize({
+      startOnLoad: false, securityLevel: 'strict', theme: 'base',
+      themeVariables: dark ? {
+        primaryColor: '#16352a', primaryTextColor: '#e4ebe7', primaryBorderColor: '#3ccf8a',
+        lineColor: '#9aaba3', secondaryColor: '#1c2521', tertiaryColor: '#161d1a',
+        actorBkg: '#16352a', actorBorder: '#3ccf8a', actorTextColor: '#e4ebe7',
+        noteBkgColor: '#3a2a14', noteTextColor: '#f5b35c', noteBorderColor: '#f5b35c',
+        signalColor: '#e4ebe7', signalTextColor: '#e4ebe7', labelTextColor: '#e4ebe7',
+        fontFamily: 'Inter, system-ui, sans-serif'
+      } : {
+        primaryColor: '#e3f3ea', primaryTextColor: '#1b2420', primaryBorderColor: '#198754',
+        lineColor: '#5d6b64', secondaryColor: '#f0f4f2', tertiaryColor: '#ffffff',
+        actorBkg: '#e3f3ea', actorBorder: '#198754', actorTextColor: '#1b2420',
+        noteBkgColor: '#fdf1e3', noteTextColor: '#b45309', noteBorderColor: '#b45309',
+        fontFamily: 'Inter, system-ui, sans-serif'
+      }
+    });
+    var nodes = document.querySelectorAll('.mermaid');
+    nodes.forEach(function (el, i) { el.removeAttribute('data-processed'); el.textContent = sources[i]; });
+    mermaid.run({ nodes: nodes }).catch(function (e) { console.error(e); });
+  }
+  btn.addEventListener('click', function () {
+    root.setAttribute('data-theme', isDark() ? 'light' : 'dark');
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

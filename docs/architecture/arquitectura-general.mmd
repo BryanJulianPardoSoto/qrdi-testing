@@ -1,0 +1,137 @@
+flowchart TB
+%% =====================================================================
+%% QRDI - Arquitectura general (C4: nivel Contenedores con componentes
+%% principales). Generado a partir del codigo de qrdi.php y qrdi.java.
+%% Explicacion completa: arquitectura-general.md
+%%
+%% Convenciones de flechas:
+%%   -->   solicitud iniciada por el origen
+%%   -.->  respuesta / redireccion hacia el navegador / lectura de archivo
+%%   ==>   comunicacion servidor a servidor (Laravel <-> Spring Boot)
+%%   -.-   asociacion sin flujo verificado
+%% Nodos con borde punteado rojo = pendiente de verificacion.
+%% =====================================================================
+
+    %% ---------------- Capa de presentacion ----------------
+    subgraph PRES["Capa de presentacion"]
+        direction LR
+        USR(["Usuario<br/>Roles: 1 Administrador · 2 Coordinacion Admin<br/>3 Coordinador · 4 Recepcion · 5 Instructor"])
+        NAV["Navegador web<br/>HTML + JavaScript fetch()<br/>cookies: laravel-session · JSESSIONID"]
+        APACHE["Apache :80 hacia Java :8080<br/>solo mencionado en comentario de web.php<br/>PENDIENTE DE VERIFICACION"]
+        USR --> NAV
+    end
+
+    %% ---------------- Contenedor Laravel ----------------
+    subgraph LAR["qrdi.php · Laravel 12 · puerto 8000"]
+        direction TB
+        L_MW["Middleware<br/>VerificarSesionn (session user_id)<br/>VerificarPermiso (config/permisos.php)"]
+        L_DASH["Dashboard<br/>/admin_dashboard · /instructor<br/>Blade: dashboard_admin · dashboard_instructor"]
+        L_USR["Gestion de usuarios<br/>UsuariosController + UsuariosModel<br/>Blade: usuarios"]
+        L_AMB["Gestion de ambientes<br/>AmbientesController + AmbientesModel<br/>InventarioController + InventarioModel<br/>Blade: ambientes_admin"]
+        L_ASG["Asignacion de ambientes (proxy)<br/>AmbientesController *_java<br/>Blade: ambiente · ambientes_asignados"]
+        L_SOP["Soportes<br/>SoporteController + SoporteModel<br/>Blade: soporte · soportes_admin · respuesta_soporte"]
+        L_PUB["Paginas publicas<br/>/soporte · /preguntas · /crear_soporte"]
+        L_SES["Sesion<br/>IngresoController<br/>/cerrar-sesion · /_puente/sesion · /_puente/cerrar"]
+        L_RED["Redirecciones a Java<br/>/ · /consulta-tablas · /inventario"]
+        L_LOG[("storage/logs/errores.log<br/>App/Support/RegistroErrores")]
+        L_ENV[("qrdi.php/.env<br/>BD · QRDI_BRIDGE_TOKEN · QRDI_JAVA_URL")]
+        L_MW --> L_DASH
+        L_MW --> L_USR
+        L_MW --> L_AMB
+        L_MW --> L_ASG
+        L_MW --> L_SOP
+        L_MW --> L_RED
+    end
+
+    %% ---------------- Contenedor Spring Boot ----------------
+    subgraph JAV["qrdi.java · Spring Boot · puerto 8080"]
+        direction TB
+        J_AUTH["Autenticacion<br/>LoginController + LoginModel<br/>Thymeleaf: ingreso.html"]
+        J_BRIDGE["LaravelSessionBridge<br/>java.net.http.HttpClient<br/>header X-QRDI-TOKEN"]
+        J_REC["Recuperar contrasena<br/>CorreosController + CorreosModel"]
+        J_ASG["Asignacion de ambientes<br/>AmbientesController · AsignacionAmbienteController<br/>AmbientesModel · AsignarAmbienteModel"]
+        J_INV["Inventario<br/>InventarioController · ProductosController<br/>InventarioModel · ProductosModel<br/>Thymeleaf: inventario.html"]
+        J_REP["Consulta de tablas y reportes<br/>ConsultaTablasController + ConsultaTablasModel<br/>Thymeleaf: consultaTablasGeneral.html<br/>reportes.js exporta Excel en el navegador"]
+        J_LOGV["Visor de errores<br/>LogErroresController<br/>Thymeleaf: logErrores.html<br/>sin verificacion de sesion"]
+        J_CFG["LaravelEnvEnvironmentPostProcessor<br/>lee qrdi.php/.env (BD, APP_KEY)"]
+        J_LOG[("logs/errores.log<br/>errores/RegistroErrores")]
+        J_AUTH --> J_BRIDGE
+    end
+
+    %% ---------------- Persistencia ----------------
+    subgraph DBS["MySQL · localhost:3306 · base qrdi"]
+        direction LR
+        DB_PROC["Procedimientos almacenados<br/>Login: VALIDACION_USUARIOS · CONSULTAR_ROL · SELECCION_ROL · REVISION_USUARIOS · AGREGAR_ADMIN<br/>Recuperacion: RECOVER_PASSWORD_SEARCH_USER · INSERTAR_TOKEN · VERIFICAR_CODIGO · ACTUALIZAR_CONTRASENA<br/>Ambientes: AMBIENTE_CONSULTAR_QR · AMBIENTE_TIENE_ASIGNACION · AMBIENTE_CONSULTAR_INVENTARIO<br/>Asignacion: ASIGNACION_REGISTRAR · ASIGNACION_CONSULTAR_ACTIVA · ASIGNACION_TERMINAR · ASIGNACION_LISTAR · ASIGNACION_ACEPTAR_ENTREGA<br/>Inventario: INVENTORY_CONSULTAR · _ESPE · _AMBIENTE · _PRODUCTO · INVENTORY_REGISTRAR · _ACTUALIZAR · _ELIMINAR<br/>Productos: PRODUCTS_CONSULTAR · PRODUCTS_REGISTRAR · PRODUCTS_ACTUALIZAR"]
+        DB_TAB[("Tablas<br/>USERS · ROLES · USER_ROLES<br/>CLASSROOMS · QRCODE · INSTRUCTOR_CLASSROOM_ASSIGNMENTS<br/>PRODUCTS · INVENTORIES · SUPPORT · RECOVER_PASSWORD")]
+        DB_PROC --> DB_TAB
+    end
+
+    SMTP["Gmail SMTP<br/>smtp.gmail.com:587"]
+
+    %% ---------------- Conexiones: navegador ----------------
+    NAV -->|"1 · GET / , POST /inicio_sesion , /inicio_sesion/rol"| J_AUTH
+    J_AUTH -.->|"4 · JSON role · login.js redirige a :8000/admin_dashboard o /instructor"| NAV
+    NAV -->|"5 · HTTP :8000 con cookie laravel-session"| L_MW
+    NAV -->|"HTTP :8000 sin sesion"| L_PUB
+    L_RED -.->|"302 hacia :8080"| NAV
+    NAV -->|"HTTP :8080 con cookie JSESSIONID"| J_INV
+    NAV -->|"HTTP :8080 con cookie JSESSIONID"| J_REP
+    NAV -->|"HTTP :8080 /logerrores"| J_LOGV
+    NAV -->|"POST /recuperar_contrasena*"| J_REC
+    NAV -->|"POST /cerrar-sesion desde Blade"| L_SES
+    NAV -.- APACHE
+
+    %% ---------------- Conexiones: Laravel <-> Spring Boot ----------------
+    J_BRIDGE ==>|"2 · POST /_puente/sesion (token) · 3 · devuelve Set-Cookie laravel-session"| L_SES
+    J_BRIDGE ==>|"POST /_puente/cerrar al cerrar sesion en Java"| L_SES
+    L_ASG ==>|"Http facade reenvia cookie JSESSIONID: /ambiente/consultar-qr · asignar · mi-asignacion · terminar · asignaciones"| J_ASG
+
+    %% ---------------- Conexiones: persistencia ----------------
+    L_DASH -->|"Query Builder USERS · ROLES"| DB_TAB
+    L_USR -->|"Query Builder USERS · USER_ROLES"| DB_TAB
+    L_AMB -->|"Query Builder CLASSROOMS · QRCODE"| DB_TAB
+    L_AMB -->|"CALL PRODUCTS_CONSULTAR · INVENTORY_REGISTRAR"| DB_PROC
+    L_SOP -->|"Query Builder SUPPORT · USERS"| DB_TAB
+    L_PUB -->|"insert SUPPORT"| DB_TAB
+    J_AUTH -->|"JDBC CALL"| DB_PROC
+    J_REC -->|"JDBC CALL"| DB_PROC
+    J_ASG -->|"JDBC CALL"| DB_PROC
+    J_INV -->|"JDBC CALL"| DB_PROC
+    J_REP -->|"JDBC SHOW COLUMNS + SELECT dinamico sobre tablas permitidas"| DB_TAB
+    J_REC -->|"SMTP STARTTLS"| SMTP
+
+    %% ---------------- Registro de errores (archivos) ----------------
+    L_AMB -.->|"RegistroErrores escribe"| L_LOG
+    J_ASG -.->|"RegistroErrores escribe"| J_LOG
+    J_LOGV -.->|"lee archivo"| L_LOG
+    J_LOGV -.->|"lee archivo"| J_LOG
+    J_CFG -.->|"lee archivo"| L_ENV
+
+    %% ---------------- Leyenda ----------------
+    subgraph LEY["Leyenda"]
+        direction LR
+        K1["Laravel / PHP"]
+        K2["Spring Boot / Java"]
+        K3["MySQL"]
+        K4["Presentacion / externo"]
+        K5["Pendiente de verificacion"]
+    end
+
+    %% ---------------- Estilos ----------------
+    classDef laravel fill:#FDECEA,stroke:#E5533D,color:#5A1A10,stroke-width:1.5px
+    classDef java fill:#E8F5E9,stroke:#2E7D32,color:#143D17,stroke-width:1.5px
+    classDef mysql fill:#E3F2FD,stroke:#00758F,color:#0B3550,stroke-width:1.5px
+    classDef pres fill:#F3F4F6,stroke:#6B7280,color:#1F2937,stroke-width:1.5px
+    classDef pend fill:#FFFFFF,stroke:#B91C1C,color:#7F1D1D,stroke-width:1.5px,stroke-dasharray:5 4
+
+    class L_MW,L_DASH,L_USR,L_AMB,L_ASG,L_SOP,L_PUB,L_SES,L_RED,L_LOG,L_ENV,K1 laravel
+    class J_AUTH,J_BRIDGE,J_REC,J_ASG,J_INV,J_REP,J_LOGV,J_CFG,J_LOG,K2 java
+    class DB_PROC,DB_TAB,K3 mysql
+    class USR,NAV,SMTP,K4 pres
+    class APACHE,K5 pend
+
+    style LAR fill:#FFF7F5,stroke:#E5533D,stroke-width:2px
+    style JAV fill:#F5FBF5,stroke:#2E7D32,stroke-width:2px
+    style DBS fill:#F4F9FE,stroke:#00758F,stroke-width:2px
+    style PRES fill:#FAFAFA,stroke:#9CA3AF,stroke-width:1px
+    style LEY fill:#FFFFFF,stroke:#D1D5DB,stroke-width:1px

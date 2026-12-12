@@ -1,0 +1,148 @@
+/*Estilo global para Errores */
+:root {
+    --input-focus: #2b7e1f;
+    --font-color: #323232;
+    --font-color-sub: #666666;
+    --bg-color: #ffffff;
+    --main-color: #2b7e1f;
+    --hover-color: #226318;
+}
+
+/* Estilos para la página de error 404 */
+body,
+body.error_404 {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background:
+        radial-gradient(circle at center, rgba(43, 126, 31, 0.18) 0%, rgba(8, 18, 12, 0.95) 70%),
+        linear-gradient(
+            rgba(10, 25, 20, 0.90),
+            rgba(15, 45, 35, 0.92),
+            rgba(8, 20, 30, 0.90)
+        ),
+        url("https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=3450&q=80");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--font-color);
+    animation: fondo 40s ease-in-out infinite alternate;
+}
+
+/* Animación */
+@keyframes fondo {
+    0% {
+        background-position: center center;
+        background-size: 100% auto;
+    }
+    100% {
+        background-position: center 20%;
+        background-size: 110% auto;
+    }
+}
+
+.error-card {
+    background: var(--bg-color);
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Estilo y ajuste para la imagen */
+.error404,
+.error503 {
+    max-width: 100%;
+    height: auto;
+    max-height: 180px;
+    object-fit: contain;
+    margin-bottom: 24px;
+    border-radius: 8px;
+}
+
+h1 {
+    color: var(--main-color); 
+    font-weight: 800;
+    font-size: clamp(2.5rem, 5vw, 52px); /* Responsivo fluido */
+    margin-bottom: 8px;
+    letter-spacing: -1px;
+}
+
+h2 {
+    color: var(--font-color);
+    font-size: clamp(1.1rem, 2.5vw, 20px); /* Responsivo fluido */
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+p {
+    color: var(--font-color-sub);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 28px;
+}
+
+.btn-custom {
+    display: inline-block;
+    padding: 12px 28px;
+    background-color: var(--main-color); 
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: none;
+    border-radius: 8px;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(43, 126, 31, 0.25);
+}
+
+.btn-custom:hover {
+    background-color: var(--hover-color);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(43, 126, 31, 0.35);
+}
+
+/* Estilos para la página de error 503 */
+body.error_503 {
+    background:
+        radial-gradient(circle at center, rgba(43, 126, 31, 0.18) 0%, rgba(8, 18, 12, 0.95) 70%),
+        linear-gradient(
+            rgba(10, 25, 20, 0.90),
+            rgba(15, 45, 35, 0.92),
+            rgba(8, 20, 30, 0.90)
+        ),
+        url("https://images.unsplash.com/photo-1465146633011-14f8e0781093?auto=format&fit=crop&w=3450&q=80");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    animation: fondo 40s ease-in-out infinite alternate;
+}
+
+body.error_503 h1 {
+    color: var(--main-color);
+}
+
+body.error_503 .btn-custom {
+    background-color: var(--main-color);
+    box-shadow: 0 4px 12px rgba(43, 126, 31, 0.25);
+}
+
+body.error_503 .btn-custom:hover {
+    background-color: var(--hover-color);
+    box-shadow: 0 6px 18px rgba(43, 126, 31, 0.35);
+}
+
+/* Solución para dispositivos móviles con background-attachment: fixed */
+@media (max-width: 768px) {
+    body, body.error_404, body.error_503 {
+        background-attachment: scroll;
+    }
+}
+
+/* Movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+    body, body.error_404, body.error_503 {
+        animation: none;
+    }
+}

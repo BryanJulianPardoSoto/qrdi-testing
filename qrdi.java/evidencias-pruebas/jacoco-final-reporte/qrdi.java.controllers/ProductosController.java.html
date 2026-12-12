@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductosController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.controllers</a> &gt; <span class="el_source">ProductosController.java</span></div><h1>ProductosController.java</h1><pre class="source lang-java linenums">package qrdi.java.controllers;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.servlet.http.HttpSession;
+import qrdi.java.models.ProductosModel;
+
+// Controlador del catálogo de productos (modal &quot;Catálogo de productos&quot; de la vista de inventario).
+// Hereda de InventarioBaseController la conexión, la validación de sesión y las respuestas JSON.
+// Rutas: /inventario/api/productos/...
+
+@Controller
+<span class="fc" id="L23">public class ProductosController extends InventarioBaseController {</span>
+
+    // Tipos de producto permitidos por la lógica de negocio. Se envían a inventario.js para
+    // llenar el select del catálogo y se validan al guardar un producto.
+    // Para agregar un tipo nuevo basta con añadirlo aquí.
+
+<span class="fc" id="L29">    static final List&lt;String&gt; TIPOS_PRODUCTO = List.of(&quot;Mobiliario&quot;, &quot;Tecnología&quot;);</span>
+
+    // Límites de la tabla PRODUCTS.
+
+    private static final int NOMBRE_MAXIMO = 50;
+<span class="fc" id="L34">    private static final int DESCRIPCION_MAXIMA = 80;</span>
+
+    // Crea el modelo del catálogo configurado para esta solicitud HTTP.
+
+    private ProductosModel nuevoModelo() {
+
+<span class="nc" id="L40">        return configurar(new ProductosModel());</span>
+    }
+
+    // GET /inventario/api/productos - Catálogo completo y tipos permitidos.
+    // inventario.js lo usa en la modal del catálogo, en el filtro por producto y en el filtro por tipo.
+
+    @GetMapping(&quot;/inventario/api/productos&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; consultarProductos(HttpSession session) {
+
+<span class="nc" id="L49">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L53">            return acceso;</span>
+        }
+
+        try {
+
+<span class="nc" id="L58">            ArrayList&lt;Map&lt;String, Object&gt;&gt; productos = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L60" title="All 2 branches missed.">            for (Object[] producto : nuevoModelo().consultarProductos()) {</span>
+
+<span class="nc" id="L62">                Map&lt;String, Object&gt; productoJson = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L63">                productoJson.put(&quot;productId&quot;, producto[0]);</span>
+<span class="nc" id="L64">                productoJson.put(&quot;productName&quot;, producto[1]);</span>
+<span class="nc" id="L65">                productoJson.put(&quot;productType&quot;, producto[2]);</span>
+<span class="nc" id="L66">                productoJson.put(&quot;productDescription&quot;, producto[3]);</span>
+<span class="nc" id="L67">                productoJson.put(&quot;pairGroup&quot;, producto[4]);</span>
+<span class="nc" id="L68">                productos.add(productoJson);</span>
+            }
+
+<span class="nc" id="L71">            return ResponseEntity.ok(Map.of(</span>
+<span class="nc" id="L72">                    &quot;success&quot;, true,</span>
+<span class="nc" id="L73">                    &quot;message&quot;, &quot;Productos consultados correctamente&quot;,</span>
+<span class="nc" id="L74">                    &quot;productos&quot;, productos,</span>
+<span class="nc" id="L75">                    &quot;tipos&quot;, TIPOS_PRODUCTO));</span>
+
+<span class="nc" id="L77">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L79">            return errorInterno(&quot;No fue posible consultar los productos.&quot;,</span>
+<span class="nc" id="L80">                    &quot;ProductosController.consultarProductos&quot;, e);</span>
+        }
+    }
+
+    // POST /inventario/api/productos/registrar - Agrega un producto al catálogo.
+
+    @PostMapping(&quot;/inventario/api/productos/registrar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; registrarProducto(
+            @RequestParam(value = &quot;productName&quot;, required = false) String productName,
+            @RequestParam(value = &quot;productType&quot;, required = false) String productType,
+            @RequestParam(value = &quot;productDescription&quot;, required = false) String productDescription,
+            HttpSession session) {
+
+<span class="nc" id="L93">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L97">            return acceso;</span>
+        }
+
+<span class="nc" id="L100">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion =</span>
+<span class="nc" id="L101">                validarProducto(productName, productType, productDescription);</span>
+
+<span class="nc bnc" id="L103" title="All 2 branches missed.">        if (validacion != null) {</span>
+
+<span class="nc" id="L105">            return validacion;</span>
+        }
+
+        try {
+
+<span class="nc" id="L110">            nuevoModelo().registrarProducto(productName.trim(), productType.trim(), productDescription);</span>
+<span class="nc" id="L111">            return exito(&quot;Producto agregado al catálogo&quot;);</span>
+
+<span class="nc" id="L113">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L115">            return errorEscritura(&quot;No fue posible agregar el producto.&quot;,</span>
+<span class="nc" id="L116">                    &quot;ProductosController.registrarProducto&quot;, e);</span>
+        }
+    }
+
+    // POST /inventario/api/productos/actualizar - Modifica nombre, tipo y descripción de un producto.
+
+    @PostMapping(&quot;/inventario/api/productos/actualizar&quot;)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; modificarProducto(
+            @RequestParam(value = &quot;productId&quot;, required = false) Long productId,
+            @RequestParam(value = &quot;productName&quot;, required = false) String productName,
+            @RequestParam(value = &quot;productType&quot;, required = false) String productType,
+            @RequestParam(value = &quot;productDescription&quot;, required = false) String productDescription,
+            HttpSession session) {
+
+<span class="nc" id="L130">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; acceso = validarAdministrador(session);</span>
+
+<span class="nc bnc" id="L132" title="All 2 branches missed.">        if (acceso != null) {</span>
+
+<span class="nc" id="L134">            return acceso;</span>
+        }
+
+<span class="nc bnc" id="L137" title="All 4 branches missed.">        if (productId == null || productId &lt; 1) {</span>
+
+<span class="nc" id="L139">            return invalido(&quot;Seleccione un producto válido.&quot;);</span>
+        }
+
+<span class="nc" id="L142">        ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validacion =</span>
+<span class="nc" id="L143">                validarProducto(productName, productType, productDescription);</span>
+
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        if (validacion != null) {</span>
+
+<span class="nc" id="L147">            return validacion;</span>
+        }
+
+        try {
+
+<span class="nc" id="L152">            nuevoModelo().modificarProducto(productId, productName.trim(), productType.trim(), productDescription);</span>
+<span class="nc" id="L153">            return exito(&quot;Producto actualizado&quot;);</span>
+
+<span class="nc" id="L155">        } catch (SQLException e) {</span>
+
+<span class="nc" id="L157">            return errorEscritura(&quot;No fue posible actualizar el producto.&quot;,</span>
+<span class="nc" id="L158">                    &quot;ProductosController.modificarProducto&quot;, e);</span>
+        }
+    }
+
+    // Aplica los límites de la tabla PRODUCTS y la lista TIPOS_PRODUCTO para responder
+    // un mensaje claro antes de que MySQL rechace o recorte el valor. Retorna null si todo es válido.
+
+    private ResponseEntity&lt;Map&lt;String, Object&gt;&gt; validarProducto(
+            String productName, String productType, String productDescription) {
+
+<span class="nc bnc" id="L168" title="All 6 branches missed.">        if (productName == null || productName.isBlank() || productName.trim().length() &gt; NOMBRE_MAXIMO) {</span>
+
+<span class="nc" id="L170">            return invalido(&quot;El nombre es obligatorio y puede tener hasta &quot; + NOMBRE_MAXIMO + &quot; caracteres.&quot;);</span>
+        }
+
+<span class="nc bnc" id="L173" title="All 4 branches missed.">        if (productType == null || !TIPOS_PRODUCTO.contains(productType.trim())) {</span>
+
+<span class="nc" id="L175">            return invalido(&quot;Seleccione un tipo de producto válido.&quot;);</span>
+        }
+
+<span class="nc bnc" id="L178" title="All 4 branches missed.">        if (productDescription != null &amp;&amp; productDescription.length() &gt; DESCRIPCION_MAXIMA) {</span>
+
+<span class="nc" id="L180">            return invalido(&quot;La descripción no puede superar los &quot; + DESCRIPCION_MAXIMA + &quot; caracteres.&quot;);</span>
+        }
+
+<span class="nc" id="L183">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

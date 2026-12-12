@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>InventarioModel.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">java</a> &gt; <a href="index.source.html" class="el_package">qrdi.java.models</a> &gt; <span class="el_source">InventarioModel.java</span></div><h1>InventarioModel.java</h1><pre class="source lang-java linenums">package qrdi.java.models;
+
+import java.sql.CallableStatement;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+// Gestiona el inventario por ambiente (tabla INVENTORIES) con los procedimientos INVENTORY_*.
+// También tiene la conexión y los métodos de apoyo (protected) que reutiliza ProductosModel,
+// que hereda de esta clase (extends) porque el catálogo es parte del módulo de inventario.
+// El registro de inventario NO está aquí: lo hace Laravel (InventarioController.php).
+//
+// Los métodos no atrapan SQLException: la lanzan (throws) para que el controlador decida
+// qué mensaje y qué código HTTP responder.
+
+<span class="nc" id="L19">public class InventarioModel {</span>
+
+    private String url;
+    private String usuarioBd;
+    private String claveBd;
+
+    // ===================================================================
+    // Conexión (la hereda ProductosModel)
+    // ===================================================================
+
+    // Recibe desde el controlador los datos de conexión de application.properties.
+
+    public void configurarConexion(String url, String usuarioBd, String claveBd) {
+
+<span class="nc" id="L33">        this.url = url;</span>
+<span class="nc" id="L34">        this.usuarioBd = usuarioBd;</span>
+<span class="nc" id="L35">        this.claveBd = claveBd;</span>
+<span class="nc" id="L36">    }</span>
+
+    // Abre una conexión nueva con los parámetros configurados.
+    // protected: la usan esta clase y ProductosModel, pero no los controladores.
+
+    protected Connection conectar() throws SQLException {
+
+<span class="nc" id="L43">        return DriverManager.getConnection(url, usuarioBd, claveBd);</span>
+    }
+
+    // ===================================================================
+    // Consultas (executeQuery: los procedimientos devuelven filas)
+    // ===================================================================
+
+    // Todos los inventarios activos, del más reciente al más antiguo.
+
+    public ArrayList&lt;Object[]&gt; consultarInventario() throws SQLException {
+
+<span class="nc" id="L54">        return consultarInventarios(&quot;{CALL INVENTORY_CONSULTAR()}&quot;);</span>
+    }
+
+    // Un inventario por su ID. La lista queda vacía si no existe o está desactivado.
+
+    public ArrayList&lt;Object[]&gt; consultarInventarioEspecifico(long inventoryId) throws SQLException {
+
+<span class="nc" id="L61">        return consultarInventarios(&quot;{CALL INVENTORY_CONSULTAR_ESPE(?)}&quot;, inventoryId);</span>
+    }
+
+    // Los productos activos de un ambiente (Classroom_ID).
+
+    public ArrayList&lt;Object[]&gt; consultarInventarioPorAmbiente(int ambienteId) throws SQLException {
+
+<span class="nc" id="L68">        return consultarInventarios(&quot;{CALL INVENTORY_CONSULTAR_AMBIENTE(?)}&quot;, ambienteId);</span>
+    }
+
+    // Los ambientes en los que está registrado un producto del catálogo.
+
+    public ArrayList&lt;Object[]&gt; consultarInventarioPorProducto(long productId) throws SQLException {
+
+<span class="nc" id="L75">        return consultarInventarios(&quot;{CALL INVENTORY_CONSULTAR_PRODUCTO(?)}&quot;, productId);</span>
+    }
+
+    // Ambientes (ID y número) para la lista de sugerencias del campo &quot;N° de ambiente&quot;.
+
+    public ArrayList&lt;Object[]&gt; consultarAmbientes() throws SQLException {
+
+<span class="nc" id="L82">        ArrayList&lt;Object[]&gt; ambientes = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L83">        String sql = &quot;SELECT Classroom_ID, Classroom_Number FROM CLASSROOMS ORDER BY Classroom_Number&quot;;</span>
+
+<span class="nc" id="L85">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L86">                PreparedStatement sentencia = conexion.prepareStatement(sql);</span>
+<span class="nc" id="L87">                ResultSet datos = sentencia.executeQuery()) {</span>
+
+<span class="nc bnc" id="L89" title="All 2 branches missed.">            while (datos.next()) {</span>
+
+<span class="nc" id="L91">                ambientes.add(new Object[] {</span>
+<span class="nc" id="L92">                        datos.getInt(&quot;Classroom_ID&quot;),</span>
+<span class="nc" id="L93">                        datos.getInt(&quot;Classroom_Number&quot;)</span>
+                });
+            }
+        }
+
+<span class="nc" id="L98">        return ambientes;</span>
+    }
+
+    // ===================================================================
+    // Escrituras (executeUpdate: los procedimientos no devuelven filas)
+    // ===================================================================
+
+    // Actualiza cantidad, descripción y estado. El ambiente y el producto no se cambian.
+    // INVENTORY_ACTUALIZAR también iguala la cantidad de la pareja (Portátil/Cargador)
+    // y lanza SQLSTATE 45000 si el inventario no existe o fue eliminado.
+
+    public void modificarInventario(long inventoryId, int editorId, int quantity,
+            String productDescription, String productState) throws SQLException {
+
+<span class="nc" id="L112">        ejecutar(&quot;{CALL INVENTORY_ACTUALIZAR(?,?,?,?,?)}&quot;,</span>
+<span class="nc" id="L113">                inventoryId, editorId, quantity, textoONull(productDescription), productState);</span>
+<span class="nc" id="L114">    }</span>
+
+    // Desactivación lógica (Is_Active = FALSE): la fila no se borra de la base de datos.
+    // Lanza SQLSTATE 45000 si el inventario no existe o ya fue eliminado.
+
+    public void eliminarInventario(long inventoryId, int editorId) throws SQLException {
+
+<span class="nc" id="L121">        ejecutar(&quot;{CALL INVENTORY_ELIMINAR(?,?)}&quot;, inventoryId, editorId);</span>
+<span class="nc" id="L122">    }</span>
+
+    // ===================================================================
+    // Apoyo (ejecutar, asignarParametros y textoONull los hereda ProductosModel)
+    // ===================================================================
+
+    // Ejecuta un procedimiento que solo modifica datos (INSERT/UPDATE), por eso usa executeUpdate.
+
+    protected void ejecutar(String llamada, Object... parametros) throws SQLException {
+
+<span class="nc" id="L132">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L133">                CallableStatement sentencia = conexion.prepareCall(llamada)) {</span>
+
+<span class="nc" id="L135">            asignarParametros(sentencia, parametros);</span>
+<span class="nc" id="L136">            sentencia.executeUpdate();</span>
+        }
+<span class="nc" id="L138">    }</span>
+
+    // Asigna los parámetros en orden: el primero al ?1, el segundo al ?2, etc.
+    // setObject acepta int, long o String. Usar ? en vez de concatenar texto evita la inyección SQL.
+
+    protected void asignarParametros(CallableStatement sentencia, Object... parametros) throws SQLException {
+
+<span class="nc bnc" id="L145" title="All 2 branches missed.">        for (int i = 0; i &lt; parametros.length; i++) {</span>
+
+<span class="nc" id="L147">            sentencia.setObject(i + 1, parametros[i]);</span>
+        }
+<span class="nc" id="L149">    }</span>
+
+    // Una descripción vacía se guarda como NULL y no como texto en blanco.
+
+    protected String textoONull(String texto) {
+
+<span class="nc bnc" id="L155" title="All 4 branches missed.">        return texto == null || texto.isBlank() ? null : texto;</span>
+    }
+
+    // Ejecuta un procedimiento de consulta de inventario y convierte cada fila con leerInventario().
+
+    private ArrayList&lt;Object[]&gt; consultarInventarios(String llamada, Object... parametros) throws SQLException {
+
+<span class="nc" id="L162">        ArrayList&lt;Object[]&gt; resultados = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L164">        try (Connection conexion = conectar();</span>
+<span class="nc" id="L165">                CallableStatement sentencia = conexion.prepareCall(llamada)) {</span>
+
+<span class="nc" id="L167">            asignarParametros(sentencia, parametros);</span>
+
+<span class="nc" id="L169">            try (ResultSet datos = sentencia.executeQuery()) {</span>
+
+                // next() avanza a la siguiente fila; devuelve false cuando ya no quedan.
+
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                while (datos.next()) {</span>
+
+<span class="nc" id="L175">                    resultados.add(leerInventario(datos));</span>
+                }
+            }
+        }
+
+<span class="nc" id="L180">        return resultados;</span>
+    }
+
+    // Convierte una fila de los procedimientos INVENTORY_CONSULTAR* en un arreglo de 14 posiciones.
+    // Los nombres deben coincidir con las columnas y alias del SELECT del procedimiento.
+    // El orden lo lee InventarioController.respuestaInventarios(); si se cambia aquí, hay que cambiarlo allá.
+
+    private Object[] leerInventario(ResultSet datos) throws SQLException {
+
+<span class="nc" id="L189">        return new Object[] {</span>
+<span class="nc" id="L190">                datos.getLong(&quot;Inventory_ID&quot;),            // 0</span>
+<span class="nc" id="L191">                datos.getInt(&quot;User_ID&quot;),                  // 1  creador</span>
+<span class="nc" id="L192">                datos.getString(&quot;Created_By_User_Name&quot;),  // 2</span>
+<span class="nc" id="L193">                datos.getObject(&quot;Updated_By_User_ID&quot;),    // 3  getObject: puede ser NULL (getInt daría 0)</span>
+<span class="nc" id="L194">                datos.getString(&quot;Updated_By_User_Name&quot;),  // 4</span>
+<span class="nc" id="L195">                datos.getInt(&quot;Classroom_ID&quot;),             // 5</span>
+<span class="nc" id="L196">                datos.getLong(&quot;Product_ID&quot;),              // 6</span>
+<span class="nc" id="L197">                datos.getString(&quot;Product_Name&quot;),          // 7</span>
+<span class="nc" id="L198">                datos.getString(&quot;Product_Type&quot;),          // 8</span>
+<span class="nc" id="L199">                datos.getInt(&quot;Quantity&quot;),                 // 9</span>
+<span class="nc" id="L200">                datos.getString(&quot;Product_Description&quot;),   // 10</span>
+<span class="nc" id="L201">                datos.getString(&quot;Product_State&quot;),         // 11</span>
+<span class="nc" id="L202">                datos.getString(&quot;Created_At&quot;),            // 12</span>
+<span class="nc" id="L203">                datos.getString(&quot;Updated_At&quot;)             // 13</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

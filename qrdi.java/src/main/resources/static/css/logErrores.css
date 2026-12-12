@@ -1,0 +1,584 @@
+/* Vista /logerrores — usa los colores QRDI definidos en dashboard_styles.css */
+
+.log-errores-page {
+    --log-java: var(--qrdi-verde);
+    --log-java-bg: var(--qrdi-verde-claro);
+    --log-laravel: #b54708;
+    --log-laravel-bg: #fdf0e6;
+    --log-linea: #e4ece8;
+}
+
+.log-main {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.log-dev-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: var(--qrdi-verde-claro);
+    color: var(--qrdi-verde-oscuro);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+/* ---------- Encabezado ---------- */
+
+.log-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.5rem 1.75rem;
+    border-radius: 1rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 100% 0, rgba(255, 255, 255, .14), transparent 45%),
+        linear-gradient(135deg, var(--qrdi-verde-oscuro), var(--qrdi-verde));
+    box-shadow: 0 .75rem 2rem rgba(34, 99, 24, .18);
+}
+
+.log-hero-eyebrow {
+    display: block;
+    margin-bottom: .3rem;
+    color: rgba(255, 255, 255, .8);
+    font-size: .73rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.log-hero-title {
+    margin: 0 0 .25rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.log-hero-sub {
+    color: rgba(255, 255, 255, .85);
+}
+
+.log-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.log-switch .form-check-input {
+    cursor: pointer;
+    border-color: rgba(255, 255, 255, .6);
+    background-color: rgba(255, 255, 255, .25);
+}
+
+.log-switch .form-check-input:checked {
+    border-color: #fff;
+    background-color: #fff;
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23226318'/%3e%3c/svg%3e");
+}
+
+.log-switch .form-check-input:focus {
+    box-shadow: 0 0 0 .2rem rgba(255, 255, 255, .3);
+}
+
+.log-switch .form-check-label {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.log-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: var(--qrdi-verde-oscuro);
+    font-weight: 600;
+}
+
+.log-refresh.is-loading .bi {
+    animation: log-girar .8s linear infinite;
+}
+
+.log-updated {
+    color: rgba(255, 255, 255, .85);
+    font-size: .8rem;
+}
+
+.log-updated::before {
+    display: inline-block;
+    width: .5rem;
+    height: .5rem;
+    margin-right: .4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .5);
+    content: "";
+}
+
+.log-updated.is-live::before {
+    background: #a6f4a0;
+    animation: log-pulso 1.6s ease-out infinite;
+}
+
+/* ---------- Indicadores ---------- */
+
+.log-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.log-stat {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid var(--log-linea);
+    border-radius: .9rem;
+    background: #fff;
+    color: var(--qrdi-gris);
+    text-align: left;
+    box-shadow: 0 .125rem .5rem rgba(20, 54, 39, .05);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+button.log-stat {
+    cursor: pointer;
+}
+
+button.log-stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1.25rem rgba(20, 54, 39, .1);
+}
+
+button.log-stat:focus-visible {
+    outline: 0;
+    box-shadow: 0 0 0 .2rem rgba(43, 126, 31, .25);
+}
+
+.log-stat.is-active {
+    border-color: var(--qrdi-verde);
+    box-shadow: inset 0 0 0 1px var(--qrdi-verde), 0 .5rem 1.25rem rgba(20, 54, 39, .08);
+}
+
+.log-stat-icon {
+    display: grid;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: .75rem;
+    background: var(--qrdi-verde-claro);
+    color: var(--qrdi-verde-oscuro);
+    font-size: 1.25rem;
+}
+
+.log-stat-laravel .log-stat-icon {
+    background: var(--log-laravel-bg);
+    color: var(--log-laravel);
+}
+
+.log-stat-static .log-stat-icon {
+    background: #eef2f6;
+    color: #475467;
+}
+
+.log-stat-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.log-stat-label {
+    color: var(--qrdi-gris-sub);
+    font-size: .78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.log-stat-value {
+    color: var(--qrdi-gris);
+    font-size: 1.6rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Filtros ---------- */
+
+.log-toolbar-card,
+.log-table-card {
+    border-radius: .9rem;
+    overflow: hidden;
+}
+
+.log-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: .85rem;
+}
+
+.log-search {
+    position: relative;
+    flex: 1 1 320px;
+}
+
+.log-search .bi-search {
+    position: absolute;
+    top: 50%;
+    left: .9rem;
+    color: var(--qrdi-gris-sub);
+    transform: translateY(-50%);
+}
+
+.log-search .form-control {
+    min-height: 42px;
+    padding-left: 2.4rem;
+    padding-right: 2.4rem;
+}
+
+.log-search kbd {
+    position: absolute;
+    top: 50%;
+    right: .75rem;
+    padding: .1rem .45rem;
+    border: 1px solid var(--qrdi-borde);
+    border-radius: .3rem;
+    background: #f8fafc;
+    color: var(--qrdi-gris-sub);
+    font-size: .75rem;
+    transform: translateY(-50%);
+}
+
+.log-select {
+    flex: 0 1 200px;
+    min-height: 42px;
+}
+
+.log-toolbar .form-control,
+.log-toolbar .form-select {
+    border-color: #cfd4d8;
+    border-radius: .55rem;
+    background-color: #f8f9fa;
+}
+
+.log-toolbar .form-control:focus,
+.log-toolbar .form-select:focus {
+    border-color: var(--qrdi-verde);
+    background-color: #fff;
+    box-shadow: 0 0 0 .2rem rgba(43, 126, 31, .15);
+}
+
+/* ---------- Tabla ---------- */
+
+/* En pantallas angostas la tabla se desplaza en horizontal en vez de apretar columnas. */
+.log-table {
+    min-width: 1080px;
+}
+
+.log-table-card .table-responsive {
+    scrollbar-color: var(--qrdi-verde-oscuro) #eef0f1;
+    scrollbar-width: thin;
+}
+
+.log-table thead th {
+    padding: .75rem 1rem;
+}
+
+.log-table tbody td {
+    padding: .75rem 1rem;
+    font-size: .875rem;
+    border-color: #eef1ef;
+}
+
+.log-table tbody tr.log-fila {
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+
+.log-table tbody tr.log-fila:focus-visible {
+    outline: 2px solid var(--qrdi-verde);
+    outline-offset: -2px;
+}
+
+.log-table tbody tr.log-fila.is-new {
+    animation: log-nuevo 2.5s ease-out;
+}
+
+.log-id {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .5rem;
+    border: 1px solid var(--log-linea);
+    border-radius: .4rem;
+    background: #f8fbf9;
+    color: var(--qrdi-verde-oscuro);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.log-copy {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--qrdi-gris-sub);
+    line-height: 1;
+}
+
+.log-copy:hover {
+    color: var(--qrdi-verde);
+}
+
+.log-time {
+    white-space: nowrap;
+}
+
+.log-time small {
+    display: block;
+    color: var(--qrdi-gris-sub);
+    font-size: .75rem;
+}
+
+.log-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .25rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.log-badge::before {
+    width: .45rem;
+    height: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.log-badge-java {
+    background: var(--log-java-bg);
+    color: var(--log-java);
+}
+
+.log-badge-laravel {
+    background: var(--log-laravel-bg);
+    color: var(--log-laravel);
+}
+
+.log-badge-desconocido {
+    background: #eef2f6;
+    color: #475467;
+}
+
+.log-origen,
+.log-ruta,
+.log-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+}
+
+.log-origen {
+    max-width: 240px;
+}
+
+.log-ruta {
+    max-width: 220px;
+    color: var(--qrdi-gris-sub);
+}
+
+.log-metodo {
+    margin-right: .35rem;
+    color: var(--qrdi-verde-oscuro);
+    font-weight: 700;
+}
+
+.log-sqlstate {
+    color: #b42318;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.log-mensaje {
+    max-width: 420px;
+}
+
+.log-mensaje-tipo {
+    display: block;
+    color: var(--qrdi-gris-sub);
+    font-size: .75rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.log-mensaje-texto {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
+}
+
+.log-table mark {
+    padding: 0 .1rem;
+    border-radius: .2rem;
+    background: #fff3a8;
+}
+
+.log-empty td {
+    padding: 3rem 1rem !important;
+    color: var(--qrdi-gris-sub);
+    text-align: center;
+}
+
+.log-empty .bi {
+    display: block;
+    margin-bottom: .5rem;
+    color: var(--qrdi-verde);
+    font-size: 2rem;
+}
+
+.log-skeleton td span {
+    display: block;
+    height: 1.1rem;
+    border-radius: .35rem;
+    background: linear-gradient(90deg, #eef1ef 25%, #f7f9f8 50%, #eef1ef 75%);
+    background-size: 200% 100%;
+    animation: log-brillo 1.2s ease-in-out infinite;
+}
+
+.log-pagination .page-link {
+    color: var(--qrdi-verde-oscuro);
+}
+
+.log-pagination .page-item.active .page-link {
+    border-color: var(--qrdi-verde);
+    background-color: var(--qrdi-verde);
+    color: #fff;
+}
+
+.log-pagination .page-link:focus {
+    box-shadow: 0 0 0 .2rem rgba(43, 126, 31, .2);
+}
+
+.log-files {
+    color: var(--qrdi-gris-sub);
+    font-size: .75rem;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Modal ---------- */
+
+.log-message-full {
+    overflow-wrap: anywhere;
+}
+
+.log-trace {
+    max-height: 340px;
+    padding: .85rem;
+    overflow: auto;
+    border-radius: .55rem;
+    background: #10231a;
+    color: #d6f5d0;
+    font-size: .75rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#detalle-sistema.log-badge-java {
+    background: #fff;
+    color: var(--qrdi-verde-oscuro);
+}
+
+#detalle-sistema.log-badge-laravel {
+    background: #fff;
+    color: var(--log-laravel);
+}
+
+.log-toast {
+    background: var(--qrdi-verde-oscuro);
+    color: #fff;
+}
+
+/* ---------- Animaciones ---------- */
+
+@keyframes log-girar {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes log-pulso {
+    0% { box-shadow: 0 0 0 0 rgba(166, 244, 160, .7); }
+    100% { box-shadow: 0 0 0 .5rem rgba(166, 244, 160, 0); }
+}
+
+@keyframes log-nuevo {
+    0% { background-color: #fff3a8; }
+    100% { background-color: transparent; }
+}
+
+@keyframes log-brillo {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .log-errores-page *,
+    .log-errores-page *::before {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 991.98px) {
+    .log-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .log-hero {
+        padding: 1.25rem;
+    }
+
+    .log-hero-title {
+        font-size: 1.4rem;
+    }
+
+    .log-stats {
+        gap: .6rem;
+    }
+
+    .log-stat {
+        padding: .75rem;
+        gap: .6rem;
+    }
+
+    .log-stat-icon {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: 1rem;
+    }
+
+    .log-stat-value {
+        font-size: 1.3rem;
+    }
+
+    .log-select {
+        flex: 1 1 100%;
+    }
+}
