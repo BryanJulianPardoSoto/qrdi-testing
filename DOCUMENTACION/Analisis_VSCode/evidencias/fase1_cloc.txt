@@ -1,0 +1,14 @@
+$ npx cloc app routes resources public/js public/css config database tests bootstrap/app.php usuarios_view.html  (sin vendor/node_modules)
+
+github.com/AlDanial/cloc v 1.86  T=0.30 s (312.3 files/s, 44244.4 lines/s)
+-------------------------------------------------------------------------------
+Language                     files          blank        comment           code
+-------------------------------------------------------------------------------
+PHP                             51            735            852           2891
+CSS                              7            425             36           2532
+Blade                           13            268             98           2353
+JavaScript                      21            393            124           2061
+HTML                             1             34              8            364
+-------------------------------------------------------------------------------
+SUM:                            93           1855           1118          10201
+-------------------------------------------------------------------------------

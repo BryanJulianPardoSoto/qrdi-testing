@@ -1,0 +1,13 @@
+=== DESPUES de la correccion ===
+$ php artisan config:cache
+
+ INFO Configuration cached successfully. 
+
+$ curl -X POST /_puente/sesion -H "X-QRDI-TOKEN: <token correcto>" -d user_id=1 -d rol_id=1
+{"success":true}  -> HTTP 200
+$ curl -X POST /_puente/sesion -H "X-QRDI-TOKEN: token-incorrecto"
+{"success":false,"message":"No autorizado"}  -> HTTP 403
+$ php artisan config:clear
+
+ INFO Configuration cache cleared successfully. 
+

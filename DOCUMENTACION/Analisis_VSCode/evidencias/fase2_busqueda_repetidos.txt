@@ -1,0 +1,12 @@
+$ Busqueda global (Ctrl+Shift+F equivalente): "const escaparHtml|function escaparHtml|escapeHtml ="
+public/js/ambientes/ambientes.js:1:function escaparHtml(valor) {
+public/js/login/login.js:69:    function escapeHtml(value) {
+public/js/usuarios/list.js:8:    const escaparHtml = (valor) => String(valor ?? '')
+public/js/usuarios/modal.js:23:    const escaparHtml = (valor) => String(valor ?? '')
+
+$ Busqueda global: "getHost() . ':8080'" (URL de Java repetida)
+routes/web.php:16:// Java (puerto 8080). Se usa away() con la URL absoluta del login de Java.
+routes/web.php:19:    return redirect()->away('http://localhost:8080/');
+routes/web.php:118:            $javaServiceBaseUrl = 'http://' . $currentHost . ':8080';
+routes/web.php:132:            $javaServiceBaseUrl = 'http://' . $currentHost . ':8080';
+app/Http/Controllers/AmbientesController.php:149:        $javaUrl = config('services.qrdi.java_url') ?: 'http://127.0.0.1:8080';

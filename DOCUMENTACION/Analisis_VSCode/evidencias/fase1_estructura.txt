@@ -1,0 +1,197 @@
+﻿$ tree /F /A  (se omiten vendor, node_modules, storage, public\build e img)
+[app]
++---Http
+|   +---Controllers
+|   |       AmbientesController.php
+|   |       Controller.php
+|   |       IngresoController.php
+|   |       InventarioController.php
+|   |       SoporteController.php
+|   |       UsuariosController.php
+|   |       
+|   \---Middleware
+|           VerificarPermiso.php
+|           VerificarSesionn.php
+|           
++---Models
+|       AmbientesModel.php
+|       IngresoModel.php
+|       InventarioModel.php
+|       SoporteModel.php
+|       User.php
+|       UsuariosModel.php
+|       
++---Providers
+|       AppServiceProvider.php
+|       
+\---Support
+        RegistroErrores.php
+        
+[bootstrap]
+|   app.php
+|   providers.php
+|   
+\---cache
+        .gitignore
+        packages.php
+        services.php
+        
+[config]
+    app.php
+    auth.php
+    cache.php
+    filesystems.php
+    logging.php
+    mail.php
+    permisos.php
+    queue.php
+    services.php
+    session.php
+    
+No existe ninguna subcarpeta 
+
+[database]
+|   .gitignore
+|   qrdi_simulada.sqlite
+|   
++---factories
+|       UserFactory.php
+|       
++---migrations
+|       0001_01_01_000000_create_users_table.php
+|       0001_01_01_000001_create_cache_table.php
+|       0001_01_01_000002_create_jobs_table.php
+|       2026_09_07_000000_create_sessions_table.php
+|       2026_09_13_000001_add_status_to_support_table.php
+|       2026_09_22_000000_create_roles_users_user_roles_tables.php
+|       2026_09_23_000000_create_support_table.php
+|       2026_09_23_000001_add_resolved_by_to_support_table.php
+|       2026_09_23_000002_align_support_lifecycle.php
+|       2026_09_24_000001_add_created_at_to_support_table.php
+|       
+\---seeders
+        DatabaseSeeder.php
+        
+[lang]
+\---es
+        validation.php
+        
+[public]
+|   .htaccess
+|   favicon.ico
+|   index.php
+|   robots.txt
+|   
++---build
+|   |   manifest.json
+|   |   
+|   \---assets
+|           app-D1YM97YU.css
+|           app-DMsN-rLE.js
+|           
++---css
+|       dashboard_styles.css
+|       errores.css
+|       ingreso_style.css
+|       marca_de_agua.css
+|       preguntas_styles.css
+|       soporte_styles.css
+|       
++---img
+|       
+\---js
+    +---ambientes
+    |       aceptadas.js
+    |       ambientes.js
+    |       asignados.js
+    |       inventario.js
+    |       lector.js
+    |       mi_ambiente.js
+    |       
+    +---common
+    |       loading.js
+    |       navigation.js
+    |       password.js
+    |       transiciones.js
+    |       
+    +---dashboard
+    |       admin.js
+    |       
+    +---login
+    |       login.js
+    |       
+    +---soporte
+    |       admin.js
+    |       soporte.js
+    |       
+    \---usuarios
+            list.js
+            modal.js
+            register.js
+            validators.js
+            
+[resources]
++---css
+|       app.css
+|       
++---js
+|       alerts.js
+|       app.js
+|       bootstrap.js
+|       
+\---views
+    |   ambiente.blade.php
+    |   ambientes_admin.blade.php
+    |   ambientes_asignados.blade.php
+    |   dashboard_admin.blade.php
+    |   dashboard_instructor.blade.php
+    |   ingreso.blade.php
+    |   preguntas.blade.php
+    |   respuesta_soporte.blade.php
+    |   soporte.blade.php
+    |   soportes_admin.blade.php
+    |   usuarios.blade.php
+    |   
+    \---errors
+            404.blade.php
+            503.blade.php
+            
+[routes]
+    console.php
+    web.php
+    
+No existe ninguna subcarpeta 
+
+[tests]
+|   backup.php
+|   TestCase.php
+|   
++---Feature
+|       AmbienteRutaTest.php
+|       ConsultaTablasRutaTest.php
+|       ExampleTest.php
+|       IngresoControllerTest.php
+|       InventarioRegistroTest.php
+|       UsuariosControllerTest.php
+|       ViewsSmokeTest.php
+|       
+\---Unit
+        ExampleTest.php
+        
+(raiz) .editorconfig
+(raiz) .env
+(raiz) .gitattributes
+(raiz) .gitignore
+(raiz) .phpunit.result.cache
+(raiz) AGENTS.md
+(raiz) artisan
+(raiz) composer.json
+(raiz) composer.lock
+(raiz) eslint.config.js
+(raiz) package-lock.json
+(raiz) package.json
+(raiz) phpstan.neon
+(raiz) phpunit.xml
+(raiz) README.md
+(raiz) usuarios_view.html
+(raiz) vite.config.js

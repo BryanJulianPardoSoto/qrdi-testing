@@ -1,0 +1,23 @@
+$ npx cloc --by-file (top 15 archivos más grandes)
+
+github.com/AlDanial/cloc v 1.86  T=0.29 s (313.2 files/s, 43731.9 lines/s)
+---------------------------------------------------------------------------------------------------------------------------------
+File                                                                                          blank        comment           code
+---------------------------------------------------------------------------------------------------------------------------------
+public/css/dashboard_styles.css                                                                 181              8            973
+public/css/ingreso_style.css                                                                    107             11            711
+public/css/soporte_styles.css                                                                    65              8            434
+resources/views/usuarios.blade.php                                                               43              8            425
+resources/views/ambientes_admin.blade.php                                                        26             16            334
+resources/views/soportes_admin.blade.php                                                         48             12            306
+resources/views/ambientes_asignados.blade.php                                                    37             23            266
+public/js/ambientes/ambientes.js                                                                 38              7            248
+public/js/usuarios/modal.js                                                                      41             14            245
+public/css/preguntas_styles.css                                                                  44              0            236
+resources/views/ambiente.blade.php                                                               37             25            235
+public/js/ambientes/lector.js                                                                    41             19            208
+app/Models/UsuariosModel.php                                                                     39              2            199
+tests/Feature/AmbienteRutaTest.php                                                               40              3            191
+public/js/login/login.js                                                                         37              3            182
+app/Http/Controllers/AmbientesController.php                                                     37             13            168
+resources/views/dashboard_admin.blade.php                                                        25              5            167

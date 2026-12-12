@@ -1,0 +1,69 @@
+$ vendor/bin/phpcs --standard=PSR12 --report=summary app routes
+
+PHP CODE SNIFFER REPORT SUMMARY
+--------------------------------------------------------------------------------
+FILE                                                            ERRORS  WARNINGS
+--------------------------------------------------------------------------------
+...-main\qrdi.php\app\Http\Controllers\AmbientesController.php  23      1
+...main\qrdi-main\qrdi.php\app\Http\Controllers\Controller.php  1       0
+...di-main\qrdi.php\app\Http\Controllers\IngresoController.php  9       0
+...main\qrdi.php\app\Http\Controllers\InventarioController.php  2       1
+...di-main\qrdi.php\app\Http\Controllers\SoporteController.php  9       0
+...i-main\qrdi.php\app\Http\Controllers\UsuariosController.php  14      2
+...qrdi-main\qrdi.php\app\Http\Middleware\VerificarPermiso.php  3       1
+...qrdi-main\qrdi.php\app\Http\Middleware\VerificarSesionn.php  2       0
+...\qrdi-main\qrdi-main\qrdi.php\app\Models\AmbientesModel.php  9       0
+...ds\qrdi-main\qrdi-main\qrdi.php\app\Models\IngresoModel.php  9       0
+...qrdi-main\qrdi-main\qrdi.php\app\Models\InventarioModel.php  5       0
+...ds\qrdi-main\qrdi-main\qrdi.php\app\Models\SoporteModel.php  12      0
+...\Downloads\qrdi-main\qrdi-main\qrdi.php\app\Models\User.php  1       0
+...s\qrdi-main\qrdi-main\qrdi.php\app\Models\UsuariosModel.php  20      0
+...ain\qrdi-main\qrdi.php\app\Providers\AppServiceProvider.php  6       1
+...rdi-main\qrdi-main\qrdi.php\app\Support\RegistroErrores.php  10      1
+...ENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\routes\web.php  13      14
+--------------------------------------------------------------------------------
+A TOTAL OF 148 ERRORS AND 21 WARNINGS WERE FOUND IN 17 FILES
+--------------------------------------------------------------------------------
+PHPCBF CAN FIX 104 OF THESE SNIFF VIOLATIONS AUTOMATICALLY
+--------------------------------------------------------------------------------
+
+Time: 414ms; Memory: 12MB
+
+$ vendor/bin/phpcs --standard=PSR12 --report=source app routes
+
+PHP CODE SNIFFER VIOLATION SOURCE SUMMARY
+--------------------------------------------------------------------------------
+    STANDARD  CATEGORY            SNIFF                                    COUNT
+--------------------------------------------------------------------------------
+[ ] PSR1      Methods             Camel caps method name not camel caps    44
+[x] Squiz     White space         Superfluous whitespace end line          24
+[ ] Generic   Files               Line length too long                     21
+[x] Squiz     Functions           Multi line function declaration brace o  16
+[x] PSR12     Operators           Operator spacing no space after          8
+[x] PSR12     Operators           Operator spacing no space before         8
+[x] Squiz     White space         Control structure spacing spacing after  7
+[x] PSR2      Classes             Class declaration close brace after bod  5
+[x] PSR2      Files               End file newline none found              5
+[x] PSR12     Files               File header spacing after use block      5
+[x] Squiz     White space         Control structure spacing spacing befor  4
+[x] PSR2      Methods             Function closing brace spacing before c  3
+[x] PSR12     Classes             Opening brace space found                3
+[x] PSR2      Classes             Class declaration open brace new line    2
+[x] PSR2      Files               End file newline too many                2
+[x] PSR2      Methods             Function call signature multiple argume  2
+[x] PSR12     Files               File header spacing after namespace blo  2
+[x] Generic   Functions           Function call argument spacing no space  1
+[x] PSR2      Methods             Function call signature close bracket l  1
+[x] PSR2      Methods             Function call signature indent           1
+[x] PSR2      Methods             Function call signature space before op  1
+[x] PSR12     Control structures  Control structure spacing close parenth  1
+[x] PSR12     Control structures  Control structure spacing first express  1
+[x] PSR12     Files               File header spacing after tag block      1
+[x] PSR12     Traits              Use declaration multiple import          1
+--------------------------------------------------------------------------------
+A TOTAL OF 169 SNIFF VIOLATIONS WERE FOUND IN 25 SOURCES
+--------------------------------------------------------------------------------
+PHPCBF CAN FIX THE 23 MARKED SOURCES AUTOMATICALLY (104 VIOLATIONS IN TOTAL)
+--------------------------------------------------------------------------------
+
+Time: 355ms; Memory: 12MB

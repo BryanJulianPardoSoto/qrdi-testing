@@ -1,0 +1,179 @@
+$ git show c626f0e -- app/Http/Controllers/IngresoController.php config/services.php app/Models/IngresoModel.php  (lineas con la contrasena enmascaradas)
+commit c626f0ec09f2656a511adde405497f7c751f47eb
+Author: BryanJulianPardoSoto <BryanJulianPardoSoto@users.noreply.github.com>
+Date:   Sat Dec 12 15:04:58 2026 -0500
+
+    Elimino credenciales del código y leo el token del puente desde config
+    
+    - IngresoModel: se borra el login antiguo comentado que contenía datos personales
+      y la contraseña del administrador por defecto en texto plano.
+    - IngresoController: tokenValido() usa config('services.qrdi.bridge_token') en vez
+      de env(), que devuelve null con config:cache y bloqueaba el login (HTTP 403).
+    - IngresoController: se elimina registrar_usuario(), que llamaba a un método
+      inexistente (PHPStan method.notFound) y no tenía ruta.
+    - IngresoControllerTest (omitida): datos reales reemplazados por ficticios.
+    
+    PHPStan nivel 3: de 2 errores a 0. php artisan test: sin regresiones.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/qrdi.php/app/Http/Controllers/IngresoController.php b/qrdi.php/app/Http/Controllers/IngresoController.php
+index 8d7e00f..62442cb 100644
+--- a/qrdi.php/app/Http/Controllers/IngresoController.php
++++ b/qrdi.php/app/Http/Controllers/IngresoController.php
+@@ -7,19 +7,7 @@
+ 
+ class IngresoController extends Controller{
+ 
+-    public function registrar_usuario(Request $datos_usuario){
+-    
+-        $registro = new IngresoModel($datos_usuario);
+-
+-        $resultado = $registro->registrar_usuario();
+-        $success = $resultado === 'Usuario registrado correctamente';
+-
+-        return response()->json([
+-            'success' => $success,
+-            'message' => $resultado,
+-            'redirect' => null
+-        ], $success ? 200 : 422);
+-    }
++    // El registro de usuarios lo hace UsuariosController::registrar_usuarios().
+ 
+     // -----------------------------------------------------------------------
+     // Login antiguo en PHP (ya no se usa). El login lo hace Java (Spring Boot)
+@@ -165,7 +153,7 @@ public function puenteCerrarSesion(Request $request)
+     /** Verifica el token compartido que solo Java conoce. */
+     private function tokenValido(Request $request): bool
+     {
+-        $token = env('QRDI_BRIDGE_TOKEN');
++        $token = config('services.qrdi.bridge_token');
+         return $token && hash_equals($token, (string) $request->header('X-QRDI-TOKEN'));
+     }
+ 
+diff --git a/qrdi.php/app/Models/IngresoModel.php b/qrdi.php/app/Models/IngresoModel.php
+index 465da29..06efcc1 100644
+--- a/qrdi.php/app/Models/IngresoModel.php
++++ b/qrdi.php/app/Models/IngresoModel.php
+@@ -2,12 +2,8 @@
+ 
+ namespace App\Models;
+ 
+-use App\Support\RegistroErrores;
+-use Exception;
+ use Illuminate\Database\Eloquent\Model;
+ use Illuminate\Http\Request;
+-use Illuminate\Support\Facades\DB;
+-use Illuminate\Support\Facades\Hash;
+ 
+ 
+ class IngresoModel extends Model{
+@@ -21,91 +17,8 @@ public function __construct(Request $datos_usuario){
+         $this->email = $datos_usuario->correo ?? null;
+     }
+     
+-    // -----------------------------------------------------------------------
+-    // Login antiguo en PHP (ya no se usa). El login lo hace Java (Spring Boot).
+-    // -----------------------------------------------------------------------
+-    /* public function iniciar_sesion()
+-    {
+-        try {
+-
+-            $validacion = DB::table('USERS')->get();
+-            
+-            if($validacion->isEmpty()){
+-
+-                $userId = DB::table('USERS')
+-                ->insertGetId([
+-                    'User_Name' => 'Bryan Pardo',
+-                    'ID_Number' => '**********',
+-                    'Phone_Number' => '**********',
+-                    'Email_Address' => '<correo-oculto>',
+-                    'User_Password' => Hash::make('@B*******(oculta)'),
+-                    'User_Address' => '<direccion-oculta>',
+-                    'Profession' => 'Inge',
+-                    'User_Estate' => 1,
+-                ]);
+-
+-                DB::table('USER_ROLES')->insert(['User_ID' => $userId, 'Rol_ID' => 1]);
+-
+-
+-
+-            } else {
+-
+-                $usuario = DB::table('USERS')
+-                ->select('User_ID', 'User_Password', 'User_Estate')
+-                ->where('Email_Address', $this->email)
+-                ->first();
+-
+-                if ($usuario && Hash::check($this->contraseña, $usuario->User_Password)) {
+-                    if (!$usuario->User_Estate) {
+-                        return 'Su cuenta se encuentra inactiva. Contacte al administrador.';
+-                    }
+-
+-                    $roles = DB::table('USER_ROLES as UR')
+-                        ->join('ROLES as R', 'UR.Rol_ID', '=', 'R.Rol_ID')
+-                        ->where('UR.User_ID', $usuario->User_ID)
+-                        ->select('R.Rol_ID', 'R.Rol_name')
+-                        ->orderBy('R.Rol_ID')
+-                        ->get()
+-                        ->map(fn ($rol) => (array) $rol)
+-                        ->all();
+-
+-                    if (empty($roles)) {
+-                        return 'El usuario no tiene roles asignados. Contacte al administrador.';
+-                    }
+-
+-                    return [
+-                        'User_ID' => $usuario->User_ID,
+-                        'roles' => $roles,
+-                    ];
+-                }
+-
+-                return 'Contraseña o Correo incorrectos';
+-
+-            }
+-                
+-        } catch (Exception $e) {
+-            return RegistroErrores::mensajeUsuario(__METHOD__, $e);
+-        }
+-    }
+-
+-    public function seleccionar_rol(int $userId, int $rolId)
+-    {
+-        try {
+-            $rol = DB::table('USER_ROLES as UR')
+-                ->join('ROLES as R', 'UR.Rol_ID', '=', 'R.Rol_ID')
+-                ->where('UR.User_ID', $userId)
+-                ->where('UR.Rol_ID', $rolId)
+-                ->select('R.Rol_ID', 'R.Rol_name')
+-                ->first();
+-
+-            if (!$rol) {
+-                return 'El rol seleccionado no está asignado a este usuario.';
+-            }
+-
+-            return ['Rol_ID' => $rol->Rol_ID, 'Rol_name' => $rol->Rol_name];
+-        } catch (Exception $e) {
+-            return RegistroErrores::mensajeUsuario(__METHOD__, $e);
+-        }
+-    } */
++    // El login antiguo en PHP (iniciar_sesion / seleccionar_rol) se eliminó: el login
++    // lo hace Java (Spring Boot). Ese código creaba un administrador con datos
++    // personales y contraseña escritos en el código; queda solo en el historial de Git.
+ 
+ }
+diff --git a/qrdi.php/config/services.php b/qrdi.php/config/services.php
+index 3a13305..1ac5885 100644
+--- a/qrdi.php/config/services.php
++++ b/qrdi.php/config/services.php
+@@ -37,6 +37,9 @@
+ 
+     'qrdi' => [
+         'java_url' => env('QRDI_JAVA_URL'),
++        // Token compartido del puente de sesión Java -> Laravel. Se lee aquí (y no con
++        // env() en el controlador) para que siga funcionando con `php artisan config:cache`.
++        'bridge_token' => env('QRDI_BRIDGE_TOKEN'),
+     ],
+ 
+ ];

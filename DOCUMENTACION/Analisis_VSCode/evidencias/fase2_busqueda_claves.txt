@@ -1,0 +1,28 @@
+$ grep -rniE "password|secret|api_key|token|mysql_connect|Hash::make\(.@" qrdi.php (excluye vendor, node_modules, storage, .env)
+qrdi.php/app/Http/Controllers/IngresoController.php:168:        $token = env('QRDI_BRIDGE_TOKEN');
+qrdi.php/app/Models/IngresoModel.php:41:                    'User_Password' => Hash::make('@B*******(oculta)'),
+qrdi.php/app/Models/User.php:46:            'password' => 'hashed',
+qrdi.php/bootstrap/app.php:27:        // protegida por su propio token (QRDI_BRIDGE_TOKEN), no por CSRF.
+qrdi.php/bootstrap/cache/services.php:193:    'auth.password' => 'Illuminate\\Auth\\Passwords\\PasswordResetServiceProvider',
+qrdi.php/database/factories/UserFactory.php:31:            'password' => static::$password ??= Hash::make('password'),
+qrdi.php/routes/web.php:37:// Solo acepta llamadas internas que traigan el token compartido QRDI_BRIDGE_TOKEN.
+qrdi.php/tests/Feature/IngresoControllerTest.php:76:            'User_Password' => Hash::make('Clave@123'),
+qrdi.php/tests/Feature/IngresoControllerTest.php:99:            'User_Password' => Hash::make('Clave@123'),
+qrdi.php/tests/Feature/IngresoControllerTest.php:123:            'User_Password' => Hash::make('Clave@123'),
+qrdi.php/tests/Feature/IngresoControllerTest.php:172:            'User_Password' => Hash::make('Clave@123'),
+qrdi.java/src/main/java/qrdi/java/config/LaravelEnvEnvironmentPostProcessor.java:65:        props.put("spring.datasource.password", dotEnv.getOrDefault("DB_PASSWORD", "0000"));
+qrdi.java/src/main/java/qrdi/java/config/LaravelEnvEnvironmentPostProcessor.java:71:        String bridgeToken = dotEnv.get("QRDI_BRIDGE_TOKEN");
+qrdi.java/src/main/java/qrdi/java/controllers/AmbientesController.java:32:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/controllers/AsignacionAmbienteController.java:41:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/controllers/ConsultaTablasController.java:32:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/controllers/CorreosController.java:32:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/controllers/InventarioBaseController.java:34:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/controllers/LoginController.java:53: *      (protegido con QRDI_BRIDGE_TOKEN) crear la sesión con user_id y
+qrdi.java/src/main/java/qrdi/java/controllers/LoginController.java:77:    @Value("${spring.datasource.password:}")
+qrdi.java/src/main/java/qrdi/java/security/LaravelSessionBridge.java:27: * QRDI_BRIDGE_TOKEN (definido en qrdi.php/.env), que solo Java conoce.
+qrdi.java/src/main/java/qrdi/java/security/LaravelSessionBridge.java:39:    // Token compartido que solo Java conoce (QRDI_BRIDGE_TOKEN en qrdi.php/.env)
+qrdi.java/src/main/java/qrdi/java/security/LaravelSessionBridge.java:55:                    + "Define QRDI_BRIDGE_TOKEN en qrdi.php/.env");
+qrdi.java/src/main/java/qrdi/java/security/LaravelSessionBridge.java:84:                        + "Revisa QRDI_BRIDGE_TOKEN en qrdi.php/.env y qrdi.laravel.url ({}).",
+qrdi.java/src/main/resources/application.properties:18:spring.datasource.password=
+qrdi.java/src/main/resources/application.properties:33:#                             QRDI_BRIDGE_TOKEN de qrdi.php/.env
+qrdi.java/src/main/resources/application.properties:36:qrdi.laravel.bridge-token=${QRDI_BRIDGE_TOKEN:}

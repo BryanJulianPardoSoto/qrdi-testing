@@ -1,0 +1,60 @@
+$ npx eslint public/js resources/js
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\ambientes\ambientes.js
+   32:1   warning  Function 'filaAmbiente' has a complexity of 11. Maximum allowed is 10  complexity
+   77:47  warning  Arrow function has too many lines (185). Maximum allowed is 60         max-lines-per-function
+  174:34  warning  Arrow function has too many lines (68). Maximum allowed is 60          max-lines-per-function
+  174:43  warning  Arrow function has a complexity of 16. Maximum allowed is 10           complexity
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\ambientes\asignados.js
+  125:5  warning  Function 'init' has too many lines (61). Maximum allowed is 60  max-lines-per-function
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\ambientes\inventario.js
+  1:47  warning  Arrow function has too many lines (160). Maximum allowed is 60  max-lines-per-function
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\ambientes\lector.js
+   12:33  warning  Unexpected console statement                                              no-console
+   13:5   warning  Unexpected console statement                                              no-console
+  141:5   warning  Function 'iniciarLector' has too many lines (105). Maximum allowed is 60  max-lines-per-function
+  141:5   warning  Function 'iniciarLector' has a complexity of 16. Maximum allowed is 10    complexity
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\ambientes\mi_ambiente.js
+  136:5  warning  Function 'iniciarMiAmbiente' has too many lines (68). Maximum allowed is 60  max-lines-per-function
+  136:5  warning  Function 'iniciarMiAmbiente' has a complexity of 11. Maximum allowed is 10   complexity
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\login\login.js
+  103:5   warning  Function 'init' has too many lines (97). Maximum allowed is 60      max-lines-per-function
+  159:55  warning  Async arrow function has a complexity of 20. Maximum allowed is 10  complexity
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\soporte\soporte.js
+   23:5  warning  Unexpected console statement  no-console
+  144:9  warning  Unexpected console statement  no-console
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\usuarios\list.js
+  1:47  warning  Arrow function has too many lines (76). Maximum allowed is 60  max-lines-per-function
+  4:11  error    'modalTable' is assigned a value but never used                no-unused-vars
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\usuarios\modal.js
+    1:47  warning  Arrow function has too many lines (245). Maximum allowed is 60      max-lines-per-function
+    1:50  warning  Arrow function has a complexity of 14. Maximum allowed is 10        complexity
+   65:43  warning  Async arrow function has a complexity of 14. Maximum allowed is 10  complexity
+  138:89  warning  Async arrow function has a complexity of 16. Maximum allowed is 10  complexity
+  140:29  error    'validarFormularioUsuario' is not defined                           no-undef
+  146:15  error    'token' is assigned a value but never used                          no-unused-vars
+  233:62  warning  Async arrow function has a complexity of 16. Maximum allowed is 10  complexity
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\usuarios\register.js
+   1:47  warning  Arrow function has too many lines (61). Maximum allowed is 60       max-lines-per-function
+  16:52  warning  Async arrow function has a complexity of 22. Maximum allowed is 10  complexity
+  19:14  error    'validarFormularioUsuario' is not defined                           no-undef
+  23:15  error    'token' is assigned a value but never used                          no-unused-vars
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\public\js\usuarios\validators.js
+  19:1   warning  Function 'validarFormularioUsuario' has a complexity of 14. Maximum allowed is 10  complexity
+  19:10  error    'validarFormularioUsuario' is defined but never used                               no-unused-vars
+
+C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\resources\js\alerts.js
+  2:10  error  'sweetalert2' is defined but never used  no-unused-vars
+
+✖ 32 problems (7 errors, 25 warnings)
+

@@ -1,0 +1,12 @@
+$ curl con cookie de sesion de Administrador (rol 1) creada por el puente
+/                      302 334B http://localhost:8080/
+/soporte               200 6098B 
+/preguntas             200 4804B 
+/admin_dashboard       200 9229B 
+/usuarios              200 27519B 
+/usuarios/consultar    200 1317B 
+/ambientes             500 931920B 
+/ambientes/consultar   200 618B 
+/soportes              200 19659B 
+/respuesta_soporte     200 3276B 
+/error404              404 1478B 

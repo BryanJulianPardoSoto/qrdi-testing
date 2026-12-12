@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Informe de análisis – QRDI (Laravel) con herramientas en VS Code</title>
+<style>
+  @page { size: Letter; margin: 18mm 16mm 18mm 16mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1d2329; line-height: 1.45; }
+  h1 { font-size: 22pt; margin: 0 0 6px; color: #14532d; }
+  h2 { font-size: 15pt; color: #14532d; border-bottom: 2px solid #14532d; padding-bottom: 3px; margin-top: 26px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #1f3b2b; margin: 18px 0 6px; page-break-after: avoid; }
+  p, li { text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid #b9c4bd; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e6efe9; }
+  pre { background: #10151a; color: #d7e2dc; font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; margin: 6px 0 4px; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #eef2ef; padding: 0 3px; border-radius: 3px; }
+  pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+  .cap { font-size: 9pt; color: #44524a; margin: 2px 0 12px; font-style: italic; }
+  .alta { background: #fde2e1; font-weight: 600; }
+  .media { background: #fff1cc; font-weight: 600; }
+  .baja { background: #e3f0ff; font-weight: 600; }
+  .nota { border-left: 4px solid #d08700; background: #fff8e6; padding: 6px 10px; margin: 10px 0; font-size: 9.5pt; }
+  .ok { border-left: 4px solid #15803d; background: #ecf8ef; padding: 6px 10px; margin: 10px 0; font-size: 9.5pt; }
+  img.ev { max-width: 100%; border: 1px solid #b9c4bd; display: block; margin: 6px auto 2px; page-break-inside: avoid; }
+  .duo { display: flex; gap: 10px; align-items: flex-start; }
+  .duo > div { flex: 1; }
+  .portada { height: 230mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .portada table { width: 75%; font-size: 11pt; }
+  .portada td:first-child { width: 35%; background: #e6efe9; font-weight: 600; }
+  .salto { page-break-before: always; }
+  .small { font-size: 8.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== PORTADA ============================== -->
+<div class="portada">
+  <p style="color:#44524a;margin:0">Guía individual: Análisis de un proyecto personal con herramientas en Visual Studio Code</p>
+  <h1>Informe de análisis del proyecto QRDI<br>(módulo PHP / Laravel)</h1>
+  <p style="font-size:12pt;margin:4px 0 28px;color:#44524a">Análisis estático, dependencias y seguridad, rendimiento y accesibilidad, historial Git y plan de mejora</p>
+  <table>
+    <tr><td>Nombre completo</td><td>______________________________</td></tr>
+    <tr><td>Ficha</td><td>______________________________</td></tr>
+    <tr><td>Proyecto analizado</td><td>QRDI – <code>qrdi.php</code> (Laravel 12) del repositorio <code>qrdi-testing</code></td></tr>
+    <tr><td>Rama de análisis</td><td><code>analisis</code> (commits <code>e5b8d82</code>, <code>c626f0e</code>, <code>9c9d6f3</code>)</td></tr>
+    <tr><td>Fecha</td><td>12 de diciembre de 2026</td></tr>
+  </table>
+  <p class="small" style="margin-top:30px;color:#44524a">Todas las cifras de este informe salen de salidas reales de herramientas, guardadas en <code>DOCUMENTACION/Analisis_VSCode/evidencias/</code>. Las claves y datos personales encontrados se muestran enmascarados.</p>
+</div>
+
+<!-- ============================== 1. DESCRIPCIÓN ============================== -->
+<h2>1. Descripción del proyecto (Fase 1)</h2>
+<p><b>Qué hace:</b> QRDI gestiona ambientes de formación mediante códigos QR: registro de ambientes con su QR, asignación de ambiente al instructor que escanea el código, visto bueno de entrega por Recepción, gestión de usuarios con roles, inventario de productos por ambiente y solicitudes de soporte. <b>Para quién:</b> personal de un centro de formación con 5 roles (Administrador, Coordinación Admin, Coordinador, Recepción, Instructor; ver <code>config/permisos.php</code>). <b>Estado:</b> en desarrollo y en transición: el inicio de sesión se movió a la aplicación Java (Spring Boot) del mismo repositorio y Laravel recibe la sesión por un “puente” (<code>/_puente/sesion</code>); quedan restos del login antiguo en PHP.</p>
+
+<h3>1.1 Tecnologías</h3>
+<table>
+  <tr><th>Capa</th><th>Tecnología (evidencia)</th></tr>
+  <tr><td>Lenguaje / framework</td><td>PHP ^8.2, Laravel 12 (bloqueado en 12.68.0 en <code>composer.lock</code>), plantillas Blade</td></tr>
+  <tr><td>Base de datos</td><td>MySQL <code>qrdi</code> compartida con <code>qrdi.java</code>; esquema y procedimientos almacenados en <code>sql/</code> (p. ej. <code>PRODUCTS_CONSULTAR</code>, <code>INVENTORY_REGISTRAR</code>)</td></tr>
+  <tr><td>Front-end</td><td>Bootstrap 5.3.8, Bootstrap Icons 1.11.3, Font Awesome 6.5.1, Chart.js 4.4.4, QRCode.js 1.0.0, html5-qrcode, SweetAlert2 11 (todos por CDN); 18 archivos JS propios en <code>public/js</code></td></tr>
+  <tr><td>Compilación</td><td>Vite 7 + Tailwind 4 configurados en <code>vite.config.js</code>, <b>pero ninguna vista usa <code>@vite</code></b> (el build funciona y no se usa)</td></tr>
+  <tr><td>Integración</td><td>Servicio Java en el puerto 8080 (login, asignación de ambientes, consulta de tablas)</td></tr>
+  <tr><td>Pruebas</td><td>PHPUnit 11 (54 pruebas en <code>tests/</code>)</td></tr>
+</table>
+
+<h3>1.2 Tamaño (cloc, sin <code>vendor</code> ni <code>node_modules</code>)</h3>
+<pre><code>$ npx cloc app routes resources public/js public/css config database tests bootstrap/app.php usuarios_view.html
+Language                     files          blank        comment           code
+PHP                             51            735            852           2891
+CSS                              7            425             36           2532
+Blade                           13            268             98           2353
+JavaScript                      21            393            124           2061
+HTML                             1             34              8            364
+SUM:                            93           1855           1118          10201</code></pre>
+<p class="cap">Evidencia: <code>evidencias/fase1_cloc.txt</code> y <code>fase1_archivos_mas_grandes.txt</code>. El código de lógica PHP está en 16 archivos de <code>app/</code>.</p>
+<p><b>Archivos más grandes:</b> <code>public/css/dashboard_styles.css</code> (1.161 líneas), <code>resources/views/usuarios.blade.php</code> (475), <code>ambientes_admin.blade.php</code> (375), <code>soportes_admin.blade.php</code> (365), <code>public/js/usuarios/modal.js</code> (300) y <code>public/js/ambientes/ambientes.js</code> (292). Las vistas grandes son las que concentran HTML de tablas, modales y el menú lateral copiado.</p>
+
+<h3>1.3 Árbol de carpetas (extracto de <code>tree /F /A</code>)</h3>
+<pre><code>[app]
++---Http
+|   +---Controllers   AmbientesController.php  Controller.php  IngresoController.php
+|   |                 InventarioController.php  SoporteController.php  UsuariosController.php
+|   \---Middleware    VerificarPermiso.php  VerificarSesionn.php
++---Models            AmbientesModel.php  IngresoModel.php  InventarioModel.php  SoporteModel.php  User.php  UsuariosModel.php
++---Providers         AppServiceProvider.php
+\---Support           RegistroErrores.php
+[config] app auth cache filesystems logging mail permisos queue services session   (no hay database.php)
+[database] migrations (10) factories seeders
+[public]  css (6)  js/{ambientes,common,dashboard,login,soporte,usuarios}  img (4)
+[resources] views (13 .blade.php)  js (app, bootstrap, alerts)  css
+[routes] web.php  console.php
+[tests] Feature (7)  Unit (1)  backup.php
+(raíz) usuarios_view.html  AGENTS.md  README.md  composer.json  package.json  phpunit.xml  vite.config.js</code></pre>
+<p class="cap">Evidencia completa: <code>evidencias/fase1_estructura.txt</code> (197 líneas).</p>
+<p><b>Reflexión:</b> la estructura sigue las convenciones de Laravel y se entiende sola en <code>app/</code>, pero no cuenta bien la historia actual: hay vista y JS de login (<code>ingreso.blade.php</code>, <code>login.js</code>) que ya no tienen ruta, un HTML suelto en la raíz (<code>usuarios_view.html</code>) y un fragmento HTML dentro de <code>tests/backup.php</code>. Habría que explicarle a otra persona que el login vive en Java.</p>
+
+<!-- ============================== 2. ENTORNO ============================== -->
+<h2>2. Entorno utilizado</h2>
+<table>
+  <tr><th>Elemento</th><th>Versión / detalle</th></tr>
+  <tr><td>VS Code</td><td>1.150.0 (x64), Windows 11 Enterprise</td></tr>
+  <tr><td>Extensiones</td><td>SonarQube for IDE (SonarLint) 6.5.0, ESLint 3.0.34, GitLens 19.7.0, Live Server 5.7.10 (ya estaban) + instaladas para esta guía: Error Lens 3.30.0, PHP Intelephense 1.18.5, Prettier 12.4.0, Todo Tree 0.0.226, Code Spell Checker 4.10.0, HTMLHint 1.17.0, VS Code Counter 3.8.1</td></tr>
+  <tr><td>Git</td><td>2.56.1.windows.1</td></tr>
+  <tr><td>PHP / Composer</td><td>PHP 8.3.37 NTS y Composer 2.11.4 — <b>no estaban instalados</b>; se instalaron en modo portable en <code>C:\Users\APRENDIZ\tools</code> (extensiones activadas: pdo_sqlite, sqlite3, mbstring, openssl, curl, fileinfo, intl, zip)</td></tr>
+  <tr><td>Node.js / npm</td><td>22.11.0 / 10.9.0 (portable, mismo directorio)</td></tr>
+  <tr><td>Navegador</td><td>Google Chrome 159.0.8154.58 (Lighthouse 12.6.0 por línea de comandos)</td></tr>
+  <tr><td>Herramientas de análisis añadidas al proyecto</td><td>larastan/larastan 3.16.0 (PHPStan 2.4.0), squizlabs/php_codesniffer 4.0.4, eslint 9.39.5, htmlhint; jscpd 3.5.10 y cloc vía <code>npx</code></td></tr>
+  <tr><td>Base de datos</td><td><b>Simulada con SQLite</b> (no hay MySQL en el equipo). Ver 2.1</td></tr>
+</table>
+<p class="cap">Evidencia: <code>evidencias/entorno_herramientas.txt</code> (salida de <code>code --list-extensions --show-versions</code> antes y después de instalar).</p>
+
+<h3>2.1 Base de datos simulada</h3>
+<p>Se creó <code>.env</code> local con <code>DB_CONNECTION=sqlite</code> y se ejecutaron las migraciones de Laravel (crean <code>ROLES</code>, <code>USERS</code>, <code>USER_ROLES</code>, <code>SUPPORT</code>, <code>sessions</code>). Las tablas del esquema MySQL que Laravel consulta pero que no tienen migración (<code>QRCODE</code>, <code>CLASSROOMS</code>, <code>PRODUCTS</code>) se crearon con el script <code>simulacion_bd/crear_bd_simulada.php</code>, que además carga datos <b>ficticios</b> (4 usuarios demo, 3 ambientes, 4 productos, 1 soporte). El inicio de sesión de Java se simuló llamando al endpoint puente con el token local:</p>
+<pre><code>ROLES        => 5 filas      QRCODE       => 3 filas
+USERS        => 4 filas      CLASSROOMS   => 3 filas
+USER_ROLES   => 4 filas      PRODUCTS     => 4 filas      SUPPORT => 1 filas
+
+$ curl -X POST http://127.0.0.1:8000/_puente/sesion -H "X-QRDI-TOKEN: ***" -d user_id=1 -d rol_id=1
+HTTP/1.1 200 OK      Set-Cookie: qrdi-session=&lt;valor-oculto&gt;; ... httponly; samesite=lax      {"success":true}
+$ Mismo llamado SIN token
+HTTP/1.1 403 Forbidden      {"success":false,"message":"No autorizado"}</code></pre>
+<div class="nota"><b>Limitación:</b> SQLite no ejecuta procedimientos almacenados. Por eso <code>/ambientes</code> responde 500 (<code>CALL PRODUCTS_CONSULTAR()</code>, “near "CALL": syntax error”) y el registro de inventario no se pudo probar en ejecución. Las funciones que dependen de Java (asignación de ambientes, consulta de tablas) tampoco se probaron en vivo porque el servicio Java no estaba corriendo. Evidencia: <code>fase5_bd_simulada.txt</code>, <code>fase5_rutas_con_sesion.txt</code>, <code>fase5_puente_sesion.txt</code>.</div>
+
+<!-- ============================== 3. RESULTADOS POR FASE ============================== -->
+<h2 class="salto">3. Resultados por fase</h2>
+
+<h3>Fase 2 – Estructura y organización</h3>
+<table>
+  <tr><th style="width:22%">Criterio</th><th style="width:9%">Resultado</th><th>Observación con evidencia</th></tr>
+  <tr><td>Separación de responsabilidades</td><td>Parcial</td><td>Controladores y modelos separados, pero <code>routes/web.php</code> contiene lógica (construcción de la URL de Java en las líneas 113-138 y agrupación del catálogo en la línea 150-156). Los “modelos” extienden <code>Eloquent\Model</code> pero se usan como servicios con un constructor que recibe datos del formulario.</td></tr>
+  <tr><td>Nombres</td><td>Parcial</td><td>Middleware <code>VerificarSesionn</code> (doble “n”), propiedad <code>$contraseña</code> con ñ (SonarLint php:S116), columnas mezcladas <code>User_Estate</code>/<code>ESTATE</code>/<code>STATE</code>.</td></tr>
+  <tr><td>Consistencia</td><td>No</td><td>44 métodos en snake_case (<code>consultar_usuarios</code>) conviven con camelCase (<code>puenteCrearSesion</code>, <code>solicitarAmbienteJava</code>). PHP_CodeSniffer: regla PSR1 “Camel caps method name” = 44.</td></tr>
+  <tr><td>Tamaño de archivos (&gt;300 líneas)</td><td>Sí hay</td><td><code>usuarios.blade.php</code> 475, <code>ambientes_admin.blade.php</code> 375, <code>soportes_admin.blade.php</code> 365, <code>dashboard_styles.css</code> 1.161. Las clases PHP están por debajo de 300.</td></tr>
+  <tr><td>Código repetido</td><td>Sí</td><td>jscpd: 71 clones, 18,49 % de líneas duplicadas (26,71 % en PHP/Blade, 3,62 % en JS). Ninguna vista usa <code>@extends</code>/<code>@include</code>: el menú lateral <code>id="sidebarMenu"</code> está copiado en 7 vistas. La función de escape HTML está en <b>4 archivos</b> JS. Ver ejemplos abajo.</td></tr>
+  <tr><td>Archivos sobrantes</td><td>Sí</td><td><code>tests/backup.php</code> (fragmento HTML, no es prueba), <code>usuarios_view.html</code> en la raíz, <code>ingreso.blade.php</code> + <code>public/js/login/login.js</code> sin ruta, <code>resources/js/alerts.js</code> huérfano que importa <code>sweetalert2</code> (paquete no declarado en <code>package.json</code>).</td></tr>
+  <tr><td>Documentación</td><td>Parcial</td><td><code>README.md</code> tiene una sección útil de MySQL y QR, pero el resto es la plantilla de Laravel en inglés. <code>AGENTS.md</code> dice que <code>/</code> sirve la vista <code>ingreso</code>, cuando hoy redirige a Java.</td></tr>
+  <tr><td>Configuración sensible</td><td>No</td><td><code>.env</code> no está versionado (bien), pero había <b>una contraseña real y datos personales escritos en el código</b> (ver hallazgo 1).</td></tr>
+  <tr><td><code>.gitignore</code></td><td>Parcial</td><td>Ignora <code>vendor</code>, <code>node_modules</code>, <code>.env</code>, pero también ignoraba <code>.env.example</code> y <code>config/database.php</code>, así que un clon nuevo no tiene plantilla de configuración.</td></tr>
+</table>
+
+<pre><code>$ Búsqueda global (equivalente a Ctrl+Shift+F): "const escaparHtml|function escaparHtml|escapeHtml ="
+public/js/ambientes/ambientes.js:1:function escaparHtml(valor) {
+public/js/login/login.js:69:    function escapeHtml(value) {
+public/js/usuarios/list.js:8:    const escaparHtml = (valor) =&gt; String(valor ?? '')
+public/js/usuarios/modal.js:23:    const escaparHtml = (valor) =&gt; String(valor ?? '')
+
+$ Búsqueda global: URL del servicio Java escrita a mano
+routes/web.php:19:    return redirect()-&gt;away('http://localhost:8080/');
+routes/web.php:118:            $javaServiceBaseUrl = 'http://' . $currentHost . ':8080';
+routes/web.php:132:            $javaServiceBaseUrl = 'http://' . $currentHost . ':8080';
+app/Http/Controllers/AmbientesController.php:149:  $javaUrl = config('services.qrdi.java_url') ?: 'http://127.0.0.1:8080';</code></pre>
+<p class="cap">Evidencia: <code>fase2_busqueda_repetidos.txt</code>, <code>fase2_codigo_duplicado_jscpd.txt</code>, <code>fase4_cdn_y_layouts.txt</code>. Son 4 lugares con 3 valores por defecto distintos; la ruta <code>/</code> ni siquiera lee <code>QRDI_JAVA_URL</code>.</p>
+
+<pre><code>$ grep "password|secret|api_key|token|Hash::make('...')" (sin vendor, node_modules, storage, .env)
+qrdi.php/app/Http/Controllers/IngresoController.php:168:        $token = env('QRDI_BRIDGE_TOKEN');
+qrdi.php/app/Models/IngresoModel.php:41:                    'User_Password' =&gt; Hash::make('@B*******(oculta)'),
+qrdi.php/database/factories/UserFactory.php:31:  'password' =&gt; static::$password ??= Hash::make('password'),   (fábrica de pruebas de Laravel)
+qrdi.php/tests/Feature/IngresoControllerTest.php:76:   'User_Password' =&gt; Hash::make('Clave@123'),               (dato de prueba)
+qrdi.java/src/main/resources/application.properties:18:spring.datasource.password=          (vacío, correcto)</code></pre>
+<p class="cap">Evidencia: <code>fase2_busqueda_claves.txt</code> (la clave está enmascarada en el archivo). En <code>IngresoModel.php</code>, dentro de código comentado, se creaba un administrador con nombre, cédula, celular, correo, dirección y contraseña reales. Una búsqueda posterior mostró que la misma contraseña es la del administrador por defecto que crea Java (<code>LoginModel.java:216</code>) y que el correo está en <code>sql/02_procedimientos/administrador_predeterminado/AGREGAR_ADMIN.sql:39</code>.</p>
+
+<h3>Fase 3 – Análisis estático</h3>
+<p><b>3.1 SonarLint (SonarQube for IDE) + Error Lens.</b> Se abrieron los 6 controladores, 4 modelos, el middleware de permisos, <code>RegistroErrores</code>, <code>routes/web.php</code> y 3 archivos JS. Resumen del panel “Problemas”:</p>
+<table>
+  <tr><th>Clasificación</th><th>Regla</th><th>Dónde</th><th>Mensaje</th></tr>
+  <tr><td>Code smell</td><td>php:S3776</td><td>InventarioModel.php:39</td><td>Complejidad cognitiva <b>64</b> (máximo 15)</td></tr>
+  <tr><td>Code smell</td><td>php:S1142</td><td>InventarioModel.php:42 / AmbientesController.php:139</td><td>9 y 4 <code>return</code> (máximo 3)</td></tr>
+  <tr><td>Code smell</td><td>php:S1068</td><td>AmbientesModel.php:16</td><td>Propiedad privada <code>$estadoAmbiente</code> sin uso</td></tr>
+  <tr><td>Code smell</td><td>php:S1192</td><td>UsuariosModel.php:129</td><td>Literal <code>"USERS as U"</code> repetido 3 veces</td></tr>
+  <tr><td>Code smell</td><td>php:S125</td><td>IngresoController.php:17-91</td><td>Código comentado (login antiguo)</td></tr>
+  <tr><td>Punto sensible de seguridad</td><td>php:S5332</td><td>web.php:118 y 132</td><td>Uso de <code>http://</code> en lugar de HTTPS</td></tr>
+  <tr><td>Aviso menor</td><td>S116, S100, S113, S1131</td><td>UsuariosModel, IngresoModel, 3 controladores, web.php</td><td>Nombres snake_case, falta salto de línea final, espacios sobrantes</td></tr>
+</table>
+<p class="cap">Evidencia: <code>fase3_sonarlint_panel_problemas.txt</code> (exportado del panel Problemas de VS Code).</p>
+
+<p><b>3.2 ESLint 9</b> sobre <code>public/js</code> y <code>resources/js</code> (configuración <code>eslint.config.js</code>: reglas recomendadas + <code>complexity</code> 10 y <code>max-lines-per-function</code> 60; la opción <code>--ext</code> de la guía es de ESLint 8 y ya no existe):</p>
+<pre><code>✖ 32 problems (7 errors, 25 warnings)
+     11 warning complexity                 10 warning max-lines-per-function
+      5 error   no-unused-vars              4 warning no-console          2 error no-undef
+public/js/usuarios/modal.js   1:47  Arrow function has too many lines (245). Maximum allowed is 60
+public/js/usuarios/register.js 16:52 Async arrow function has a complexity of 22. Maximum allowed is 10
+public/js/usuarios/register.js 23:15 error 'token' is assigned a value but never used
+resources/js/alerts.js          2:10 error 'sweetalert2' is defined but never used</code></pre>
+<p class="cap">Evidencia: <code>reporte-eslint.txt</code>. Interpretación: los 5 <code>no-unused-vars</code> son reales (<code>token</code> ×2, <code>modalTable</code>, <code>validarFormularioUsuario</code> visto desde su archivo, <code>sweetalert2</code>). Los 2 <code>no-undef</code> de <code>validarFormularioUsuario</code> son falsos positivos: la función se define en <code>validators.js</code> y se comparte como global porque las vistas cargan los scripts en orden, sin módulos.</p>
+
+<p><b>3.3 PHPStan (Larastan) nivel 3</b> en <code>app</code> y <code>routes</code>:</p>
+<pre><code>  Line   app\Http\Controllers\IngresoController.php
+  14     Call to an undefined method App\Models\IngresoModel::registrar_usuario().       🪪 method.notFound
+  168    Called 'env' outside of the config directory which returns null when the
+         config is cached, use 'config'.                                    🪪 larastan.noEnvCallsOutsideOfConfig
+ [ERROR] Found 2 errors</code></pre>
+<p>Con nivel 5 aparecen 4 más: <code>$estadoAmbiente</code> sin uso, <code>AmbientesModel.php:162</code> “<code>!==</code> entre int y false siempre es verdadero” (el método <code>editar_ambiente()</code> responde “editado correctamente” aunque no cambie ninguna fila) y 2 propiedades de <code>IngresoModel</code> que solo se escriben. <b>PHP_CodeSniffer (PSR-12):</b> 148 errores y 21 advertencias en 17 archivos; 104 se corrigen solos con <code>phpcbf</code>. Evidencia: <code>fase3_phpstan_nivel3_inicial.txt</code>, <code>fase3_phpstan_nivel5.txt</code>, <code>fase3_phpcs_psr12.txt</code>.</p>
+
+<p><b>Pruebas automáticas (PHPUnit):</b> recién clonado, sin <code>.env</code>, el resultado fue <code>47 failed, 6 warnings, 1 passed</code> (<i>MissingAppKeyException</i>). Con <code>.env</code> y <code>APP_KEY</code>: <code>2 failed, 6 skipped, 46 passed (95 assertions)</code>. Las 2 fallas son pruebas desactualizadas: esperan 200 en <code>/</code>, que ahora redirige a Java (302). Las 6 omitidas son del login antiguo. Evidencia: <code>fase3_phpunit_inicial.txt</code>, <code>fase3_phpunit_con_env.txt</code>.</p>
+
+<p><b>3.4 HTML.</b> HTMLHint sobre el HTML que genera el servidor: <code>Doctype must be declared before any non-comment content (doctype-first)</code> en 3 de 6 páginas. Revisando las plantillas, <b>9 vistas</b> empiezan en <code>&lt;html lang="es"&gt;</code> sin <code>&lt;!DOCTYPE html&gt;</code> (el navegador las muestra en <i>quirks mode</i>). Evidencia: <code>fase3_htmlhint.txt</code>, <code>fase3_vistas_sin_doctype.txt</code>, <code>html_renderizado/</code>.</p>
+
+<h3>3.5 Revisión manual guiada (3 funciones clave)</h3>
+<table>
+  <tr><th style="width:22%">Función</th><th>¿Una sola cosa?</th><th>¿Entradas validadas?</th><th>¿Si falla?</th><th>¿Se entiende?</th></tr>
+  <tr><td><code>UsuariosController::registrar_usuarios</code> + <code>UsuariosModel::registrar_usuarios</code></td><td>Sí: valida, inserta usuario y roles</td><td>Sí, en servidor: longitudes, <code>unique</code>, <code>exists</code> de roles y contraseña fuerte (regex)</td><td>Transacción; error SQL → mensaje genérico con código, detalle en <code>storage/logs/errores.log</code>. Contraseña con <code>Hash::make</code></td><td>Sí</td></tr>
+  <tr><td><code>InventarioModel::registrar_inventario</code></td><td>No: vuelve a validar todo lo que ya validó el controlador y además registra</td><td>Doble: <code>InventarioController.php:22-33</code> y otra vez <code>InventarioModel.php:61-99</code> (cantidad, estado, descripción)</td><td>Transacción; errores 45000 del procedimiento se muestran al usuario; otros se relanzan</td><td>Difícil: complejidad cognitiva 64, 9 <code>return</code></td></tr>
+  <tr><td><code>AmbientesController::solicitarAmbienteJava</code></td><td>Sí: reenvía la petición a Java</td><td>Valida <code>JSESSIONID</code> con regex y cada endpoint valida sus campos</td><td>Timeout 10 s; caída de Java → 502 con código; respuesta no JSON → 502</td><td>Sí, pero URL de Java por defecto distinta a la de <code>web.php</code></td></tr>
+</table>
+
+<p><b>Tres ejemplos “antes” y corrección propuesta:</b></p>
+<div class="duo">
+<div><pre><code>// ANTES  IngresoController.php:168
+$token = env('QRDI_BRIDGE_TOKEN');
+
+// CORRECCIÓN (aplicada, ver sección 7)
+// config/services.php
+'bridge_token' =&gt; env('QRDI_BRIDGE_TOKEN'),
+// IngresoController.php
+$token = config('services.qrdi.bridge_token');</code></pre></div>
+<div><pre><code>&lt;!-- ANTES  preguntas.blade.php:9 (404) --&gt;
+&lt;link rel="stylesheet"
+  href="{{ asset('css/watermark.css') }}"&gt;
+
+&lt;!-- CORRECCIÓN PROPUESTA: el archivo
+     real se llama marca_de_agua.css --&gt;
+&lt;link rel="stylesheet"
+  href="{{ asset('css/marca_de_agua.css') }}"&gt;</code></pre></div>
+</div>
+<pre><code>// ANTES: la misma función en ambientes.js, list.js, modal.js y login.js
+const escaparHtml = (valor) =&gt; String(valor ?? '') ...
+// CORRECCIÓN PROPUESTA: un solo archivo public/js/common/html.js con function escaparHtml(valor) {...}
+// cargado antes que los demás scripts, y borrar las 4 copias.</code></pre>
+
+<h3>Fase 4 – Dependencias y seguridad</h3>
+<pre><code>$ composer audit
+Found 60 security vulnerability advisories affecting 12 packages:   low=10  medium=43  high=7
+laravel/framework   medium=24 low=4 high=2      symfony/http-foundation  medium=4 low=1 high=1
+guzzlehttp/guzzle   low=3 medium=2              symfony/yaml             high=2
+league/commonmark   medium=3 low=1 high=1       symfony/http-kernel      high=1 low=1   (+6 paquetes más)
+ALTAS: laravel/framework &lt;12.74.0  CVE-2026-142610 "Numeric validation can exhaust resources via extreme exponent"
+       laravel/framework &lt;12.74.0  CVE-2026-142612 "Denial of service via crafted JSON request body"
+$ composer outdated --direct
+laravel/framework 12.68.0 ~ 13.46.0   laravel/tinker 2.11.1 ~ 3.2.0   phpunit/phpunit 11.5.56 ~ 12.5.48
+laravel/pint 1.30.4 ! 1.32.3   laravel/sail 1.67.0 ! 1.72.0   laravel/pail 1.2.7 ! 1.3.0   nunomaduro/collision 8.9.5 ! 8.9.6
+
+$ npm audit
+follow-redirects (high) · shell-quote (critical) · concurrently (critical, por shell-quote) · source-map-js (high) · vite 7.0.0-7.3.6 (high)
+5 vulnerabilities (3 high, 2 critical)      fix available via `npm audit fix`</code></pre>
+<p class="cap">Evidencia: <code>fase4_composer_audit_outdated.txt</code>, <code>fase4_composer_audit.json</code>, <code>fase4_composer_audit_resumen.txt</code>, <code>fase4_npm_audit_outdated.txt</code>.</p>
+<p><b>Interpretación.</b> Lo urgente es Composer: las 2 vulnerabilidades altas de <code>laravel/framework</code> son de denegación de servicio que se dispara desde peticiones del usuario (validación numérica y cuerpo JSON), y se corrigen en 12.74.0, que entra en la restricción actual <code>^12.0</code>; basta <code>composer update</code> sin saltar a Laravel 13. Las de npm son críticas en el papel, pero todos los paquetes afectados son <code>devDependencies</code> (Vite, concurrently, axios→follow-redirects) que solo corren en la máquina del desarrollador; como además ninguna vista usa Vite, no llegan al navegador. Se clasifican como Media y se corrigen con <code>npm audit fix</code> (sin <code>--force</code>).</p>
+<p><b>Revisión manual de seguridad</b> (<code>fase4_revision_seguridad_manual.txt</code>, <code>fase4_cdn_y_layouts.txt</code>):</p>
+<ul>
+  <li><b>Consultas:</b> todo usa Query Builder con parámetros; las 2 llamadas SQL crudas (<code>CALL PRODUCTS_CONSULTAR()</code>, <code>CALL INVENTORY_REGISTRAR(?,?,?,?,?,?)</code>) usan parámetros. No se encontró SQL concatenado con datos del usuario.</li>
+  <li><b>Contraseñas:</b> se guardan con <code>Hash::make</code> (bcrypt). Problema: la contraseña por defecto del administrador está escrita en el código (hallazgo 1).</li>
+  <li><b>Validación en servidor:</b> todos los controladores usan <code>validate()</code>. Excepción: <code>SoporteController.php:16-17</code> no limita <code>celular</code> ni <code>observaciones</code>, mientras la tabla tiene <code>User_Phone VARCHAR(100)</code> y <code>User_Report VARCHAR(2000)</code> (<code>sql/01_esquema/02_tablas.sql:88,90</code>). La ruta <code>/crear_soporte</code> es pública, aunque tiene límite de 10 peticiones por minuto.</li>
+  <li><b>XSS:</b> 0 usos de <code>{!! !!}</code> en Blade; el JS que usa <code>innerHTML</code> pasa los datos por la función de escape.</li>
+  <li><b>CSRF:</b> todos los formularios POST tienen <code>@csrf</code>; solo el puente está exceptuado y se protege con token compartido.</li>
+  <li><b>CDN:</b> <code>https://unpkg.com/html5-qrcode</code> (sin versión) y <code>sweetalert2@11</code> (rango) se cargan sin <code>integrity</code>; si el CDN publica otra versión, cambia el código que se ejecuta.</li>
+</ul>
+
+<h3 class="salto">Fase 5 – Rendimiento, accesibilidad y buenas prácticas (Lighthouse 12.6.0, móvil)</h3>
+<table>
+  <tr><th>Página</th><th>Rendimiento</th><th>Accesibilidad</th><th>Buenas prácticas</th><th>SEO</th><th>LCP</th><th>Peso</th></tr>
+  <tr><td><code>/preguntas</code> (pública)</td><td class="media">72</td><td>100</td><td>96</td><td>92</td><td class="alta">10,7 s</td><td>1.991 KiB</td></tr>
+  <tr><td><code>/soporte</code> (pública)</td><td>96</td><td>95</td><td>100</td><td>92</td><td>2,3 s</td><td>386 KiB</td></tr>
+  <tr><td><code>/admin_dashboard</code> (interna, Administrador)</td><td>90</td><td class="media">89</td><td>96</td><td>92</td><td>3,1 s</td><td>313 KiB</td></tr>
+  <tr><td><code>/usuarios</code> (interna, Administrador)</td><td>92</td><td class="media">88</td><td>96</td><td>92</td><td>2,9 s</td><td>318 KiB</td></tr>
+</table>
+<div class="duo">
+  <div><img class="ev" src="evidencias/capturas/lighthouse_preguntas.png" alt="Lighthouse /preguntas"><p class="cap">Lighthouse en <code>/preguntas</code>: rendimiento 72, LCP 10,7 s.</p></div>
+  <div><img class="ev" src="evidencias/capturas/lighthouse_usuarios.png" alt="Lighthouse /usuarios"><p class="cap">Lighthouse en <code>/usuarios</code> (con sesión simulada): accesibilidad 88.</p></div>
+</div>
+<p><b>Las 3 oportunidades de mayor impacto:</b></p>
+<ol>
+  <li><b>Imagen pesada:</b> el elemento LCP de <code>/preguntas</code> es <code>img/qrdi.png</code> (1.731 KiB). Lighthouse estima 1.703 KiB de ahorro con “Improve image delivery” y 1.596 KiB sirviéndola en WebP/AVIF. También pesan <code>error_404.png</code> (1.378 KiB) y <code>error_503.png</code> (1.408 KiB).</li>
+  <li><b>Recursos que bloquean el renderizado</b> (CSS de Bootstrap/Font Awesome por CDN): ahorro estimado de 1.440 ms en <code>/preguntas</code> y de 1.280 ms en <code>/soporte</code>.</li>
+  <li><b>Accesibilidad en páginas internas:</b> el botón del menú móvil <code>button.admin-menu-toggle</code> no tiene nombre accesible (<code>button-name</code>), hay texto con contraste insuficiente (<code>color-contrast</code>) y falta el DOCTYPE (<code>doctype</code>).</li>
+</ol>
+<p><b>DevTools (consola y red):</b> <code>/preguntas</code> registra el error de consola <i>“Failed to load resource: 404”</i> para <code>http://127.0.0.1:8000/css/watermark.css</code>. No hay errores de consola en las otras 3 páginas. Las 3 imágenes mencionadas superan 500 KB. En la captura móvil (412 px de ancho) el botón “Soporte” queda cortado en el borde derecho.</p>
+<div class="duo">
+  <div style="flex:0 0 36%"><img class="ev" src="evidencias/capturas/pagina_preguntas_movil.png" alt="Preguntas en móvil"><p class="cap"><code>/preguntas</code> a 412 px: botón “Soporte” cortado arriba a la derecha.</p></div>
+  <div><img class="ev" src="evidencias/capturas/lighthouse_admin_dashboard.png" alt="Lighthouse admin"><p class="cap">Lighthouse en <code>/admin_dashboard</code>: 90 / 89 / 96 / 92.</p></div>
+</div>
+<p class="cap">Evidencia: <code>lighthouse/movil_*.report.html|json</code>, <code>fase5_lighthouse_resumen.txt</code>, <code>capturas/</code>. <code>/ambientes</code> no se midió porque falla con SQLite (procedimiento almacenado).</p>
+
+<h3>Fase 6 – Historial con Git</h3>
+<pre><code>$ git log --oneline --graph --decorate -20
+* 7fd7e3e (HEAD -&gt; analisis, origin/main, main) Initial project upload
+$ git shortlog -sn --all            1  BryanJulianPardoSoto
+$ git log --stat -5                 439 files changed, 58636 insertions(+)
+$ git ls-files | grep backup|_old   qrdi.java/src/main/resources/templates/eje_old.html   qrdi.php/tests/backup.php
+$ archivos versionados &gt; 1 MB       qrdi.png (2.626 KiB), qrdi.php/public/img/qrdi.png (1.730), error_503.png (1.408), error_404.png (1.378), qrdi.java/.../qrdi.png (1.730)
+$ git log -S "&lt;contraseña&gt;"         7fd7e3e 2026-12-12 Initial project upload</code></pre>
+<p class="cap">Evidencia: <code>fase6_git_historial.txt</code>.</p>
+<ul>
+  <li><b>Mensajes de commit:</b> el único commit dice “Initial project upload”, un mensaje genérico que no explica el contenido.</li>
+  <li><b>Tamaño de commits:</b> todo el proyecto (439 archivos, 58.636 líneas) entró en un solo commit, así que no se conserva la historia del desarrollo y no se puede saber cuál es el archivo que más cambios ha recibido (GitLens muestra el mismo commit en todas las líneas).</li>
+  <li><b>Ramas:</b> solo <code>main</code>; no hay ramas de funcionalidades. Para este análisis se creó <code>analisis</code>.</li>
+  <li><b>Archivos que no debían subirse:</b> no se subieron <code>.env</code>, <code>vendor</code> ni <code>node_modules</code> (bien). Sí se subieron una contraseña real (dentro de código comentado), archivos <code>_old</code>/<code>backup</code>, imágenes duplicadas de más de 1 MB y documentos <code>.docx</code> de entregas anteriores.</li>
+</ul>
+
+<!-- ============================== 4. TABLA DE HALLAZGOS ============================== -->
+<h2 class="salto">4. Tabla de hallazgos</h2>
+<table class="small">
+<tr><th>N.º</th><th>Fase</th><th>Hallazgo</th><th>Dónde</th><th>Sev.</th><th>Evidencia</th><th>Solución propuesta</th></tr>
+<tr><td>1</td><td>2 / 4</td><td>Contraseña real del administrador por defecto y datos personales escritos en el código y en el historial público de Git. En Java es la contraseña <b>activa</b> que se crea cuando <code>USERS</code> está vacía.</td><td>IngresoModel.php:41 (comentado), IngresoControllerTest.php:39-56, LoginModel.java:216, AGREGAR_ADMIN.sql:39, commit 7fd7e3e</td><td class="alta">Alta</td><td>fase2_busqueda_claves.txt, fase6_git_historial.txt</td><td>Cambiar esa contraseña donde se use; leer la clave inicial de una variable de entorno en Java; quitarla del código (hecho en PHP, commit c626f0e); si el repo es público, limpiar el historial con <code>git filter-repo</code>.</td></tr>
+<tr><td>2</td><td>3</td><td><code>env()</code> fuera de <code>config/</code>: con <code>config:cache</code> el token es <code>null</code> y el puente responde 403 aunque el token sea correcto, así que nadie podría iniciar sesión en producción.</td><td>IngresoController.php:168</td><td class="alta">Alta</td><td>fase3_phpstan_nivel3_inicial.txt, fase7_correccion_env_ANTES.txt</td><td>Leer con <code>config('services.qrdi.bridge_token')</code>. <b>Corregido</b> (c626f0e).</td></tr>
+<tr><td>3</td><td>4</td><td>60 avisos de seguridad en dependencias PHP (7 altos, 43 medios, 10 bajos); 2 altos de Laravel son DoS desde peticiones del usuario.</td><td>composer.lock (laravel/framework 12.68.0, symfony/*, league/commonmark)</td><td class="alta">Alta</td><td>fase4_composer_audit_*.txt/json</td><td><code>composer update</code> dentro de <code>^12</code> (≥ 12.74.0), ejecutar pruebas y volver a ejecutar <code>composer audit</code>.</td></tr>
+<tr><td>4</td><td>3</td><td>Método inexistente: <code>registrar_usuario()</code> llamaba a <code>IngresoModel::registrar_usuario()</code>, que no existe (error fatal si se reactivaba la ruta).</td><td>IngresoController.php:14</td><td class="media">Media</td><td>fase3_phpstan_nivel3_inicial.txt</td><td>Eliminar el método muerto. <b>Corregido</b> (c626f0e).</td></tr>
+<tr><td>5</td><td>2 / 3</td><td><code>.env.example</code> ignorado por <code>.gitignore</code>: en un clon nuevo fallan 47 de 48 pruebas por falta de <code>APP_KEY</code>.</td><td>qrdi.php/.gitignore</td><td class="media">Media</td><td>fase3_phpunit_inicial.txt</td><td>Versionar <code>.env.example</code> sin valores reales. <b>Corregido</b> (9c9d6f3).</td></tr>
+<tr><td>6</td><td>3</td><td>Pruebas desactualizadas: 2 fallan (esperan 200 en <code>/</code>, que ahora redirige a Java) y 6 están omitidas (login antiguo).</td><td>tests/Feature/ExampleTest.php:19, ViewsSmokeTest.php:29, IngresoControllerTest.php:21</td><td class="media">Media</td><td>fase3_phpunit_con_env.txt</td><td>Cambiar a <code>assertRedirect</code>, borrar las pruebas del login eliminado y añadir pruebas del puente (token válido, inválido, con config:cache).</td></tr>
+<tr><td>7</td><td>3</td><td>Complejidad excesiva y validación duplicada en el registro de inventario (complejidad cognitiva 64, 9 <code>return</code>).</td><td>InventarioModel.php:39-128, InventarioController.php:22-33</td><td class="media">Media</td><td>fase3_sonarlint_panel_problemas.txt</td><td>Dejar la validación en el controlador (o en un FormRequest) y en el modelo solo la regla de parejas y el registro.</td></tr>
+<tr><td>8</td><td>2</td><td>Código duplicado: 18,49 % de líneas (jscpd); escape HTML copiado en 4 archivos JS; menú lateral copiado en 7 vistas sin layout Blade.</td><td>public/js/{ambientes,usuarios,login}, resources/views/*</td><td class="media">Media</td><td>fase2_codigo_duplicado_jscpd.txt, fase2_busqueda_repetidos.txt, fase4_cdn_y_layouts.txt</td><td>Crear <code>layouts/app.blade.php</code> con <code>@extends</code>/<code>@include</code> y un <code>common/html.js</code> compartido.</td></tr>
+<tr><td>9</td><td>2 / 3</td><td>URL del servicio Java escrita a mano en 4 lugares con 3 valores por defecto distintos; <code>/</code> ignora <code>QRDI_JAVA_URL</code>; uso de <code>http://</code>.</td><td>web.php:19, 118, 132; AmbientesController.php:149</td><td class="media">Media</td><td>fase2_busqueda_repetidos.txt, SonarLint S5332</td><td>Un solo valor en <code>config('services.qrdi.java_url')</code> y un helper; HTTPS fuera de local.</td></tr>
+<tr><td>10</td><td>5</td><td>Imágenes de 1,4 a 1,7 MB: en <code>/preguntas</code> el LCP es de 10,7 s y el rendimiento de 72.</td><td>public/img/qrdi.png, error_404.png, error_503.png</td><td class="media">Media</td><td>lighthouse_preguntas.png, fase5_lighthouse_resumen.txt</td><td>Convertir a WebP, redimensionar al tamaño mostrado y añadir <code>width</code>/<code>height</code>.</td></tr>
+<tr><td>11</td><td>3 / 5</td><td>9 vistas sin <code>&lt;!DOCTYPE html&gt;</code> (quirks mode).</td><td>ambiente, ambientes_admin, ambientes_asignados, dashboard_admin, dashboard_instructor, soportes_admin, usuarios, errors/404, errors/503</td><td class="media">Media</td><td>fase3_vistas_sin_doctype.txt, fase3_htmlhint.txt, Lighthouse <code>doctype</code></td><td>Añadir el DOCTYPE en la primera línea (o en el layout común del hallazgo 8).</td></tr>
+<tr><td>12</td><td>5</td><td>Accesibilidad interna 88-89: botón de menú sin nombre accesible y contraste insuficiente.</td><td>button.admin-menu-toggle (dashboard_admin, usuarios); .inventory-button</td><td class="media">Media</td><td>lighthouse_usuarios.png, movil_*.report.html</td><td><code>aria-label="Abrir menú"</code> y ajustar los colores para un contraste de al menos 4.5:1.</td></tr>
+<tr><td>13</td><td>4</td><td>5 vulnerabilidades npm (2 críticas, 3 altas), solo en herramientas de desarrollo (Vite, concurrently, follow-redirects).</td><td>qrdi.php/package-lock.json</td><td class="media">Media</td><td>fase4_npm_audit_outdated.txt</td><td><code>npm audit fix</code> (sin <code>--force</code>) y <code>npm run build</code> para comprobar.</td></tr>
+<tr><td>14</td><td>4</td><td>El formulario público de soporte no limita la longitud de <code>observaciones</code> ni de <code>celular</code> (la BD admite 2000 y 100 caracteres).</td><td>SoporteController.php:16-17</td><td class="media">Media</td><td>fase4_revision_seguridad_manual.txt, 02_tablas.sql:88,90</td><td>Añadir <code>max:2000</code> y <code>max:20</code>/<code>digits_between</code>.</td></tr>
+<tr><td>15</td><td>5</td><td>Hoja de estilos inexistente: error 404 en consola.</td><td>preguntas.blade.php:9 (<code>css/watermark.css</code>)</td><td class="baja">Baja</td><td>fase5_lighthouse_resumen.txt</td><td>Apuntar a <code>css/marca_de_agua.css</code>.</td></tr>
+<tr><td>16</td><td>3</td><td><code>editar_ambiente()</code> siempre devuelve <code>true</code>, aunque no se actualice ninguna fila.</td><td>AmbientesModel.php:162</td><td class="baja">Baja</td><td>fase3_phpstan_nivel5.txt</td><td>Devolver <code>$actualizado &gt;= 0</code> de forma explícita o distinguir el caso “sin cambios”.</td></tr>
+<tr><td>17</td><td>2 / 3</td><td>Código y archivos muertos: login comentado, <code>consultar_ambiente_qr()</code> sin ruta, <code>ingreso.blade.php</code> + <code>login.js</code>, <code>alerts.js</code> (importa un paquete no instalado), <code>tests/backup.php</code>, <code>usuarios_view.html</code>, Vite/Tailwind sin usar; 5 variables sin uso en JS.</td><td>varios (ver Fase 2)</td><td class="baja">Baja</td><td>SonarLint S125, reporte-eslint.txt, fase2_todo_y_codigo_comentado.txt</td><td>Borrar en un commit aparte (queda en el historial).</td></tr>
+<tr><td>18</td><td>3</td><td>Estilo PSR-12: 169 violaciones (104 corregibles automáticamente) y nombres mezclados snake_case/camelCase.</td><td>17 archivos de app/ y routes/</td><td class="baja">Baja</td><td>fase3_phpcs_psr12.txt</td><td><code>vendor/bin/pint</code> o <code>phpcbf</code> y acordar una convención.</td></tr>
+<tr><td>19</td><td>4</td><td>Librerías CDN sin versión fija ni <code>integrity</code> (html5-qrcode, sweetalert2@11).</td><td>ambiente.blade.php:175, soporte.blade.php:13</td><td class="baja">Baja</td><td>fase4_cdn_y_layouts.txt</td><td>Fijar versión exacta y añadir <code>integrity</code> + <code>crossorigin</code>.</td></tr>
+<tr><td>20</td><td>6</td><td>Historial de un solo commit genérico, sin ramas, con binarios de más de 1 MB duplicados.</td><td>commit 7fd7e3e</td><td class="baja">Baja</td><td>fase6_git_historial.txt</td><td>Commits pequeños con mensajes descriptivos, ramas por funcionalidad y no versionar imágenes duplicadas.</td></tr>
+<tr><td>21</td><td>2</td><td>Documentación: README casi todo plantilla de Laravel y AGENTS.md desactualizado.</td><td>qrdi.php/README.md, AGENTS.md</td><td class="baja">Baja</td><td>lectura directa</td><td>Completar el README con la plantilla de la sección 8.8 de la guía.</td></tr>
+</table>
+<p class="small">Total: 21 hallazgos — 3 de severidad alta, 11 media y 7 baja — de las fases 2, 3, 4, 5 y 6.</p>
+
+<!-- ============================== 5. PLAN ============================== -->
+<h2>5. Plan de mejora priorizado</h2>
+<table>
+<tr><th>Prioridad</th><th>Tarea</th><th>Hallazgo</th><th>Esfuerzo (h)</th><th>Cómo sabré que quedó resuelto</th></tr>
+<tr><td>1</td><td>Cambiar la contraseña del administrador por defecto, sacarla de <code>LoginModel.java</code>/<code>AGREGAR_ADMIN.sql</code> (variable de entorno) y decidir si se limpia el historial público.</td><td>1</td><td>2</td><td><code>git grep</code> de la clave y del correo sin resultados en <code>main</code>; con la BD vacía Java exige definir la clave por entorno.</td></tr>
+<tr><td>2</td><td>Actualizar dependencias de seguridad: <code>composer update</code> (Laravel ≥ 12.74.0) y <code>npm audit fix</code>.</td><td>3, 13</td><td>2</td><td><code>composer audit</code> sin avisos altos; <code>npm audit</code> con 0 vulnerabilidades; <code>php artisan test</code> sin nuevas fallas.</td></tr>
+<tr><td>3</td><td>Poner al día las pruebas (redirección de <code>/</code>, borrar las del login eliminado, añadir pruebas del puente con y sin <code>config:cache</code>).</td><td>6, 2</td><td>1,5</td><td><code>php artisan test</code>: 0 failed, 0 skipped.</td></tr>
+<tr><td>4</td><td>Optimizar imágenes, corregir <code>watermark.css</code> y añadir DOCTYPE y <code>aria-label</code>.</td><td>10, 11, 12, 15</td><td>2</td><td>Lighthouse móvil en <code>/preguntas</code> con rendimiento ≥ 90; accesibilidad ≥ 95 en <code>/usuarios</code>; HTMLHint 0 errores; consola sin 404.</td></tr>
+<tr><td>5</td><td>Crear layout Blade común, un helper JS de escape compartido y centralizar la URL de Java.</td><td>8, 9</td><td>4</td><td>jscpd por debajo del 10 % de duplicación; <code>grep 8080</code> solo en <code>config/</code> y <code>.env.example</code>.</td></tr>
+</table>
+<p class="small">Criterio: primero la severidad alta (1-3), después lo que da más beneficio con menos esfuerzo (4) y al final la refactorización más larga (5).</p>
+
+<!-- ============================== 6. CORRECCIÓN ============================== -->
+<h2 class="salto">6. Corrección aplicada (antes y después)</h2>
+<p>En la rama <code>analisis</code> se corrigieron los hallazgos 2, 4 y la parte PHP del 1 (commit <code>c626f0e</code>), y el hallazgo 5 (commit <code>9c9d6f3</code>):</p>
+<pre><code>c626f0e Elimino credenciales del código y leo el token del puente desde config
+ qrdi.php/app/Http/Controllers/IngresoController.php |  16 +---
+ qrdi.php/app/Models/IngresoModel.php               |  93 +---------------------
+ qrdi.php/config/services.php                       |   3 +
+ qrdi.php/tests/Feature/IngresoControllerTest.php   |  12 +--
+ 4 files changed, 14 insertions(+), 110 deletions(-)</code></pre>
+<div class="duo">
+<div><b>ANTES</b>
+<pre><code>$ vendor/bin/phpstan analyse --level=3
+ IngresoController.php
+ 14  Call to an undefined method
+     IngresoModel::registrar_usuario().
+ 168 Called 'env' outside of the config
+     directory ... use 'config'.
+ [ERROR] Found 2 errors
+
+$ php artisan config:cache
+$ curl -X POST /_puente/sesion
+       -H "X-QRDI-TOKEN: &lt;token correcto&gt;"
+{"success":false,"message":"No autorizado"}
+  -&gt; HTTP 403</code></pre></div>
+<div><b>DESPUÉS</b>
+<pre><code>$ vendor/bin/phpstan analyse --level=3
+ [OK] No errors
+
+
+
+$ php artisan config:cache
+$ curl -X POST /_puente/sesion
+       -H "X-QRDI-TOKEN: &lt;token correcto&gt;"
+{"success":true}  -&gt; HTTP 200
+$ (token incorrecto)
+{"success":false,...}  -&gt; HTTP 403</code></pre></div>
+</div>
+<pre><code>$ grep -rn "&lt;contraseña&gt;|&lt;correo&gt;|&lt;cédula&gt;|&lt;celular&gt;" app routes config resources tests   (DESPUÉS)
+(sin coincidencias en qrdi.php)
+Fuera de qrdi.php (no modificado, se reporta): qrdi.java/.../LoginModel.java  sql/.../AGREGAR_ADMIN.sql  sql/obsoleto/...
+
+$ php artisan test   (DESPUÉS)       Tests: 2 failed, 6 skipped, 46 passed (95 assertions)   ← igual que antes: sin regresiones</code></pre>
+<p class="cap">Evidencia: <code>fase7_phpstan_nivel3_DESPUES.txt</code>, <code>fase7_correccion_env_ANTES.txt</code> / <code>_DESPUES.txt</code>, <code>fase7_busqueda_clave_DESPUES.txt</code>, <code>fase7_phpunit_DESPUES.txt</code>, <code>fase7_diff_correccion.txt</code> (diff con datos enmascarados).</p>
+<div class="nota"><b>Importante:</b> borrar la clave del código no basta, porque sigue en el commit <code>7fd7e3e</code> de <code>origin/main</code> y sigue activa en Java. Hay que cambiarla (tarea 1 del plan).</div>
+
+<!-- ============================== 7. FASE 8 ============================== -->
+<h2>7. Preparación para GitHub (Fase 8)</h2>
+<p>Se dejaron listos y versionados en la rama <code>analisis</code> (commit <code>9c9d6f3</code>): <code>.github/dependabot.yml</code> (Composer y npm en <code>/qrdi.php</code>), <code>.github/workflows/codeql.yml</code> (JavaScript, porque CodeQL no analiza PHP), <code>.github/workflows/calidad.yml</code> (ESLint + PHPStan) y <code>qrdi.php/.env.example</code>. <b>Todavía no se ha hecho <code>git push</code></b>, así que aún no hay ejecuciones en Actions, alertas de Dependabot, Issues ni Pull Request. Con los resultados locales se espera que el job de ESLint falle (7 errores) y que el de PHPStan pase (0 errores tras la corrección).</p>
+
+<!-- ============================== 8. REFLEXIÓN ============================== -->
+<h2>8. Reflexión final</h2>
+<p class="nota" style="font-style:normal"><i>Borrador basado en los resultados; la guía pide que la reflexión esté escrita con palabras propias, así que debe revisarse y ajustarse antes de entregar.</i></p>
+<p>1) Lo que más sorprendió fue que una contraseña real quedara publicada dentro de código comentado y que siga activa en Java: “comentado” no significa “borrado”. También que el login dejaría de funcionar en producción solo por usar <code>env()</code> en un controlador, un error que las pruebas no detectaban. 2) La herramienta más útil fue PHPStan con Larastan: con solo 2 avisos señaló un método inexistente y el fallo del puente, y ese fallo se pudo comprobar con <code>config:cache</code>. Lighthouse ayudó a ver que una sola imagen hace que una página tarde 10 segundos. 3) Como hábito: nunca escribir claves en el código, mantener un <code>.env.example</code>, hacer commits pequeños con mensajes claros en ramas y ejecutar PHPStan y las pruebas antes de cada push.</p>
+
+<!-- ============================== 9. ANEXOS ============================== -->
+<h2>9. Anexos</h2>
+<p>Carpeta <code>DOCUMENTACION/Analisis_VSCode/</code>:</p>
+<table class="small">
+<tr><th>Archivo</th><th>Contenido</th></tr>
+<tr><td>evidencias/entorno_herramientas.txt</td><td>Versiones de VS Code, extensiones y herramientas</td></tr>
+<tr><td>evidencias/fase1_cloc.txt, fase1_archivos_mas_grandes.txt, fase1_estructura.txt</td><td>Conteo de líneas y árbol de carpetas</td></tr>
+<tr><td>evidencias/fase2_busqueda_claves.txt, fase2_busqueda_repetidos.txt, fase2_codigo_duplicado_jscpd.txt, fase2_todo_y_codigo_comentado.txt</td><td>Búsquedas globales y duplicación</td></tr>
+<tr><td>evidencias/fase3_sonarlint_panel_problemas.txt, reporte-eslint.txt, fase3_phpstan_nivel3_inicial.txt, fase3_phpstan_nivel5.txt, fase3_phpcs_psr12.txt, fase3_htmlhint.txt, fase3_vistas_sin_doctype.txt, fase3_phpunit_*.txt, html_renderizado/</td><td>Análisis estático y pruebas</td></tr>
+<tr><td>evidencias/fase4_composer_audit*.txt|json, fase4_npm_audit_outdated.txt, fase4_revision_seguridad_manual.txt, fase4_cdn_y_layouts.txt</td><td>Dependencias y seguridad</td></tr>
+<tr><td>evidencias/lighthouse/*.html|json, fase5_*.txt, capturas/*.png</td><td>Lighthouse, rutas con sesión, BD simulada, capturas</td></tr>
+<tr><td>evidencias/fase6_git_historial.txt</td><td>Historial Git</td></tr>
+<tr><td>evidencias/fase7_*.txt</td><td>Corrección: antes, después y diff</td></tr>
+<tr><td>simulacion_bd/crear_bd_simulada.php</td><td>Script de la base de datos simulada (datos ficticios)</td></tr>
+</table>
+<p class="small"><b>Capturas pendientes:</b> la guía pide capturas de la interfaz de VS Code (panel Problemas con SonarLint/Error Lens y GitLens “File History”). Este informe incluye las salidas exportadas de esas herramientas; las capturas de pantalla de la interfaz debe tomarlas el autor en su equipo. Repositorio remoto: <code>origin</code> = <code>github.com/BryanJulianPardoSoto/qrdi-testing</code> (rama <code>analisis</code> aún sin subir).</p>
+
+</body>
+</html>

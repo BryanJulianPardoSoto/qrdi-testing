@@ -1,0 +1,36 @@
+Panel "Problemas" de VS Code (Ctrl+Shift+M) - fuente "sonarqube" (SonarQube for IDE / SonarLint) y "ts"
+Exportado con la API de diagnósticos de VS Code el 2026-12-12, rama analisis (después del commit c626f0e).
+SonarLint analiza solo los archivos abiertos; se abrieron: los 6 controladores, 4 modelos principales,
+VerificarPermiso.php, RegistroErrores.php, routes/web.php, modal.js, ambientes.js, lector.js.
+Los archivos que no aparecen abajo no tenían avisos (o SonarLint no los reportó).
+Las líneas están en base 1.
+
+ARCHIVO                                         LÍNEA  REGLA       MENSAJE
+app/Http/Controllers/IngresoController.php      17-91  php:S125    Remove this commented out code.
+app/Models/IngresoModel.php                     11     php:S116    Rename this field "$contraseña" to match ^[a-z][a-zA-Z0-9]*$
+app/Http/Controllers/AmbientesController.php    139    php:S1142   This method has 4 returns, which is more than the 3 allowed.
+app/Http/Controllers/SoporteController.php      1      php:S113    Add a new line at the end of this file.
+app/Http/Controllers/InventarioController.php   1      php:S113    Add a new line at the end of this file.
+app/Models/AmbientesModel.php                   16     php:S1068   Remove this unused "$estadoAmbiente" private field.
+app/Models/UsuariosModel.php                    14     php:S116    Rename this field "$user_id" ...
+app/Models/UsuariosModel.php                    16     php:S116    Rename this field "$id_number" ...
+app/Models/UsuariosModel.php                    50     php:S100    Rename function "sincronizar_roles" ...
+app/Models/UsuariosModel.php                    64     php:S100    Rename function "adjuntar_roles" ...
+app/Models/UsuariosModel.php                    129    php:S1192   Define a constant instead of duplicating this literal "USERS as U" 3 times.
+app/Models/InventarioModel.php                  1      php:S113    Add a new line at the end of this file.
+app/Models/InventarioModel.php                  39     php:S3776   Refactor this function to reduce its Cognitive Complexity from 64 to the 15 allowed.
+app/Models/InventarioModel.php                  42     php:S1142   This function has 9 returns, which is more than the 3 allowed.
+app/Http/Middleware/VerificarPermiso.php        1      php:S113    Add a new line at the end of this file.
+routes/web.php                                  118    php:S5332   Using HTTP protocol is insecure. Use HTTPS instead.
+routes/web.php                                  132    php:S5332   Using HTTP protocol is insecure. Use HTTPS instead.
+routes/web.php                                  170    php:S1131   Remove the useless trailing whitespaces at the end of this line.
+routes/web.php                                  171    php:S1131   Remove the useless trailing whitespaces at the end of this line.
+routes/web.php                                  197    php:S1131   Remove the useless trailing whitespaces at the end of this line.
+public/js/usuarios/modal.js                     146    ts:6133     'token' is declared but its value is never read.
+public/js/ambientes/ambientes.js                176    ts:2570     Could not find name 'QRCode' (global cargado por CDN: falso positivo).
+
+Clasificación (guía, Fase 3.1 paso 5):
+- Error: ninguno de SonarLint (los 2 errores reales los dio PHPStan).
+- Vulnerabilidad / punto sensible de seguridad: php:S5332 (URLs http:// hacia el servicio Java) x2.
+- Code smell: S3776 (complejidad cognitiva 64), S1142 x2, S1068, S1192, S125.
+- Aviso menor: S116/S100 (nombres snake_case), S113, S1131.

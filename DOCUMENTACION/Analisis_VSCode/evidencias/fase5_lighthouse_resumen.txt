@@ -1,0 +1,73 @@
+
+### movil_admin_dashboard.report.json  finalUrl=http://127.0.0.1:8000/admin_dashboard  formFactor=mobile
+Scores: Performance=90 | Accessibility=89 | Best Practices=96 | SEO=92
+FCP=2.6 s LCP=3.1 s TBT=50 ms CLS=0 TotalBytes=Total size was 313 KiB
+ - [largest-contentful-paint-element] Largest Contentful Paint element (3,060 ms)
+ - [render-blocking-insight] Render blocking requests 
+ - [render-blocking-resources] Eliminate render-blocking resources (Est savings of 370 ms)
+ - [unused-css-rules] Reduce unused CSS (Est savings of 46 KiB)
+ - [unused-javascript] Reduce unused JavaScript (Est savings of 23 KiB)
+ - [button-name] Buttons do not have an accessible name 
+ - [color-contrast] Background and foreground colors do not have a sufficient contrast ratio. 
+ - [image-redundant-alt] Image elements have `[alt]` attributes that are redundant text. 
+ - [doctype] Page lacks the HTML doctype, thus triggering quirks-mode 
+ - [meta-description] Document does not have a meta description 
+ - [font-display-insight] Font display 
+ - [network-dependency-tree-insight] Network dependency tree 
+ - [uses-long-cache-ttl] Serve static assets with an efficient cache policy (6 resources found)
+ - [unminified-css] Minify CSS (Est savings of 5 KiB)
+
+### movil_preguntas.report.json  finalUrl=http://127.0.0.1:8000/preguntas  formFactor=mobile
+Scores: Performance=72 | Accessibility=100 | Best Practices=96 | SEO=92
+FCP=2.3 s LCP=10.7 s TBT=0 ms CLS=0 TotalBytes=Total size was 1,991 KiB
+ - [cache-insight] Use efficient cache lifetimes (Est savings of 1,736 KiB)
+ - [image-delivery-insight] Improve image delivery (Est savings of 1,703 KiB)
+ - [largest-contentful-paint-element] Largest Contentful Paint element (10,730 ms)
+ - [modern-image-formats] Serve images in next-gen formats (Est savings of 1,596 KiB)
+ - [uses-responsive-images] Properly size images (Est savings of 565 KiB)
+ - [uses-rel-preconnect] Preconnect to required origins (Est savings of 210 ms)
+ - [unused-css-rules] Reduce unused CSS (Est savings of 18 KiB)
+ - [largest-contentful-paint] Largest Contentful Paint (10.7 s)
+ - [errors-in-console] Browser errors were logged to the console 
+ - [render-blocking-resources] Eliminate render-blocking resources (Est savings of 1,440 ms)
+ - [meta-description] Document does not have a meta description 
+ - [font-display-insight] Font display 
+ - [lcp-discovery-insight] LCP request discovery 
+ - [network-dependency-tree-insight] Network dependency tree 
+   consola: Failed to load resource: the server responded with a status of 404 (Not Found)
+
+### movil_soporte.report.json  finalUrl=http://127.0.0.1:8000/soporte  formFactor=mobile
+Scores: Performance=96 | Accessibility=95 | Best Practices=100 | SEO=92
+FCP=2.1 s LCP=2.3 s TBT=0 ms CLS=0 TotalBytes=Total size was 386 KiB
+ - [render-blocking-insight] Render blocking requests 
+ - [render-blocking-resources] Eliminate render-blocking resources (Est savings of 1,280 ms)
+ - [unused-css-rules] Reduce unused CSS (Est savings of 33 KiB)
+ - [color-contrast] Background and foreground colors do not have a sufficient contrast ratio. 
+ - [meta-description] Document does not have a meta description 
+ - [font-display-insight] Font display 
+ - [network-dependency-tree-insight] Network dependency tree 
+ - [unsized-images] Image elements do not have explicit `width` and `height` 
+ - [uses-long-cache-ttl] Serve static assets with an efficient cache policy (6 resources found)
+ - [unminified-css] Minify CSS (Est savings of 3 KiB)
+ - [modern-image-formats] Serve images in next-gen formats (Est savings of 12 KiB)
+ - [uses-optimized-images] Efficiently encode images (Est savings of 5 KiB)
+ - [uses-text-compression] Enable text compression (Est savings of 14 KiB)
+ - [uses-responsive-images] Properly size images (Est savings of 15 KiB)
+
+### movil_usuarios.report.json  finalUrl=http://127.0.0.1:8000/usuarios  formFactor=mobile
+Scores: Performance=92 | Accessibility=88 | Best Practices=96 | SEO=92
+FCP=2.4 s LCP=2.9 s TBT=20 ms CLS=0 TotalBytes=Total size was 318 KiB
+ - [largest-contentful-paint-element] Largest Contentful Paint element (2,950 ms)
+ - [render-blocking-insight] Render blocking requests 
+ - [uses-text-compression] Enable text compression (Est savings of 56 KiB)
+ - [render-blocking-resources] Eliminate render-blocking resources (Est savings of 100 ms)
+ - [button-name] Buttons do not have an accessible name 
+ - [color-contrast] Background and foreground colors do not have a sufficient contrast ratio. 
+ - [image-redundant-alt] Image elements have `[alt]` attributes that are redundant text. 
+ - [doctype] Page lacks the HTML doctype, thus triggering quirks-mode 
+ - [meta-description] Document does not have a meta description 
+ - [font-display-insight] Font display 
+ - [network-dependency-tree-insight] Network dependency tree 
+ - [uses-long-cache-ttl] Serve static assets with an efficient cache policy (11 resources found)
+ - [unminified-css] Minify CSS (Est savings of 5 KiB)
+ - [unminified-javascript] Minify JavaScript (Est savings of 4 KiB)

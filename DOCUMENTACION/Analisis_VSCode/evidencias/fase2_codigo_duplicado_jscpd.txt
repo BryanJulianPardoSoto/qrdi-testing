@@ -1,0 +1,296 @@
+$ npx jscpd@3.5.10 app routes public/js resources/views --min-lines 6 --reporters console
+Clone found (php):
+ - resources\views\errors\404.blade.php [5:11 - 16:2] (11 lines, 101 tokens)
+   resources\views\errors\503.blade.php [5:14 - 16:2]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [13:7 - 21:2] (8 lines, 101 tokens)
+   resources\views\usuarios.blade.php [12:2 - 18:7]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [205:10 - 217:3] (12 lines, 135 tokens)
+   resources\views\usuarios.blade.php [141:8 - 153:2]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [219:29 - 229:4] (10 lines, 77 tokens)
+   resources\views\usuarios.blade.php [153:33 - 163:2]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [293:8 - 302:10] (9 lines, 102 tokens)
+   resources\views\usuarios.blade.php [284:7 - 293:8]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [302:10 - 311:6] (9 lines, 99 tokens)
+   resources\views\usuarios.blade.php [266:9 - 275:10]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [327:7 - 334:2] (7 lines, 82 tokens)
+   resources\views\usuarios.blade.php [275:10 - 283:4]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [361:12 - 370:12] (9 lines, 102 tokens)
+   resources\views\usuarios.blade.php [269:5 - 278:9]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [370:12 - 379:12] (9 lines, 99 tokens)
+   resources\views\usuarios.blade.php [278:5 - 287:9]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [379:12 - 388:12] (9 lines, 105 tokens)
+   resources\views\usuarios.blade.php [287:5 - 296:9]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [385:8 - 394:10] (9 lines, 105 tokens)
+   resources\views\usuarios.blade.php [376:7 - 385:8]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [388:12 - 397:12] (9 lines, 105 tokens)
+   resources\views\usuarios.blade.php [296:5 - 305:9]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [394:10 - 403:11] (9 lines, 102 tokens)
+   resources\views\usuarios.blade.php [358:9 - 367:10]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [411:6 - 425:2] (14 lines, 144 tokens)
+   resources\views\usuarios.blade.php [307:4 - 321:6]
+
+Clone found (php):
+ - resources\views\usuarios.blade.php [431:7 - 439:7] (8 lines, 86 tokens)
+   resources\views\usuarios.blade.php [367:10 - 375:4]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [18:2 - 38:2] (20 lines, 151 tokens)
+   resources\views\usuarios.blade.php [20:7 - 41:4]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [38:3 - 107:2] (69 lines, 637 tokens)
+   resources\views\usuarios.blade.php [39:4 - 108:7]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [107:3 - 125:2] (18 lines, 121 tokens)
+   resources\views\usuarios.blade.php [106:4 - 123:5]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [200:3 - 229:2] (29 lines, 278 tokens)
+   resources\views\usuarios.blade.php [448:7 - 475:2]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [258:2 - 276:10] (18 lines, 262 tokens)
+   resources\views\soportes_admin.blade.php [155:2 - 173:5]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [276:2 - 290:4] (14 lines, 131 tokens)
+   resources\views\soportes_admin.blade.php [173:2 - 189:8]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [296:2 - 307:8] (11 lines, 88 tokens)
+   resources\views\soportes_admin.blade.php [229:2 - 239:6]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [341:10 - 353:8] (12 lines, 93 tokens)
+   resources\views\usuarios.blade.php [230:7 - 240:8]
+
+Clone found (php):
+ - resources\views\soportes_admin.blade.php [356:8 - 365:2] (9 lines, 93 tokens)
+   resources\views\usuarios.blade.php [243:8 - 252:2]
+
+Clone found (php):
+ - resources\views\soporte.blade.php [76:4 - 83:3] (7 lines, 74 tokens)
+   resources\views\usuarios.blade.php [426:6 - 434:6]
+
+Clone found (php):
+ - resources\views\soporte.blade.php [80:7 - 89:9] (9 lines, 93 tokens)
+   resources\views\soporte.blade.php [72:9 - 80:7]
+
+Clone found (php):
+ - resources\views\respuesta_soporte.blade.php [17:2 - 26:5] (9 lines, 79 tokens)
+   resources\views\usuarios.blade.php [29:7 - 43:4]
+
+Clone found (php):
+ - resources\views\ingreso.blade.php [8:8 - 15:6] (7 lines, 84 tokens)
+   resources\views\soporte.blade.php [6:8 - 13:2]
+
+Clone found (php):
+ - resources\views\ingreso.blade.php [76:25 - 86:11] (10 lines, 108 tokens)
+   resources\views\soporte.blade.php [79:25 - 80:7]
+
+Clone found (php):
+ - resources\views\ingreso.blade.php [91:6 - 99:3] (8 lines, 92 tokens)
+   resources\views\usuarios.blade.php [406:10 - 414:2]
+
+Clone found (php):
+ - resources\views\ingreso.blade.php [103:7 - 114:3] (11 lines, 118 tokens)
+   resources\views\soporte.blade.php [100:9 - 109:2]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [1:1 - 10:4] (9 lines, 87 tokens)
+   resources\views\soportes_admin.blade.php [1:1 - 10:5]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [12:2 - 32:4] (20 lines, 167 tokens)
+   resources\views\usuarios.blade.php [18:7 - 38:2]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [36:4 - 54:2] (18 lines, 152 tokens)
+   resources\views\usuarios.blade.php [36:2 - 56:2]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [69:7 - 83:8] (14 lines, 110 tokens)
+   resources\views\usuarios.blade.php [110:2 - 124:3]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [96:8 - 102:2] (6 lines, 87 tokens)
+   resources\views\usuarios.blade.php [349:9 - 355:5]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [105:2 - 144:6] (39 lines, 481 tokens)
+   resources\views\soporte.blade.php [68:8 - 109:5]
+
+Clone found (php):
+ - resources\views\dashboard_instructor.blade.php [151:3 - 182:2] (31 lines, 301 tokens)
+   resources\views\usuarios.blade.php [445:4 - 476:2]
+
+Clone found (php):
+ - resources\views\dashboard_admin.blade.php [1:1 - 11:5] (10 lines, 98 tokens)
+   resources\views\soportes_admin.blade.php [1:1 - 11:4]
+
+Clone found (php):
+ - resources\views\dashboard_admin.blade.php [20:1 - 132:3] (112 lines, 980 tokens)
+   resources\views\usuarios.blade.php [21:1 - 89:2]
+
+Clone found (php):
+ - resources\views\dashboard_admin.blade.php [165:5 - 197:2] (32 lines, 307 tokens)
+   resources\views\usuarios.blade.php [444:4 - 476:2]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [1:1 - 15:6] (14 lines, 154 tokens)
+   resources\views\soportes_admin.blade.php [1:1 - 17:10]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [14:7 - 127:10] (113 lines, 975 tokens)
+   resources\views\soportes_admin.blade.php [13:2 - 125:8]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [198:7 - 209:13] (11 lines, 91 tokens)
+   resources\views\ambientes_asignados.blade.php [173:2 - 184:10]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [239:10 - 246:9] (7 lines, 76 tokens)
+   resources\views\ambientes_asignados.blade.php [165:6 - 172:12]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [248:11 - 258:2] (10 lines, 83 tokens)
+   resources\views\ambientes_asignados.blade.php [173:2 - 184:2]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [257:8 - 287:5] (30 lines, 313 tokens)
+   resources\views\soportes_admin.blade.php [196:2 - 229:7]
+
+Clone found (php):
+ - resources\views\ambientes_asignados.blade.php [294:6 - 301:9] (7 lines, 88 tokens)
+   resources\views\soportes_admin.blade.php [307:10 - 314:3]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [1:1 - 12:2] (11 lines, 106 tokens)
+   resources\views\soportes_admin.blade.php [1:1 - 12:2]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [14:2 - 121:10] (107 lines, 945 tokens)
+   resources\views\usuarios.blade.php [18:6 - 124:9]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [160:12 - 169:11] (9 lines, 82 tokens)
+   resources\views\usuarios.blade.php [157:2 - 166:9]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [260:11 - 274:6] (14 lines, 166 tokens)
+   resources\views\usuarios.blade.php [175:10 - 190:6]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [337:3 - 346:7] (9 lines, 92 tokens)
+   resources\views\usuarios.blade.php [243:8 - 252:2]
+
+Clone found (php):
+ - resources\views\ambientes_admin.blade.php [348:7 - 376:2] (28 lines, 283 tokens)
+   resources\views\soportes_admin.blade.php [200:2 - 476:2]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [5:11 - 14:2] (9 lines, 99 tokens)
+   resources\views\ambientes_admin.blade.php [5:5 - 14:7]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [8:12 - 67:2] (59 lines, 546 tokens)
+   resources\views\dashboard_instructor.blade.php [9:5 - 67:7]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [69:2 - 85:9] (16 lines, 118 tokens)
+   resources\views\usuarios.blade.php [110:2 - 124:9]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [240:2 - 247:10] (7 lines, 85 tokens)
+   resources\views\ambientes_asignados.blade.php [287:2 - 294:4]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [263:21 - 273:4] (10 lines, 80 tokens)
+   resources\views\usuarios.blade.php [230:7 - 240:3]
+
+Clone found (php):
+ - resources\views\ambiente.blade.php [267:4 - 294:7] (27 lines, 275 tokens)
+   resources\views\usuarios.blade.php [448:7 - 475:2]
+
+Clone found (javascript):
+ - public\js\usuarios\list.js [8:5 - 15:57] (7 lines, 75 tokens)
+   public\js\usuarios\modal.js [23:5 - 30:75]
+
+Clone found (javascript):
+ - public\js\usuarios\list.js [22:13 - 34:9] (12 lines, 112 tokens)
+   public\js\usuarios\modal.js [38:15 - 50:2]
+
+Clone found (javascript):
+ - public\js\usuarios\list.js [45:4 - 58:4] (13 lines, 119 tokens)
+   public\js\usuarios\modal.js [278:9 - 291:6]
+
+Clone found (javascript):
+ - public\js\login\login.js [31:2 - 40:4] (9 lines, 90 tokens)
+   public\js\soporte\admin.js [39:2 - 48:4]
+
+Clone found (javascript):
+ - public\js\ambientes\inventario.js [173:6 - 179:42] (6 lines, 96 tokens)
+   public\js\usuarios\modal.js [156:2 - 162:40]
+
+Clone found (javascript):
+ - public\js\ambientes\asignados.js [27:5 - 43:62] (16 lines, 153 tokens)
+   public\js\ambientes\mi_ambiente.js [12:5 - 28:9]
+
+Clone found (javascript):
+ - public\js\ambientes\aceptadas.js [10:5 - 21:93] (11 lines, 85 tokens)
+   public\js\ambientes\asignados.js [12:5 - 23:9]
+
+Clone found (javascript):
+ - public\js\ambientes\aceptadas.js [25:2 - 43:48] (18 lines, 131 tokens)
+   public\js\ambientes\asignados.js [32:2 - 50:49]
+
+Clone found (php):
+ - app\Http\Controllers\UsuariosController.php [114:26 - 123:2] (9 lines, 91 tokens)
+   app\Http\Controllers\UsuariosController.php [103:19 - 113:7]
+
+Clone found (php):
+ - app\Models\UsuariosModel.php [197:2 - 211:26] (14 lines, 110 tokens)
+   app\Models\UsuariosModel.php [139:8 - 152:15]
+
+Clone found (php):
+ - app\Models\UsuariosModel.php [225:15 - 239:2] (14 lines, 108 tokens)
+   app\Models\UsuariosModel.php [196:15 - 152:7]
+
+┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ php        │ 31             │ 4601        │ 43108        │ 63           │ 1229 (26.71%)    │ 11783 (27.33%)    │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ javascript │ 18             │ 2543        │ 23217        │ 8            │ 92 (3.62%)       │ 861 (3.71%)       │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total:     │ 49             │ 7144        │ 66325        │ 71           │ 1321 (18.49%)    │ 12644 (19.06%)    │
+└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 71 clones.
+Detection time:: 901.773ms

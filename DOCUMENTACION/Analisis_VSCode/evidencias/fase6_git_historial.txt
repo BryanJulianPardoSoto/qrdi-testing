@@ -1,0 +1,44 @@
+$ git log --oneline --graph --decorate -20
+* 7fd7e3e (HEAD -> analisis, origin/main, main) Initial project upload
+
+$ git shortlog -sn --all
+     1	BryanJulianPardoSoto
+
+$ git branch -a
+* analisis
+  main
+  remotes/origin/main
+
+$ git log --stat -5 (resumen)
+ sql/actualizar.sql                                 |   15 +
+ sql/instalar.sql                                   |   10 +
+ sql/obsoleto/SCRIPT_BD_QRDI_laravel_antiguo.sql    |  133 +
+ 439 files changed, 58636 insertions(+)
+
+$ git ls-files | wc -l
+439
+
+$ git ls-files | grep -iE "\.env$|node_modules/|vendor/|\.sqlite$|backup|_old|copia"
+qrdi.java/src/main/resources/templates/eje_old.html
+qrdi.php/tests/backup.php
+
+$ git ls-files | grep -iE "\.(docx|pdf|png|jpg|html)$" (binarios/reportes versionados)
+13
+1730 KiB  qrdi.java/src/main/resources/static/img/qrdi.png
+1378 KiB  qrdi.php/public/img/error_404.png
+1408 KiB  qrdi.php/public/img/error_503.png
+1730 KiB  qrdi.php/public/img/qrdi.png
+2626 KiB  qrdi.png
+
+$ git log -S "<contrasena-oculta>" --format="%h %ad %s" --date=short  (secreto en el historial)
+7fd7e3e 2026-12-12 Initial project upload
+
+$ git status --short (rama analisis, antes de commits)
+ M qrdi.php/composer.json
+ M qrdi.php/composer.lock
+ M qrdi.php/package-lock.json
+ M qrdi.php/package.json
+?? DOCUMENTACION/
+?? cookies_admin.txt
+?? qrdi.php/eslint.config.js
+?? qrdi.php/phpstan.neon

@@ -1,0 +1,33 @@
+$ grep -rlE "@extends|@include|<x-" resources/views  (uso de layouts/componentes Blade)
+(ninguna vista usa @extends, @include ni componentes)
+
+$ Vistas que repiten el menu lateral id="sidebarMenu"
+resources/views/ambiente.blade.php:1
+resources/views/ambientes_admin.blade.php:1
+resources/views/ambientes_asignados.blade.php:1
+resources/views/dashboard_admin.blade.php:1
+resources/views/dashboard_instructor.blade.php:1
+resources/views/soportes_admin.blade.php:1
+resources/views/usuarios.blade.php:1
+
+$ Etiquetas <script>/<link> externas completas en UNA linea y sin integrity (SRI)
+resources/views/ambiente.blade.php:11  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+resources/views/ambiente.blade.php:175  <script src="https://unpkg.com/html5-qrcode"></script>
+resources/views/ambientes_admin.blade.php:11  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="style
+resources/views/ambientes_admin.blade.php:14  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+resources/views/ambientes_asignados.blade.php:10  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="s
+resources/views/dashboard_admin.blade.php:11  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="style
+resources/views/dashboard_admin.blade.php:13  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+resources/views/dashboard_instructor.blade.php:12  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="
+resources/views/ingreso.blade.php:12  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+resources/views/ingreso.blade.php:13  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+resources/views/preguntas.blade.php:10  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+resources/views/respuesta_soporte.blade.php:8  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" c
+resources/views/respuesta_soporte.blade.php:10  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="sty
+resources/views/respuesta_soporte.blade.php:12  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin
+resources/views/soporte.blade.php:10  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+resources/views/soporte.blade.php:11  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+resources/views/soporte.blade.php:13  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+resources/views/soportes_admin.blade.php:10  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="styles
+resources/views/usuarios.blade.php:11  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+resources/views/usuarios.blade.php:12  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">

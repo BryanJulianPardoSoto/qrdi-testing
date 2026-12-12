@@ -1,0 +1,11 @@
+$ Vistas Blade sin <!DOCTYPE html> en la primera linea
+SIN DOCTYPE: resources/views/ambiente.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/ambientes_admin.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/ambientes_asignados.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/dashboard_admin.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/dashboard_instructor.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/ingreso.blade.php (linea 1: {{-- Vista del login antiguo en PHP (ya )
+SIN DOCTYPE: resources/views/soportes_admin.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/usuarios.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/errors/404.blade.php (linea 1: <html lang="es">)
+SIN DOCTYPE: resources/views/errors/503.blade.php (linea 1: <html lang="es">)

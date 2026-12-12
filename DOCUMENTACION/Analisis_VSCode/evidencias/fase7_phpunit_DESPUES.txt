@@ -1,0 +1,107 @@
+$ php artisan test  (DESPUES de la correccion)
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.43s  
+
+   PASS  Tests\Feature\AmbienteRutaTest
+  ✓ instructor ve la pagina de laravel                                                                           1.73s  
+  ✓ asignacion reenvia sesion y ambiente a java                                                                  1.78s  
+  ✓ asignacion transmite conflicto de java                                                                       0.02s  
+  ✓ asignacion requiere sesion java y codigo qr                                                                  0.07s  
+  ✓ usuario sin permiso no puede asignar                                                                         0.02s  
+  ✓ consulta qr reenvia la sesion a java                                                                         0.02s  
+  ✓ consulta sin sesion java devuelve 401                                                                        0.02s  
+  ✓ usuario sin permiso no puede consultar                                                                       0.02s  
+  ✓ error de java se transmite al cliente                                                                        0.02s  
+  ✓ error de conexion devuelve 502                                                                               0.78s  
+  ✓ respuesta no json de java devuelve 502                                                                       0.02s  
+  ✓ mi asignacion reenvia la sesion a java                                                                       0.02s  
+  ✓ terminar reenvia la observacion a java                                                                       0.02s  
+  ✓ terminar rechaza observacion muy larga                                                                       0.02s  
+  ✓ recepcion ve ambientes asignados                                                                             0.02s  
+  ✓ instructor no ve ambientes asignados                                                                         0.07s  
+  ✓ recepcion da visto bueno en java                                                                             0.02s  
+
+   PASS  Tests\Feature\ConsultaTablasRutaTest
+  ✓ administrador puede entrar al modulo de consulta                                                             0.08s  
+  ✓ usa la url de java configurada                                                                               0.02s  
+  ✓ usuario sin permiso no puede entrar al modulo                                                                0.02s  
+
+   FAIL  Tests\Feature\ExampleTest
+  ⨯ the application returns a successful response                                                                2.67s  
+  ✓ support response page returns a successful response                                                          0.06s  
+
+   WARN  Tests\Feature\IngresoControllerTest
+  - sin usuarios registrados se crea el administrador por defecto y permite iniciar sesion → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+  - iniciar sesion con credenciales invalidas falla → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+  - usuario con un solo rol ingresa directamente → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+  - usuario con varios roles debe seleccionar uno antes de ingresar → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+  - seleccionar rol sin sesion pendiente falla → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+  - cuenta inactiva no puede iniciar sesion → Login antiguo en PHP deshabilitado; el login lo hace Java (Spring Boot).
+
+   PASS  Tests\Feature\InventarioRegistroTest
+  ✓ roles 3 y 4 no pueden registrar inventario                                                                   0.02s  
+  ✓ sin sesion redirige al inicio                                                                                0.02s  
+  ✓ error de base de datos responde 500                                                                          0.85s  
+  ✓ registro invalido responde 422 with data set " pareja con cantidades distintas"                              0.03s  
+  ✓ registro invalido responde 422 with data set " cantidad 51"                                                  0.02s  
+  ✓ registro invalido responde 422 with data set " descripcion de 1001 caracteres"                               0.02s  
+  ✓ registro invalido responde 422 with data set " estado invalido"                                              0.02s  
+  ✓ registro invalido responde 422 with data set " producto fuera del catálogo"                                  0.02s  
+  ✓ registro invalido responde 422 with data set " producto repetido"                                            0.05s  
+
+   PASS  Tests\Feature\UsuariosControllerTest
+  ✓ registrar usuario con varios roles                                                                           0.55s  
+  ✓ registrar usuario sin roles falla validacion                                                                 0.04s  
+  ✓ editar usuario reemplaza los roles asignados                                                                 0.04s  
+  ✓ consultar usuario editar devuelve los roles concatenados                                                     0.02s  
+
+   FAIL  Tests\Feature\ViewsSmokeTest
+  ⨯ las vistas principales cargan correctamente with data set "login"                                            0.02s  
+  ✓ las vistas principales cargan correctamente with data set "soporte"                                          0.02s  
+  ✓ las vistas principales cargan correctamente with data set "preguntas"                                        0.02s  
+  ✓ las vistas principales cargan correctamente with data set "ambiente"                                         0.02s  
+  ✓ las vistas principales cargan correctamente with data set "instructor"                                       0.02s  
+  ✓ las vistas principales cargan correctamente with data set "admin dashboard"                                  0.02s  
+  ✓ las vistas principales cargan correctamente with data set "ambientes"                                        0.02s  
+  ✓ las vistas principales cargan correctamente with data set "usuarios"                                         0.02s  
+  ✓ rol 4 no puede eliminar ambientes                                                                            0.02s  
+  ✓ rol 3 no puede eliminar usuarios                                                                             0.02s  
+  ✓ rol 2 no puede ver soportes                                                                                  0.02s  
+  ✓ sin sesion redirige al inicio de sesion                                                                      0.02s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ExampleTest > the application returns a successful response                                    
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests\Feature\ExampleTest.php:19
+     15▕     public function test_the_application_returns_a_successful_response(): void
+     16▕     {
+     17▕         $response = $this->get('/');
+     18▕ 
+  ➜  19▕         $response->assertStatus(200);
+     20▕     }
+     21▕ 
+     22▕     public function test_support_response_page_returns_a_successful_response(): void
+     23▕     {
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with data set "login"             
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests\Feature\ViewsSmokeTest.php:29
+     25▕         }
+     26▕ 
+     27▕         $respuesta = $this->get($ruta);
+     28▕ 
+  ➜  29▕         $respuesta->assertOk();
+     30▕     }
+     31▕ 
+     32▕     public static function rutasPublicasProvider(): array
+     33▕     {
+
+
+  Tests:    2 failed, 6 skipped, 46 passed (95 assertions)
+  Duration: 14.66s
+

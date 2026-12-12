@@ -1,0 +1,7 @@
+$ grep -rn "<contrasena-oculta>|<correo-oculto>|<cedula-oculta>|<celular-oculto>" app routes config resources tests  (DESPUES)
+(sin coincidencias en qrdi.php)
+
+$ Fuera de qrdi.php (no modificado, se reporta):
+../qrdi.java/src/main/java/qrdi/java/models/LoginModel.java
+../sql/02_procedimientos/administrador_predeterminado/AGREGAR_ADMIN.sql
+../sql/obsoleto/SCRIPT_BD_QRDI_laravel_antiguo.sql

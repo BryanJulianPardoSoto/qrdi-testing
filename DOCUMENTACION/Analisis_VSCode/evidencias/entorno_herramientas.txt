@@ -1,0 +1,55 @@
+$ code --version
+1.150.0
+c1c08d4bc39acf595a956a93846b9cd257d466af
+x64
+
+$ code --list-extensions --show-versions
+anthropic.claude-code@2.1.346
+dbaeumer.vscode-eslint@3.0.34
+eamodio.gitlens@19.7.0
+equinusocio.vsc-material-theme-icons@3.9.2
+firsttris.vscode-jest-runner@0.4.152
+hediet.vscode-drawio@1.24.0
+leizongmin.node-module-intellisense@1.5.0
+ms-python.debugpy@2026.6.0
+ms-python.python@2026.14.0
+ms-python.vscode-pylance@2026.4.1
+ms-python.vscode-python-envs@1.46.0
+ritwickdey.liveserver@5.7.10
+sonarsource.sonarlint-vscode@6.5.0
+yzhang.markdown-all-in-one@3.6.3
+
+$ git --version / php --version / composer --version / node --version / npm --version
+git version 2.56.1.windows.1
+PHP 8.3.37 (cli) (built: Nov 18 2026 01:04:48) (NTS Visual C++ 2019 x64)
+Composer version 2.11.4 2026-12-09 16:36:26
+v22.11.0
+10.9.0
+
+Nota: PHP 8.3.37, Composer y Node 22.11 se instalaron en modo portable en C:\Users\APRENDIZ\tools (no estaban en el equipo). No hay MySQL: se usa SQLite como BD simulada.
+
+$ "C:\Program Files\Google\Chrome\Application\chrome.exe" version
+159.0.8154.58
+
+$ code --list-extensions --show-versions  (despues de instalar las extensiones de la guia, seccion 5.1)
+anthropic.claude-code@2.1.346
+bmewburn.vscode-intelephense-client@1.18.5
+dbaeumer.vscode-eslint@3.0.34
+eamodio.gitlens@19.7.0
+equinusocio.vsc-material-theme-icons@3.9.2
+esbenp.prettier-vscode@12.4.0
+firsttris.vscode-jest-runner@0.4.152
+gruntfuggly.todo-tree@0.0.226
+hediet.vscode-drawio@1.24.0
+htmlhint.vscode-htmlhint@1.17.0
+leizongmin.node-module-intellisense@1.5.0
+ms-python.debugpy@2026.6.0
+ms-python.python@2026.14.0
+ms-python.vscode-pylance@2026.4.1
+ms-python.vscode-python-envs@1.46.0
+ritwickdey.liveserver@5.7.10
+sonarsource.sonarlint-vscode@6.5.0
+streetsidesoftware.code-spell-checker@4.10.0
+uctakeoff.vscode-counter@3.8.1
+usernamehw.errorlens@3.30.0
+yzhang.markdown-all-in-one@3.6.3

@@ -1,0 +1,7 @@
+$ grep -rnE "TODO|FIXME|HACK|XXX" app routes resources public/js config database tests (equivalente a Todo Tree)
+(sin coincidencias)
+
+$ Bloques de codigo comentado (rutas/metodos antiguos) - lineas con "//Route::" o "/*" seguido de codigo
+routes/web.php:12://Route::post('/registro',[IngresoController::class,'registrar_usuario'])->name('registrar_usuario');//
+routes/web.php:22:/* Rutas Antiguas de login
+app/Http/Controllers/IngresoController.php:17:    /* public function iniciar_sesion(Request $datos_usuario){

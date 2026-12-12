@@ -1,0 +1,38 @@
+$ grep "{!!" resources/views   (salida sin escapar en Blade)
+(total: 0)
+
+$ grep -E "DB::(raw|select|statement|unprepared)|whereRaw|selectRaw" app routes   (SQL crudo)
+app/Models/InventarioModel.php:35:        ], DB::select('CALL PRODUCTS_CONSULTAR()'));
+app/Models/InventarioModel.php:103:                    DB::statement('CALL INVENTORY_REGISTRAR(?,?,?,?,?,?)', [
+
+$ grep -c "<form" vs "@csrf" por vista
+resources/views/ambiente.blade.php forms=1 csrf=3
+resources/views/ambientes_admin.blade.php forms=3 csrf=3
+resources/views/ambientes_asignados.blade.php forms=2 csrf=2
+resources/views/dashboard_admin.blade.php forms=2 csrf=1
+resources/views/dashboard_instructor.blade.php forms=2 csrf=2
+resources/views/ingreso.blade.php forms=2 csrf=1
+resources/views/soporte.blade.php forms=1 csrf=1
+resources/views/soportes_admin.blade.php forms=1 csrf=2
+resources/views/usuarios.blade.php forms=3 csrf=3
+
+$ grep -c "innerHTML" public/js (insercion de HTML dinamico)
+public/js/ambientes/ambientes.js:3
+public/js/ambientes/asignados.js:1
+public/js/ambientes/mi_ambiente.js:2
+public/js/login/login.js:1
+public/js/usuarios/list.js:3
+public/js/usuarios/modal.js:3
+
+$ Validacion en servidor: llamadas a ->validate( en controladores
+app/Http/Controllers/AmbientesController.php:9
+app/Http/Controllers/Controller.php:0
+app/Http/Controllers/IngresoController.php:4
+app/Http/Controllers/InventarioController.php:1
+app/Http/Controllers/SoporteController.php:2
+app/Http/Controllers/UsuariosController.php:3
+
+$ Contrasenas: Hash::make en modelos
+app/Models/IngresoModel.php:41:                    'User_Password' => Hash::make('@B*******(oculta)'),
+app/Models/UsuariosModel.php:97:                        'User_Password' => Hash::make($this->password),
+app/Models/UsuariosModel.php:167:                    $datosActualizar['User_Password'] = Hash::make($this->password);

@@ -1,0 +1,36 @@
+$ vendor/bin/phpstan analyse --level=5 --no-progress
+Note: Using configuration file C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\phpstan.neon.
+ ------ ---------------------------------------------------------------------------------------------------------- 
+  Line   app\Http\Controllers\IngresoController.php                                                                
+ ------ ---------------------------------------------------------------------------------------------------------- 
+  14     Call to an undefined method App\Models\IngresoModel::registrar_usuario().                                 
+         🪪  method.notFound                                                                                       
+  168    Called 'env' outside of the config directory which returns null when the config is cached, use 'config'.  
+         🪪  larastan.noEnvCallsOutsideOfConfig                                                                    
+ ------ ---------------------------------------------------------------------------------------------------------- 
+
+ ------ --------------------------------------------------------------------------------------------------------------- 
+  Line   app\Models\AmbientesModel.php                                                                                  
+ ------ --------------------------------------------------------------------------------------------------------------- 
+  16     Property App\Models\AmbientesModel::$estadoAmbiente is unused.                                                 
+         🪪  property.unused                                                                                            
+         💡  See: https://phpstan.org/developing-extensions/always-read-written-properties                              
+  162    Strict comparison using !== between int and false will always evaluate to true.                                
+         🪪  notIdentical.alwaysTrue                                                                                    
+         💡  Because the type is coming from a PHPDoc, you can turn off this check by setting treatPhpDocTypesAsCertain  
+         : false in your phpstan.neon.                                                                                  
+ ------ --------------------------------------------------------------------------------------------------------------- 
+
+ ------ ----------------------------------------------------------------------------------- 
+  Line   app\Models\IngresoModel.php                                                        
+ ------ ----------------------------------------------------------------------------------- 
+  15     Property App\Models\IngresoModel::$contraseña is never read, only written.         
+         🪪  property.onlyWritten                                                           
+         💡  See: https://phpstan.org/developing-extensions/always-read-written-properties  
+  16     Property App\Models\IngresoModel::$email is never read, only written.              
+         🪪  property.onlyWritten                                                           
+         💡  See: https://phpstan.org/developing-extensions/always-read-written-properties  
+ ------ ----------------------------------------------------------------------------------- 
+
+ [ERROR] Found 6 errors                                                                                                
+

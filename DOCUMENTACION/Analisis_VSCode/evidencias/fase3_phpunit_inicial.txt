@@ -1,0 +1,921 @@
+$ php artisan test
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.01s  
+
+   FAIL  Tests\Feature\AmbienteRutaTest
+  ⨯ instructor ve la pagina de laravel                                                                           0.37s  
+  ⨯ asignacion reenvia sesion y ambiente a java                                                                  0.03s  
+  ⨯ asignacion transmite conflicto de java                                                                       0.02s  
+  ⨯ asignacion requiere sesion java y codigo qr                                                                  0.02s  
+  ⨯ usuario sin permiso no puede asignar                                                                         0.02s  
+  ⨯ consulta qr reenvia la sesion a java                                                                         0.02s  
+  ⨯ consulta sin sesion java devuelve 401                                                                        0.02s  
+  ⨯ usuario sin permiso no puede consultar                                                                       0.02s  
+  ⨯ error de java se transmite al cliente                                                                        0.02s  
+  ⨯ error de conexion devuelve 502                                                                               0.02s  
+  ⨯ respuesta no json de java devuelve 502                                                                       0.02s  
+  ⨯ mi asignacion reenvia la sesion a java                                                                       0.02s  
+  ⨯ terminar reenvia la observacion a java                                                                       0.02s  
+  ⨯ terminar rechaza observacion muy larga                                                                       0.02s  
+  ⨯ recepcion ve ambientes asignados                                                                             0.02s  
+  ⨯ instructor no ve ambientes asignados                                                                         0.02s  
+  ⨯ recepcion da visto bueno en java                                                                             0.02s  
+
+   FAIL  Tests\Feature\ConsultaTablasRutaTest
+  ⨯ administrador puede entrar al modulo de consulta                                                             0.03s  
+  ⨯ usa la url de java configurada                                                                               0.03s  
+  ⨯ usuario sin permiso no puede entrar al modulo                                                                0.02s  
+
+   FAIL  Tests\Feature\ExampleTest
+  ⨯ the application returns a successful response                                                                0.16s  
+  ⨯ support response page returns a successful response                                                          0.02s  
+
+   WARN  Tests\Feature\IngresoControllerTest
+  ! sin usuarios registrados se crea el administrador por defecto y permite iniciar sesion → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+  ! iniciar sesion con credenciales invalidas falla → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+  ! usuario con un solo rol ingresa directamente → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+  ! usuario con varios roles debe seleccionar uno antes de ingresar → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+  ! seleccionar rol sin sesion pendiente falla → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+  ! cuenta inactiva no puede iniciar sesion → file_get_contents(C:\Users\APRENDIZ\Downloads\qrdi-main\qrdi-main\qrdi.php\.env): Failed to open stream: No such file or directory
+
+   FAIL  Tests\Feature\InventarioRegistroTest
+  ⨯ roles 3 y 4 no pueden registrar inventario                                                                   0.03s  
+  ⨯ sin sesion redirige al inicio                                                                                0.02s  
+  ⨯ error de base de datos responde 500                                                                          0.03s  
+  ⨯ registro invalido responde 422 with data set " pareja con cantidades distintas"                              0.02s  
+  ⨯ registro invalido responde 422 with data set " cantidad 51"                                                  0.02s  
+  ⨯ registro invalido responde 422 with data set " descripcion de 1001 caracteres"                               0.02s  
+  ⨯ registro invalido responde 422 with data set " estado invalido"                                              0.02s  
+  ⨯ registro invalido responde 422 with data set " producto fuera del catálogo"                                  0.03s  
+  ⨯ registro invalido responde 422 with data set " producto repetido"                                            0.02s  
+
+   FAIL  Tests\Feature\UsuariosControllerTest
+  ⨯ registrar usuario con varios roles                                                                           0.02s  
+  ⨯ registrar usuario sin roles falla validacion                                                                 0.02s  
+  ⨯ editar usuario reemplaza los roles asignados                                                                 0.02s  
+  ⨯ consultar usuario editar devuelve los roles concatenados                                                     0.02s  
+
+   FAIL  Tests\Feature\ViewsSmokeTest
+  ⨯ las vistas principales cargan correctamente with data set "login"                                            0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "soporte"                                          0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "preguntas"                                        0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "ambiente"                                         0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "instructor"                                       0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "admin dashboard"                                  0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "ambientes"                                        0.02s  
+  ⨯ las vistas principales cargan correctamente with data set "usuarios"                                         0.02s  
+  ⨯ rol 4 no puede eliminar ambientes                                                                            0.02s  
+  ⨯ rol 3 no puede eliminar usuarios                                                                             0.02s  
+  ⨯ rol 2 no puede ver soportes                                                                                  0.02s  
+  ⨯ sin sesion redirige al inicio de sesion                                                                      0.02s  
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > instructor ve la pagina de laravel                 MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > asignacion reenvia sesion y ambiente a java        MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > asignacion transmite conflicto de java             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > asignacion requiere sesion java y codigo qr        MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > usuario sin permiso no puede asignar               MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > consulta qr reenvia la sesion a java               MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > consulta sin sesion java devuelve 401              MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > usuario sin permiso no puede consultar             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > error de java se transmite al cliente              MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > error de conexion devuelve 502                     MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > respuesta no json de java devuelve 502             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > mi asignacion reenvia la sesion a java             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > terminar reenvia la observacion a java             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > terminar rechaza observacion muy larga             MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > recepcion ve ambientes asignados                   MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > instructor no ve ambientes asignados               MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\AmbienteRutaTest > recepcion da visto bueno en java                   MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ConsultaTablasRutaTest > administrador puede entrar al modulo de co…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ConsultaTablasRutaTest > usa la url de java configurada               MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ConsultaTablasRutaTest > usuario sin permiso no puede entrar al mod…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ExampleTest > the application returns a successful response           MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ExampleTest > support response page returns a successful response     MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > roles 3 y 4 no pueden registrar inventario   MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > sin sesion redirige al inicio                MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > error de base de datos responde 500          MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\InventarioRegistroTest > registro invalido responde 422 with data s…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\UsuariosControllerTest > registrar usuario con varios roles           MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\UsuariosControllerTest > registrar usuario sin roles falla validaci…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\UsuariosControllerTest > editar usuario reemplaza los roles asignad…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\UsuariosControllerTest > consultar usuario editar devuelve los role…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > las vistas principales cargan correctamente with d…  MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > rol 4 no puede eliminar ambientes                    MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > rol 3 no puede eliminar usuarios                     MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > rol 2 no puede ver soportes                          MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+  ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────  
+   FAILED  Tests\Feature\ViewsSmokeTest > sin sesion redirige al inicio de sesion              MissingAppKeyException   
+  No application encryption key has been specified.
+
+  at vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+     79▕     protected function key(array $config)
+     80▕     {
+     81▕         return tap($config['key'], function ($key) {
+     82▕             if (empty($key)) {
+  ➜  83▕                 throw new MissingAppKeyException;
+     84▕             }
+     85▕         });
+     86▕     }
+     87▕ }
+
+  1   vendor\laravel\framework\src\Illuminate\Encryption\EncryptionServiceProvider.php:83
+  2   vendor\laravel\framework\src\Illuminate\Support\helpers.php:393
+
+
+  Tests:    47 failed, 6 warnings, 1 passed (9 assertions)
+  Duration: 1.90s
+

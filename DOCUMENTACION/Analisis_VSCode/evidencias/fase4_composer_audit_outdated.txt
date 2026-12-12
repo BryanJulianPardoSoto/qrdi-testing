@@ -1,0 +1,696 @@
+$ composer audit
+Found 60 security vulnerability advisories affecting 12 packages:
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/guzzle                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-3vmw-783p-b41f                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Response header lines misread as separate headers in guzzlehttp/guzzle           |
+| URL               | https://github.com/guzzle/guzzle/security/advisories/GHSA-q8xj-qg45-4pvq         |
+| Affected versions | <7.17.4|>=8.0.0,<8.6.4                                                           |
+| Reported at       | 2026-12-07T03:07:02+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/guzzle                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-qbjw-g7cw-56zd                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Proxy credentials disclosed to tunneled origins by the stream handler in         |
+|                   | guzzlehttp/guzzle                                                                |
+| URL               | https://github.com/guzzle/guzzle/security/advisories/GHSA-fhrc-5gm6-wm85         |
+| Affected versions | >=7.3.0,<7.17.1|>=8.0.0,<8.6.1                                                   |
+| Reported at       | 2026-12-01T16:52:08+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/guzzle                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-3rbx-zm6m-g9fw                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Malformed proxy URL can silently bypass the configured proxy in                  |
+|                   | guzzlehttp/guzzle                                                                |
+| URL               | https://github.com/guzzle/guzzle/security/advisories/GHSA-q8h8-pjjq-cq2h         |
+| Affected versions | <7.16.5|>=8.0.0,<8.5.4                                                           |
+| Reported at       | 2026-11-20T23:19:17+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/guzzle                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-ts7w-qjfc-3p2g                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Malformed bracketed host can bypass host-based checks in guzzlehttp/guzzle       |
+| URL               | https://github.com/guzzle/guzzle/security/advisories/GHSA-hpvq-6rrx-pc47         |
+| Affected versions | <7.16.3                                                                          |
+| Reported at       | 2026-11-17T16:27:11+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/guzzle                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-w3q2-571g-f8mk                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | URI fragments disclosed in stream handler request targets in guzzlehttp/guzzle   |
+| URL               | https://github.com/guzzle/guzzle/security/advisories/GHSA-gqx6-m769-3x35         |
+| Affected versions | <7.16.3|>=8.0.0,<8.5.2                                                           |
+| Reported at       | 2026-11-17T16:27:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | guzzlehttp/psr7                                                                  |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-hrz5-55gq-w5ft                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Host Confusion via Incomplete Bracketed Host Validation in guzzlehttp/psr7       |
+| URL               | https://github.com/guzzle/psr7/security/advisories/GHSA-jwvc-hj95-82hh           |
+| Affected versions | <2.13.4                                                                          |
+| Reported at       | 2026-11-17T16:27:04+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-t3j2-z489-s8s7                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Operator injection in the two-argument form of whereRelation(), wherePivot() and |
+|                   | whereNot()                                                                       |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-4829-mfp9-g3rr     |
+| Affected versions | >=13.0.0,<13.46.0|<12.77.0                                                       |
+| Reported at       | 2026-12-09T09:22:01+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-3hwq-8887-7jyg                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | TrustProxies accepts non-path X-Forwarded-Prefix values, allowing generated URLs |
+|                   | and password reset links to point to another host                                |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-mgcq-m6gm-6rf9     |
+| Affected versions | <12.76.0|>=13.0.0,<13.46.0                                                       |
+| Reported at       | 2026-12-09T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-5dj2-fd25-jhbd                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Memory exhaustion in validation message formatting via placeholders in wildcard  |
+|                   | array keys                                                                       |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-95r9-r7qm-3h5q     |
+| Affected versions | <12.76.0|>=13.0.0,<13.46.0                                                       |
+| Reported at       | 2026-12-09T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-wc5q-4dzj-9kcd                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Unvalidated X-Forwarded-Prefix from trusted proxies allows URL injection into    |
+|                   | generated URLs and password-reset mail                                           |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-584h-q53v-xhgf     |
+| Affected versions | <12.76.0|>=13.0.0,<13.46.0                                                       |
+| Reported at       | 2026-12-09T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-xdzw-wz88-g4fr                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Unescaped Vite asset tag attributes with trusted X-Forwarded-Prefix allow HTML   |
+|                   | injection in framework                                                           |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-ghf7-h74p-xxrm     |
+| Affected versions | <12.76.0|>=13.0.0,<13.46.0                                                       |
+| Reported at       | 2026-12-09T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-h3t8-9js4-fnmt                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Open redirect bypass in RedirectResponse::enforceSameOrigin() via backslash URL  |
+|                   | parser mismatch                                                                  |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-fm9p-5jp3-v552     |
+| Affected versions | <12.76.0|>=13.0.0,<13.46.0                                                       |
+| Reported at       | 2026-12-09T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-831d-m9yh-dqkh                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | HTML attribute injection in Markdown mail when Markdown::withSecuredEncoding()   |
+|                   | is enabled                                                                       |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-58jq-583v-r2jw     |
+| Affected versions | >=13.0.0,<13.44.1|>=12.14.1,<12.74.0                                             |
+| Reported at       | 2026-12-02T09:56:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-8xww-thk8-8pd2                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Distinct validation rule bypass with invalid UTF-8 array keys                    |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-c7rh-m4h3-jw44     |
+| Affected versions | <12.75.0|>=13.0.0,<13.45.0                                                       |
+| Reported at       | 2026-12-02T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-72qz-99bg-gc1h                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Denial of Service using the `distinct` validation rule                           |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-jrc9-gpx2-4p3r     |
+| Affected versions | <12.75.0|>=13.0.0,<13.45.0                                                       |
+| Reported at       | 2026-12-02T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-9k58-88tz-n56v                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Input validation bypass using `distinct` empty keys                              |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-w89r-9vfr-qfrm     |
+| Affected versions | <12.75.0|>=13.0.0,<13.45.0                                                       |
+| Reported at       | 2026-12-02T00:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-7567-ypy7-f3yn                                                              |
+| CVE               | CVE-2026-142610                                                                  |
+| Title             | Numeric validation can exhaust resources via extreme exponent input              |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-c25c-x5r7-2v5m     |
+| Affected versions | <12.74.0|>=13.0.0,<13.44.1                                                       |
+| Reported at       | 2026-11-24T16:11:28+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-ckqv-7yzv-gvdp                                                              |
+| CVE               | CVE-2026-142636                                                                  |
+| Title             | Sanctum guard can resolve the lowest-ID user when evaluated inside an            |
+|                   | eager-loaded Eloquent relation definition                                        |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-vfxr-r8f8-gfmp     |
+| Affected versions | <12.73.0                                                                         |
+| Reported at       | 2026-11-18T12:40:46+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-sr9t-nhyt-2gqs                                                              |
+| CVE               | CVE-2026-142637                                                                  |
+| Title             | Fluent Rule::exists() and Rule::unique() where() values can be interpreted as    |
+|                   | reserved predicates instead of literal values                                    |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-ch34-gjmh-c4hp     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-16fm-tg19-kz9f                                                              |
+| CVE               | CVE-2026-142644                                                                  |
+| Title             | Quadratic regex backtracking in the decimal validation rule can cause denial of  |
+|                   | service                                                                          |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-h84h-g58v-xg2h     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-4zx3-v5y3-4kd2                                                              |
+| CVE               | CVE-2026-142641                                                                  |
+| Title             | File validation bypass via empty input field colliding with an upload in         |
+|                   | Request::all()                                                                   |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-hxc4-wvjf-r59p     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-c3qv-pyjx-rn63                                                              |
+| CVE               | CVE-2026-142642                                                                  |
+| Title             | XSS via unescaped Stringable values in Blade component attribute bag             |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-hv67-wfqj-w9xv     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-zqv1-wb2k-m778                                                              |
+| CVE               | CVE-2026-142623                                                                  |
+| Title             | Unbounded $ref chain resolution in Illuminate\JsonSchema\Deserializer allows     |
+|                   | denial of service                                                                |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-cgwv-q695-mj8g     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-nrwf-drgv-dtyn                                                              |
+| CVE               | CVE-2026-142643                                                                  |
+| Title             | Validation exists rule can be bypassed with integer or boolean input on          |
+|                   | MySQL/MariaDB                                                                    |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-wwq3-m3j5-wv66     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-3x2y-3rbt-8qtd                                                              |
+| CVE               | CVE-2026-142638                                                                  |
+| Title             | Unescaped bound attributes on Blade dynamic components that resolve to           |
+|                   | class-based components                                                           |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-9966-43cq-4mpr     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-zz6c-99qn-3hnd                                                              |
+| CVE               | CVE-2026-142626                                                                  |
+| Title             | Markdown secured encoding bypassed when Blade views are cached                   |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-5xc4-gpwg-p8wq     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-2jm5-zg8t-gmsk                                                              |
+| CVE               | CVE-2026-142635                                                                  |
+| Title             | IP Spoofing via Host Header in TrustProxies Middleware Forge/Vapor               |
+|                   | Auto-Detection                                                                   |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-559m-v249-7qw2     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-qvhs-ry2j-51w5                                                              |
+| CVE               | CVE-2026-142634                                                                  |
+| Title             | Eloquent mass-assignment guard bypass via attribute-name normalization mismatch  |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-6pxv-c29g-cc5h     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-nbbk-znnv-3y2b                                                              |
+| CVE               | CVE-2026-142611                                                                  |
+| Title             | Empty array key validation bypass                                                |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-cq3g-fj94-c8p3     |
+| Affected versions | <12.73.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-17T14:56:30+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-ttj4-387d-f4dg                                                              |
+| CVE               | CVE-2026-142645                                                                  |
+| Title             | Temporary signed URL expiration bypass                                           |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-v5ch-g375-82r6     |
+| Affected versions | <12.72.0|>=13.0.0,<13.41.0                                                       |
+| Reported at       | 2026-11-11T13:52:08+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-z7tc-rpn4-1cc2                                                              |
+| CVE               | CVE-2026-142647                                                                  |
+| Title             | Temporary signed URL expiration bypass via unencoded numeric-keyed route         |
+|                   | parameters                                                                       |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-6rv8-qj5v-p8ch     |
+| Affected versions | <12.72.0|>=13.0.0,<13.41.0                                                       |
+| Reported at       | 2026-11-11T13:51:58+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-6gnv-zb3x-x4nv                                                              |
+| CVE               | CVE-2026-142624                                                                  |
+| Title             | Nested sometimes validation rules skipped when value is __missing__              |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-f3ph-5p6j-34xr     |
+| Affected versions | <12.72.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-10T15:47:40+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-xggw-63vc-6cjz                                                              |
+| CVE               | CVE-2026-142625                                                                  |
+| Title             | Denial of service in email validation via oversized Unicode domains              |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-cvfq-f547-rv2g     |
+| Affected versions | <12.72.0|>=13.0.0,<13.43.0                                                       |
+| Reported at       | 2026-11-10T15:47:40+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-yxbx-3c9s-cjt9                                                              |
+| CVE               | CVE-2026-128083                                                                  |
+| Title             | Task Output Injection - Concurrency Process                                      |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-63hm-g96r-2m2q     |
+| Affected versions | <12.71.0|>=13.0.0,<13.40.0                                                       |
+| Reported at       | 2026-11-03T15:08:56+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-273f-gxck-7gpy                                                              |
+| CVE               | CVE-2026-142612                                                                  |
+| Title             | Denial of service via crafted JSON request body                                  |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-8h64-cpq2-9h2g     |
+| Affected versions | <12.74.0|>=13.0.0,<13.38.0                                                       |
+| Reported at       | 2026-10-20T10:47:31+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/framework                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-d5tc-s1qs-h781                                                              |
+| CVE               | CVE-2026-102279                                                                  |
+| Title             | XSS in Debug Page Information                                                    |
+| URL               | https://github.com/laravel/framework/security/advisories/GHSA-jh5r-qr3c-85q8     |
+| Affected versions | <12.69.0|>=13.0.0,<13.30.0                                                       |
+| Reported at       | 2026-09-01T13:20:40+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | laravel/pint                                                                     |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-dsy9-9bhh-pkx6                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Arbitrary file write outside the project                                         |
+| URL               | https://github.com/laravel/pint/security/advisories/GHSA-x3fj-vxgr-g763          |
+| Affected versions | <1.32.2                                                                          |
+| Reported at       | 2026-11-18T12:41:34+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | league/commonmark                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-2bmm-q557-5vc9                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Inefficient regular expressions allow denial of service, especially with PCRE    |
+|                   | JIT disabled                                                                     |
+| URL               | https://github.com/thephpleague/commonmark/security/advisories/GHSA-jj45-w5cj-2h |
+|                   | c8                                                                               |
+| Affected versions | <=2.10.8                                                                         |
+| Reported at       | 2026-11-25T20:11:52+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | league/commonmark                                                                |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-m1cp-gj4q-vmzp                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | `max_delimiters_per_line` undercounted long delimiter runs                       |
+| URL               | https://github.com/thephpleague/commonmark/security/advisories/GHSA-h4px-59g8-q3 |
+|                   | 7c                                                                               |
+| Affected versions | >=2.6.0,<2.10.8                                                                  |
+| Reported at       | 2026-11-24T15:45:56+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | league/commonmark                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-r8hh-2rbv-9n38                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Excessive backtracking in AttributesExtension attribute list parsing             |
+| URL               | https://github.com/thephpleague/commonmark/security/advisories/GHSA-8q9g-2c37-97 |
+|                   | xp                                                                               |
+| Affected versions | >=2.0.0,<2.10.8                                                                  |
+| Reported at       | 2026-11-24T15:45:54+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | league/commonmark                                                                |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-m2dq-1fhr-29b1                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | DisallowedRawHtml bypassed when a disallowed tag name ends the raw-HTML literal: |
+|                   | `<script` alone survives the shipped GFM defaults, giving stored XSS to anyone   |
+|                   | who can post Markdown                                                            |
+| URL               | https://github.com/thephpleague/commonmark/security/advisories/GHSA-97jj-33gv-5x |
+|                   | f9                                                                               |
+| Affected versions | >=1.3.0,<=2.10.1                                                                 |
+| Reported at       | 2026-09-21T12:30:13+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | league/commonmark                                                                |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-m4t9-vsgq-8khn                                                              |
+| CVE               | NO CVE                                                                           |
+| Title             | Quadratic-time denial of service in the GitHub Flavored Markdown Table extension |
+|                   | block-start scan                                                                 |
+| URL               | https://github.com/thephpleague/commonmark/security/advisories/GHSA-3q6v-r5mr-hx |
+|                   | v8                                                                               |
+| Affected versions | >=2.0.0,<=2.10.1                                                                 |
+| Reported at       | 2026-09-21T12:30:10+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | nesbot/carbon                                                                    |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-f7y1-63y2-26n7                                                              |
+| CVE               | CVE-2026-141398                                                                  |
+| Title             | isoFormat() and translatedFormat() take quadratic time in the length of the      |
+|                   | format string                                                                    |
+| URL               | https://github.com/CarbonPHP/carbon/security/advisories/GHSA-2v85-79j8-g549      |
+| Affected versions | >=2.0.0,<=3.15.1                                                                 |
+| Reported at       | 2026-12-02T10:40:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | nesbot/carbon                                                                    |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-4m8w-st5d-6d84                                                              |
+| CVE               | CVE-2026-140253                                                                  |
+| Title             | CarbonInterval::fromString() takes quadratic time in the number of parts (CPU    |
+|                   | exhaustion from a long duration string)                                          |
+| URL               | https://github.com/CarbonPHP/carbon/security/advisories/GHSA-5m4p-gmwq-gpww      |
+| Affected versions | >=1.25.0,<=3.15.1                                                                |
+| Reported at       | 2026-12-02T10:39:45+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-nxjs-s6hn-vb6m                                                              |
+| CVE               | CVE-2026-121619                                                                  |
+| Title             | The "private_ranges" Trusted Proxies Shortcut Trusts Clients Presenting an       |
+|                   | IPv4-Mapped, 6to4, Teredo or NAT64 Address as Reverse Proxies                    |
+| URL               | https://github.com/symfony/symfony/security/advisories/GHSA-xg2q-4rrq-657q       |
+| Affected versions | >=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11     |
+| Reported at       | 2026-11-04T11:26:51+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-7b9s-mkdg-qfhs                                                              |
+| CVE               | CVE-2026-133748                                                                  |
+| Title             | CVE-2026-133748: NoPrivateNetworkHttpClient With Custom Subnets Lets IPv4-Mapped |
+|                   | Addresses Through                                                                |
+| URL               | https://symfony.com/cve-2026-133748                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11                  |
+| Reported at       | 2026-11-04T11:23:22+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-qgp8-6q73-5w6n                                                              |
+| CVE               | CVE-2026-135802                                                                  |
+| Title             | CVE-2026-135802: Generated URLs Can Point to a Host Chosen by the Client         |
+| URL               | https://symfony.com/cve-2026-135802                                              |
+| Affected versions | >=2.0.0,<2.1.0|>=2.1.0,<2.2.0|>=2.2.0,<2.3.0|>=2.3.0,<2.4.0|>=2.4.0,<2.5.0|>=2.5 |
+|                   | .0,<2.6.0|>=2.6.0,<2.7.0|>=2.7.0,<2.8.0|>=2.8.0,<3.0.0|>=3.0.0,<3.1.0|>=3.1.0,<3 |
+|                   | .2.0|>=3.2.0,<3.3.0|>=3.3.0,<3.4.0|>=3.4.0,<4.0.0|>=4.0.0,<4.1.0|>=4.1.0,<4.2.0| |
+|                   | >=4.2.0,<4.3.0|>=4.3.0,<4.4.0|>=4.4.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11                  |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-mfk7-7n9q-vfyt                                                              |
+| CVE               | CVE-2026-135801                                                                  |
+| Title             | CVE-2026-135801: Path Rules Enforced in Front of PHP Can Be Bypassed by          |
+|                   | Appending the Path to the Script Name                                            |
+| URL               | https://symfony.com/cve-2026-135801                                              |
+| Affected versions | >=5.4.50,<5.4.56|>=6.4.29,<6.4.50|>=7.3.7,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0| |
+|                   | >=8.1.0,<8.1.11                                                                  |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-24ph-xkrh-y79j                                                              |
+| CVE               | CVE-2026-118514                                                                  |
+| Title             | CVE-2026-118514: HEAD Requests Bypass the methods Option of                      |
+|                   | security.access_control Rules and Firewalls: Incomplete Fix for CVE-2026-45075   |
+| URL               | https://symfony.com/cve-2026-118514                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11                  |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-foundation                                                          |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-xmwy-rmx5-m7h4                                                              |
+| CVE               | CVE-2026-108082                                                                  |
+| Title             | CVE-2026-108082: ReDoS in HeaderUtils::split() Reachable Through the             |
+|                   | Cache-Control Request Header                                                     |
+| URL               | https://symfony.com/cve-2026-108082                                              |
+| Affected versions | >=5.4.1,<5.4.54|>=6.0.1,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6. |
+|                   | 4.0,<6.4.46|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0, |
+|                   | <7.4.19|>=8.0.0,<8.1.0|>=8.1.0,<8.1.7                                            |
+| Reported at       | 2026-09-15T08:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-kernel                                                              |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-k1tg-4k6j-w4xf                                                              |
+| CVE               | CVE-2026-133743                                                                  |
+| Title             | CVE-2026-133743: Inline Fragments Let Untrusted Forwarded Headers Change the     |
+|                   | URLs of asset() and absolute_url(): Incomplete Fix for CVE-2026-123339           |
+| URL               | https://symfony.com/cve-2026-133743                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/http-kernel                                                              |
+| Severity          | low                                                                              |
+| Advisory ID       | PKSA-3gxv-7xhq-mgmz                                                              |
+| CVE               | CVE-2026-123339                                                                  |
+| Title             | Inline Fragments Let Untrusted Forwarded Headers Set the Host, Scheme and Port   |
+|                   | of the URLs Generated for the Main Request                                       |
+| URL               | https://github.com/symfony/symfony/security/advisories/GHSA-wg5q-m2ww-f3c9       |
+| Affected versions | >=2.8.44,<3.0.0|>=3.4.14,<4.0.0|>=4.0.14,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>= |
+|                   | 5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2. |
+|                   | 0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7 |
+|                   | .3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11               |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/mailer                                                                   |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-vqxj-j8fm-1q3k                                                              |
+| CVE               | CVE-2026-133751                                                                  |
+| Title             | CVE-2026-133751: Mailer's require_tls Can Be Bypassed by a Man in the Middle     |
+| URL               | https://symfony.com/cve-2026-133751                                              |
+| Affected versions | >=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                    |
+| Reported at       | 2026-11-25T09:22:46+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/mailer                                                                   |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-9r8k-3vgs-8f3v                                                              |
+| CVE               | CVE-2026-133755                                                                  |
+| Title             | CVE-2026-133755: Mailer Trusts Replies That a Man in the Middle Injects Right    |
+|                   | After STARTTLS                                                                   |
+| URL               | https://symfony.com/cve-2026-133755                                              |
+| Affected versions | >=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                    |
+| Reported at       | 2026-11-25T09:22:46+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/mime                                                                     |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-wtxr-p26d-nn42                                                              |
+| CVE               | CVE-2026-45070                                                                   |
+| Title             | CVE-2026-45070: Email Header Injection via Non-Token Characters in Mime          |
+|                   | Parameter Names                                                                  |
+| URL               | https://symfony.com/cve-2026-45070                                               |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.55|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.49|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.22|>=8.0.0,<8.1.0|>=8.1.0,<8.1.10                  |
+| Reported at       | 2026-10-28T18:08:54+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/routing                                                                  |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-pbtx-4qgh-mmkh                                                              |
+| CVE               | CVE-2026-133746                                                                  |
+| Title             | CVE-2026-133746: UrlGenerator Can Still Generate URLs to Another Host:           |
+|                   | Incomplete Fix for CVE-2026-45065                                                |
+| URL               | https://symfony.com/cve-2026-133746                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/routing                                                                  |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-2vy6-qchn-f13r                                                              |
+| CVE               | CVE-2026-133754                                                                  |
+| Title             | CVE-2026-133754: UrlGenerator Lets Host Placeholder Values Send Generated URLs   |
+|                   | to Another Host                                                                  |
+| URL               | https://symfony.com/cve-2026-133754                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.57|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.51|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.24|>=8.0.0,<8.1.0|>=8.1.0,<8.1.12                  |
+| Reported at       | 2026-11-25T09:12:09+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/routing                                                                  |
+| Severity          | medium                                                                           |
+| Advisory ID       | PKSA-y8c5-1b7f-r1gj                                                              |
+| CVE               | CVE-2026-118516                                                                  |
+| Title             | CVE-2026-118516: Host Placeholders Can Match the Start of the Path in Compiled   |
+|                   | URL Matchers, Bypassing Path-Based Access Control                                |
+| URL               | https://symfony.com/cve-2026-118516                                              |
+| Affected versions | >=4.1.0,<4.2.0|>=4.2.0,<4.3.0|>=4.3.0,<4.4.0|>=4.4.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1 |
+|                   | .0,<5.2.0|>=5.2.0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,< |
+|                   | 6.2.0|>=6.2.0,<6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2. |
+|                   | 0|>=7.2.0,<7.3.0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11   |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/yaml                                                                     |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-nktx-f1n1-b4yd                                                              |
+| CVE               | CVE-2026-123792                                                                  |
+| Title             | Exponential and Quadratic Parse Times in the YAML Parser Let a Single Document   |
+|                   | Hold a Process                                                                   |
+| URL               | https://github.com/symfony/symfony/security/advisories/GHSA-hwfg-qwvh-2wfx       |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.56|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.50|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.23|>=8.0.0,<8.1.0|>=8.1.0,<8.1.11                  |
+| Reported at       | 2026-11-04T10:45:07+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
++-------------------+----------------------------------------------------------------------------------+
+| Package           | symfony/yaml                                                                     |
+| Severity          | high                                                                             |
+| Advisory ID       | PKSA-xz3r-9gp4-4m1z                                                              |
+| CVE               | CVE-2026-109413                                                                  |
+| Title             | CVE-2026-109413: Unbounded Recursion in the YAML Inline Lexer Lets a Single      |
+|                   | Document Crash the Process                                                       |
+| URL               | https://symfony.com/cve-2026-109413                                              |
+| Affected versions | >=2.0.0,<3.0.0|>=3.0.0,<4.0.0|>=4.0.0,<5.0.0|>=5.0.0,<5.1.0|>=5.1.0,<5.2.0|>=5.2 |
+|                   | .0,<5.3.0|>=5.3.0,<5.4.0|>=5.4.0,<5.4.54|>=6.0.0,<6.1.0|>=6.1.0,<6.2.0|>=6.2.0,< |
+|                   | 6.3.0|>=6.3.0,<6.4.0|>=6.4.0,<6.4.45|>=7.0.0,<7.1.0|>=7.1.0,<7.2.0|>=7.2.0,<7.3. |
+|                   | 0|>=7.3.0,<7.4.0|>=7.4.0,<7.4.18|>=8.0.0,<8.1.0|>=8.1.0,<8.1.6                   |
+| Reported at       | 2026-08-30T08:00:00+00:00                                                        |
++-------------------+----------------------------------------------------------------------------------+
+
+$ composer outdated --direct
+Legend:
+! patch or minor release available - update recommended
+~ major release available - update possible
+laravel/framework    12.68.0 ~ 13.46.0 The Laravel Framework.
+laravel/pail         1.2.7   ! 1.3.0   Easily delve into your Laravel application's log files directly from the com...
+laravel/pint         1.30.4  ! 1.32.3  An opinionated code formatter for PHP.
+laravel/sail         1.67.0  ! 1.72.0  Docker files for running a basic Laravel application.
+laravel/tinker       2.11.1  ~ 3.2.0   Powerful REPL for the Laravel framework.
+nunomaduro/collision 8.9.5   ! 8.9.6   Cli error handling for console/command-line PHP applications.
+phpunit/phpunit      11.5.56 ~ 12.5.48 The PHP Unit Testing framework.
