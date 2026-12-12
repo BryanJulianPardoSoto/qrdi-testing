@@ -1,0 +1,31 @@
+name: Calidad de código
+
+on:
+  push:
+    branches: [ "main", "analisis" ]
+  pull_request:
+
+defaults:
+  run:
+    working-directory: qrdi.php
+
+jobs:
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx eslint public/js resources/js
+
+  phpstan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
