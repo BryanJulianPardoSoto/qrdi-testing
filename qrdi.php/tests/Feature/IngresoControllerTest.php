@@ -36,15 +36,15 @@ class IngresoControllerTest extends TestCase
 
         // La primera petición solo siembra el usuario administrador por defecto.
         $primeraRespuesta = $this->postJson('/inicio_sesion', [
-            'correo' => 'brayitanpardos2076@gmail.com',
-            'contraseña' => '@Bryan2076',
+            'correo' => 'admin.demo@ejemplo.test',
+            'contraseña' => 'Clave@123',
         ]);
         $primeraRespuesta->assertStatus(401);
 
         $this->assertSame(1, DB::table('USERS')->count());
         $usuario = DB::table('USERS')->first();
-        $this->assertSame('brayitanpardos2076@gmail.com', $usuario->Email_Address);
-        $this->assertTrue(Hash::check('@Bryan2076', $usuario->User_Password));
+        $this->assertSame('admin.demo@ejemplo.test', $usuario->Email_Address);
+        $this->assertTrue(Hash::check('Clave@123', $usuario->User_Password));
         $this->assertTrue((bool) $usuario->User_Estate);
 
         $this->assertSame(1, DB::table('USER_ROLES')->where('User_ID', $usuario->User_ID)->count());
@@ -52,8 +52,8 @@ class IngresoControllerTest extends TestCase
 
         // La segunda petición ya encuentra al administrador creado y permite ingresar.
         $segundaRespuesta = $this->postJson('/inicio_sesion', [
-            'correo' => 'brayitanpardos2076@gmail.com',
-            'contraseña' => '@Bryan2076',
+            'correo' => 'admin.demo@ejemplo.test',
+            'contraseña' => 'Clave@123',
         ]);
 
         $segundaRespuesta->assertOk();

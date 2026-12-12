@@ -37,6 +37,9 @@ return [
 
     'qrdi' => [
         'java_url' => env('QRDI_JAVA_URL'),
+        // Token compartido del puente de sesión Java -> Laravel. Se lee aquí (y no con
+        // env() en el controlador) para que siga funcionando con `php artisan config:cache`.
+        'bridge_token' => env('QRDI_BRIDGE_TOKEN'),
     ],
 
 ];

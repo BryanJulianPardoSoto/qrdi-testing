@@ -7,19 +7,7 @@ use App\Models\IngresoModel;
 
 class IngresoController extends Controller{
 
-    public function registrar_usuario(Request $datos_usuario){
-    
-        $registro = new IngresoModel($datos_usuario);
-
-        $resultado = $registro->registrar_usuario();
-        $success = $resultado === 'Usuario registrado correctamente';
-
-        return response()->json([
-            'success' => $success,
-            'message' => $resultado,
-            'redirect' => null
-        ], $success ? 200 : 422);
-    }
+    // El registro de usuarios lo hace UsuariosController::registrar_usuarios().
 
     // -----------------------------------------------------------------------
     // Login antiguo en PHP (ya no se usa). El login lo hace Java (Spring Boot)
@@ -165,7 +153,7 @@ class IngresoController extends Controller{
     /** Verifica el token compartido que solo Java conoce. */
     private function tokenValido(Request $request): bool
     {
-        $token = env('QRDI_BRIDGE_TOKEN');
+        $token = config('services.qrdi.bridge_token');
         return $token && hash_equals($token, (string) $request->header('X-QRDI-TOKEN'));
     }
 
